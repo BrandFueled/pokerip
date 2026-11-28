@@ -692,6 +692,29 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
 
 #gymHall{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 0%,#3d2410,#1a120a 50%,#0b0906);color:var(--text);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top) 0 calc(30px + env(safe-area-inset-bottom))}
 .gy-top{background:#1a120ae6!important;border-bottom-color:#ffb34d33!important}.gy-top b{color:#ffd9a0!important}
+.rungs{display:flex;gap:6px;margin:8px 0}.pip2{flex:1;height:8px;border-radius:5px;background:#ffffff1a}.pip2.on{background:linear-gradient(90deg,#ffb34d,#ffd34d)}.pip2.boss{outline:1px solid #ffb34d66}
+.gtabs{display:flex;gap:8px;margin:0 0 12px}.gtabs button{flex:1;padding:10px;border-radius:10px;border:1px solid #ffb34d33;background:#1a120a;color:#ffd9a0;font-weight:700}.gtabs button.on{background:#ffb34d;color:#2a1807}
+.btl{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 0%,#1d2540,#080b14 70%);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px);display:flex;justify-content:center}
+.btl-in{width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px}.btl-top{display:flex;gap:10px;align-items:center}.btl-top small{display:block;color:var(--muted);font-size:12px}
+.btl-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bs2{background:#0f1724;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+.bs2 .tile-img,.bs2 img{max-height:150px;width:auto;border-radius:8px}.bs2 b{font-size:13px}.bs2 small{color:var(--muted);font-size:11px}.bs2.ko{opacity:.45;filter:grayscale(1)}
+.hp2{width:100%;height:10px;border-radius:6px;background:#ffffff14;overflow:hidden}.hp2 i{display:block;height:100%;background:linear-gradient(90deg,#5fe39b,#ffd34d);transition:width .6s}
+.en{display:flex;gap:3px;justify-content:center}.en .pip{width:9px;height:9px;border-radius:50%;background:#2b3a52}.en .pip.on{background:#ffd34d;box-shadow:0 0 6px #ffd34d88}
+.bs2.hit{animation:btshake .4s}@keyframes btshake{0%,100%{transform:none}20%{transform:translateX(-6px)}50%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+.btl-log{min-height:54px;text-align:center;font-size:13px;color:#cfd8e6}.btl-log div:last-child{color:#fff;font-weight:700}
+.btl-act{display:grid;gap:8px}.btl-act button{padding:12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;font-weight:700}.btl-act button small{opacity:.75;font-weight:600}
+.btl .bres{text-align:center;font-size:20px;font-weight:800;padding:10px}.btl .bres.w{color:#9ff0c0}.btl .bres.l{color:#ffb3b3}
+.lb{position:fixed;inset:0;z-index:70;background:radial-gradient(circle at 50% 30%,#2a2118,#0a0806 75%);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 14px 30px;display:flex;justify-content:center}
+.lb-in{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.lb-book{position:relative;width:min(78vw,300px);aspect-ratio:3/4;perspective:900px}.lb-cover{position:absolute;inset:0;border-radius:6px 16px 16px 6px;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 18px 40px #000a,inset 0 0 0 3px #0003,inset 8px 0 0 #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transform-origin:left center;transition:transform .9s ease,opacity .5s .5s;text-align:center;color:#fff;overflow:hidden}
+.lb-cover b{font-size:22px;letter-spacing:2px;text-shadow:0 2px 4px #0008}.lb-cover span{font-size:13px;letter-spacing:5px;opacity:.9}.lb-cover small{opacity:.7;font-size:11px;margin-top:6px}.lb-emb{font-size:64px;filter:drop-shadow(0 4px 6px #0008)}
+.lb-cover canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:inherit}
+.lb-book.open .lb-cover{transform:rotateY(-115deg);opacity:0;pointer-events:none}.lb-book.gone{display:none}
+.lb-hint{color:#d9c9a8;font-size:13px}.lb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.lbc{perspective:700px;aspect-ratio:3/4.2}.lbc>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:8px;transition:transform .7s;overflow:hidden}.lbc{position:relative}.lbc-back{background:#1b2333;display:flex;align-items:center;justify-content:center}.lbc-front{transform:rotateY(180deg);background:#0f1724}.lbc.flip .lbc-back{transform:rotateY(-180deg)}.lbc.flip .lbc-front{transform:rotateY(0)}
+.lbc.flip.big .lbc-front{box-shadow:0 0 22px #ffd34d}.lbc-front{display:flex;align-items:center}.lbc-front .slab{transform:scale(.46);transform-origin:top left;width:217%;flex:none;margin-bottom:-54%}.lbc-front img{width:100%;height:100%;object-fit:contain}
+.lb-total{font-size:15px;color:#ffd9a0;text-align:center}
+
 .gym{background:#ffffff08;border:1px solid #ffb34d33;border-radius:16px;padding:12px;margin-bottom:12px}.gym.mine{border-color:var(--gold);box-shadow:0 0 18px #ffd34d33}
 .gym-h{display:flex;gap:10px;align-items:center}.gym-ic{font-size:28px}.gym-h div{display:flex;flex-direction:column}.gym-h small{color:var(--muted);font-size:12px}
 .gym-b{display:flex;gap:12px;align-items:center;margin:10px 0}.gym-b>div:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}.gym-b small{color:var(--muted);font-size:12px}
@@ -1920,7 +1943,7 @@ function safeCard(c){if(!c)return false;if(c.vault)return true;const bs=(typeof 
 function imgTag(c,hi=false,eager=false){const lo=c.img||'';return `<img src="${esc(hi?large(lo):lo)}" data-lo="${esc(lo)}" alt="${esc(c.name)}" ${eager?'':'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" draggable="false" onerror="imgFail(this)">`}
 window.imgFail=function(img){const lo=img.dataset.lo;if(lo&&img.getAttribute('src')!==lo){img.src=lo;return}const d=document.createElement('div');d.className='img-missing';d.innerHTML=`<div>${esc(img.alt||'Pokémon card')}<span>ARTWORK UNAVAILABLE</span></div>`;img.replaceWith(d)};
 const certNo=c=>{let h=7;for(const ch of String(c.uid||c.id||c.name))h=(h*31+ch.charCodeAt(0))>>>0;return String(10000000+h%89999999)};
-const slabHTML=(c,hi)=>`<div class="slab g${c.grade}${c.black?' bl':''}"><div class="slab-label"><span>POKÉ RIP GRADED</span><b>${c.grade}</b><small>${esc(c.name)}${c.first?' · 1st Ed':''}</small><em>${gradeName(c)} · #${certNo(c)}</em></div><div class="slab-win">${imgTag(c,hi,true)}</div><div class="slab-foot"><i></i><span>AUTHENTIC · ${esc((c.setName||'').toUpperCase())}</span></div></div>`;
+const slabHTML=(c,hi)=>`<div class="slab g${c.grade}${c.black?' bl':''}"><div class="slab-label"><span>${c.leader?'GYM LEADER EDITION':'POKÉ RIP GRADED'}</span><b>${c.grade}</b><small>${esc(c.name)}${c.first?' · 1st Ed':''}</small><em>${gradeName(c)} · #${certNo(c)}</em></div><div class="slab-win">${imgTag(c,hi,true)}</div><div class="slab-foot"><i></i><span>AUTHENTIC · ${esc((c.setName||'').toUpperCase())}</span></div></div>`;
 const CARD_BACK='single.webp';
 const BACK=`<div class="cardback img"><img src="${CARD_BACK}" alt="" draggable="false" onerror="this.remove()"></div>`;
 (()=>{const i=new Image();i.src=CARD_BACK})();
@@ -2966,7 +2989,7 @@ TROPHIES2.push(
 function goalsHTML(){const done=Object.keys(game.sets||{}).filter(g=>game.sets[g].done).length,pr=Object.keys(game.prestiged||{}).length,s=game.streak||{n:0};
  const artDone=Object.keys(game.artistTiers||{}).length,bl=(wallData||[]).length||game.owned.filter(c=>c.black).length;
  const tile=(a,ic,t,sub)=>`<button class="goal" data-action="${a}"><span>${ic}</span><b>${t}</b><small>${sub}</small></button>`;
- return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.keys(game.gymDef||{}).length} / 8 held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
+ return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
 function refreshGoals(){const el=$('#prestigeBox');if(el&&currentView==='collect'&&!collectSet)el.innerHTML=goalsHTML()}
 function prestigeModal(){const h=prestigeHTML();modal({icon:'⭐',title:'Prestige',html:h?`<div class="goalscroll">${h.replace(/<div class="section-head">.*?<\/div>/,'')}</div>`:'<p>Finish a master set first. Then come back and own every card in it as a 9 or 10 slab.</p>',buttons:[{label:'Close',primary:true}]})}
 function wallModal(){const box=document.createElement('div');box.id='wallBox';document.body.appendChild(box);renderWall();const html=box.innerHTML.replace(/<div class="section-head">.*?<\/div>/,'');box.remove();modal({icon:'🖤',title:'Black Label Wall',html:`<div class="goalscroll">${html}</div>`,buttons:[{label:'Close',primary:true}]});if(Cloud.on)loadWall().then(()=>{})}
@@ -3164,7 +3187,7 @@ async function gymSync(){if(!Cloud.on||!Cloud.s)return;const rows=await loadGyms
 async function gymsOpen(){if(!Cloud.on){toast('Gyms need the online leaderboard.');return}if(!Cloud.s){accountModal();return}let h=$('#gymHall');if(!h){h=document.createElement('div');h.id='gymHall';document.body.appendChild(h)}h.hidden=false;if(!gymOpenNow){gymOpenNow=true;lock()}h.innerHTML='<div class="eh-top gy-top"><b>🏟️ Kanto Gyms</b><button class="eh-x" data-action="gym-close">✕</button></div><div class="eh-body"><div class="empty">Loading gyms…</div></div>';await gymSync();renderGyms()}
 var gymOpenNow=false;
 function gymsClose(){const h=$('#gymHall');if(h)h.hidden=true;if(gymOpenNow){gymOpenNow=false;unlock()}render()}
-function renderGyms(){const h=$('#gymHall');if(!h||h.hidden)return;const left=GYM_DAILY-gymDay(),held=GYMS.filter(g=>gymRow(g[0]).holder===Cloud.user).length;
+function renderGymsHold(){const h=$('#gymHall');if(!h||h.hidden)return;const left=GYM_DAILY-gymDay(),held=GYMS.filter(g=>gymRow(g[0]).holder===Cloud.user).length;
  h.innerHTML=`<div class="eh-top gy-top"><b>🏟️ Kanto Gyms</b><button class="eh-x" data-action="gym-close">✕</button></div><div class="eh-body">
  <p style="font-size:13px">Beat a gym's defender to take it. Your card defends until someone knocks it out. Holding a gym earns <b>1 🎟 every 4 hours</b> (up to ${GYM_TICKS_DAY} a day per gym). Battles use the card's real HP, type and weakness, so the right type beats a pricey card.</p>
  <p class="muted" style="font-size:12px">${left} of ${GYM_DAILY} challenges left today · you hold ${held} / 8</p>
@@ -3172,14 +3195,14 @@ function renderGyms(){const h=$('#gymHall');if(!h||h.hidden)return;const left=GY
   return `<div class="gym${mine?' mine':''}"><div class="gym-h"><span class="gym-ic">${g[4]}</span><div><b>${g[1]} Gym</b><small>Leader ${g[2]} · ${g[3]} type</small></div></div>
   <div class="gym-b">${r.holder?`<div class="gym-card">${imgTag(r.card)}</div><div><b>${esc(r.holder_name)}</b><small>defending with ${esc(r.card.name)}${r.card.slab?` [${r.card.black?'BL':r.card.grade}]`:''}</small><small>held ${since?ago(since).replace(' ago',''):'?'} · ${r.defenses||0} defense${r.defenses===1?'':'s'}</small></div>`:`<div class="gym-card npc">${g[4]}</div><div><b>${g[2]}'s ${g[5]}</b><small>Nobody holds this gym. Beat ${g[2]} to claim it.</small></div>`}</div>
   ${mine?'<div class="gym-you">👑 You hold this gym</div>':`<button class="primary smallbtn gym-go" data-action="gym-fight" data-g="${g[0]}" ${left<=0?'disabled':''}>⚔️ Challenge</button>`}</div>`}).join('')}</div>`}
-async function gymFight(id){const g=gymById(id);if(gymDay()>=GYM_DAILY){toast('3 challenges a day. Rest your Pokémon.');return}await loadGyms(true);const r=gymRow(id);if(r.holder===Cloud.user){renderGyms();return}
+async function gymFight(id){const g=gymById(id);if(id==='viridian'&&game.level<50){toast('The Viridian Gym opens at level 50.',3500);return}if(gymDay()>=GYM_DAILY){toast('3 challenges a day. Rest your Pokémon.');return}await loadGyms(true);const r=gymRow(id);if(r.holder===Cloud.user){renderGyms();return}
  const list=game.owned.filter(c=>!c.grading&&!(c.fainted>Date.now()));
  const c=await pickCard(`Challenge ${g[1]} Gym`,list,`<p class="muted" style="font-size:12px">Pick a Pokémon. ${r.holder?`${esc(r.holder_name)}'s ${esc(r.card.name)} is defending.`:`${g[2]} sends out ${g[5]}.`} Type matchups matter. If you win, this card stays to defend the gym.</p>`);if(!c)return;
- toast('Sizing up the matchup…',1500);const sa=await cardStats(c);if(sa.failed){toast("Couldn't read that card's stats. Check your connection and try again. No challenge used.",4000);return}if(sa.supertype&&sa.supertype!=='Pokémon'){toast("That's not a Pokémon. Doug tried to send a Potion into battle once too.");return}
- let def,sd;if(r.holder){def=r.card;sd=await cardStats(def);if(sd.failed){toast("Couldn't read the defender's stats. Try again in a moment. No challenge used.",4000);return}}else{def={name:`${g[2]}'s ${g[5]}`,img:'',value:0};sd={types:[g[3]],hp:g[6],weak:[],resist:[]}}
+ toast('Sizing up the matchup…',1500);const sa=await cardStats2(c);if(sa.failed){toast("Couldn't read that card's stats. Check your connection and try again. No challenge used.",4000);return}if(sa.supertype&&sa.supertype!=='Pokémon'){toast("That's not a Pokémon. Doug tried to send a Potion into battle once too.");return}
+ let def,sd;if(r.holder){def=r.card;sd=await cardStats2(def);if(sd.failed){toast("Couldn't read the defender's stats. Try again in a moment. No challenge used.",4000);return}}else{def={name:`${g[2]}'s ${g[5]}`,img:'',value:0};sd={types:[g[3]],hp:g[6],weak:[],resist:[]}}
  game.gymTries=gymDay()+1;save();
- const A=battlePower(c,sa,sd,g[3],false),D=battlePower(def,sd,sa,g[3],true),ra=A.p*(.75+Math.random()*.5),rd=D.p*1.1*(.75+Math.random()*.5),win=ra>rd;
- await modal({icon:'⚔️',title:`${g[1]} Gym`,html:`<div class="refrow">${dimg('doug_ref',90,'🦓')}<i>Referee Doug: "${esc(pick(['Doug wants a clean fight.','No biting. Doug means it.','Doug has money on this. Allegedly.','Doug has seen worse. Doug has never seen this bad.']))}"</i></div><div class="battle"><div class="bside">${c.img?imgTag(c):''}<b>${esc(c.name)}</b><small>${sa.types.join('/')||'?'} · ${sa.hp} HP</small><small class="bn">${A.notes.join(' · ')}</small><div class="bhp"><i style="--to:${win?Math.max(8,100-rd/ra*60):0}%"></i></div></div><div class="bvs">VS</div><div class="bside">${def.img?imgTag(def):`<div class="gym-card npc big">${g[4]}</div>`}<b>${esc(def.name)}</b><small>${sd.types.join('/')||'?'} · ${sd.hp} HP</small><small class="bn">${D.notes.join(' · ')}</small><div class="bhp"><i style="--to:${win?0:Math.max(8,100-ra/rd*60)}%"></i></div></div></div><div class="bres ${win?'w':'l'}">${dimg('doug_ref_call',110,'🫵')}<br>${win?pick(['IT\'S SUPER EFFECTIVE!','The defender fainted!','Gym taken. Kyle approves.']):pick(['Your Pokémon fainted.','The defender held strong.','Doug saw that. Doug winced.'])}</div>`,buttons:[{label:win?'🏆 Claim the gym':'😵 Retreat',primary:true}]});
+ const A=fighterFrom(c,sa,null),D=fighterFrom(def,sd,null,{home:g[3],emoji:g[4]});
+ const win=await runBattle({title:`${g[1]} Gym`,sub:r.holder?`${r.holder_name}'s ${def.name} defends`:`${g[2]} sends out ${g[5]}`,A,D});
  if(!win){c.fainted=Date.now()+FAINT_MS/4;save();if(r.holder){try{await Cloud.req(`/rest/v1/gyms?id=eq.${id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({defenses:(r.defenses||0)+1})})}catch(e){}}await loadGyms(true);renderGyms();return}
  const cur=gymRow(id);try{const body=JSON.stringify({holder:Cloud.user,holder_name:Cloud.name,card:{...cleanCard(c),uid:c.uid},since:new Date().toISOString(),defenses:0});
   const res=await Cloud.req(`/rest/v1/gyms?id=eq.${id}&${cur.since?`since=eq.${encodeURIComponent(cur.since)}`:'holder=is.null'}`,{method:'PATCH',headers:{Prefer:'return=representation'},body});
@@ -3188,6 +3211,121 @@ async function gymFight(id){const g=gymById(id);if(gymDay()>=GYM_DAILY){toast('3
  game.owned.splice(game.owned.indexOf(c),1);(game.gymDef||(game.gymDef={}))[id]={card:{...c},since:Date.now()};(game.gymPaid||(game.gymPaid={}))[id]=Date.now();save();
  FX.burst(160,['#ffd34d','#fff','#ff5f6d']);toast(`🏆 You hold ${g[1]} Gym! ${c.name} is defending.`,3500);await loadGyms(true);renderGyms();
  try{await Cloud.req('/rest/v1/pulls',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify([{user_id:Cloud.user,username:Cloud.name,name:`🏟️ took ${g[1]} Gym${cur.holder?` from ${cur.holder_name}`:''} with ${c.name}`,value:c.value||0,img:c.img||'',grade:c.slab?c.grade:null,first:!!c.first,source:'Gym'}])})}catch(e){}}
+
+
+/* ---------- Real turn-by-turn battles + the solo Gym Ladder + Lost Binders ---------- */
+const statCache2={};
+async function cardStats2(c){const sid=c.statId||c.id,k='pokerip-st2-'+sid,m=statCache2[sid];if(m&&m.ok)return m;const hit=await cacheGet(k);if(hit&&hit.ok){statCache2[sid]=hit;return hit}
+ let s=null;const qs=[`id:${sid}`].concat(c.setId&&c.num?[`set.id:${c.setId} number:"${c.num}"`]:[]);
+ for(const q of qs){if(s)break;for(let tries=0;tries<2&&!s;tries++){try{const p=new URLSearchParams({q,select:'id,supertype,types,hp,weaknesses,resistances,attacks'});const b=await getJSON(`${API}/cards?${p}`,30000);const r=(b.data||[])[0];if(r)s={ok:true,supertype:r.supertype,types:r.types||[],hp:parseInt(r.hp)||60,weak:(r.weaknesses||[]).map(w=>w.type),resist:(r.resistances||[]).map(w=>w.type),attacks:(r.attacks||[]).map(a=>({name:a.name,dmg:parseInt(String(a.damage||'').replace(/[^0-9]/g,''))||0,cost:a.convertedEnergyCost||(a.cost||[]).length||1}))};else break}catch(e){}}}
+ if(!s)return{ok:false,failed:true,supertype:'?',types:[],hp:60,weak:[],resist:[],attacks:[]};statCache2[sid]=s;cachePut(k,s);return s}
+const TYPE_WEAK={Fighting:'Psychic',Water:'Lightning',Lightning:'Fighting',Grass:'Fire',Psychic:'Psychic',Fire:'Water'};
+const TYPE_MOVES={Fighting:['Rock Throw','Rock Slide'],Water:['Bubble','Hydro Pump'],Lightning:['Thunder Jolt','Thunderbolt'],Grass:['Vine Whip','Solar Beam'],Psychic:['Confuse Ray','Psybeam'],Fire:['Ember','Flamethrower']};
+// Turns: you hit first. Every attack costs energy. You gain 1 per turn. Brace halves the next hit and gives 1 more.
+function fighterFrom(c,s,cap,o={}){const slabB=c.slab?1+(c.grade||0)*.01+(c.black?.1:0):1;let hp=s.hp||60,atk=(s.attacks||[]).filter(a=>a.name).map(a=>({name:a.name,dmg:a.dmg||0,cost:a.cost||1}));
+ if(cap){hp=Math.min(hp,cap[0]);atk=atk.map(a=>({...a,dmg:Math.min(a.dmg,cap[1])}))}
+ if(!atk.length){const mv=TYPE_MOVES[(s.types||[])[0]]||['Tackle','Slam'];atk=[{name:mv[0],dmg:Math.round(hp*.25),cost:1},{name:mv[1],dmg:Math.round(hp*.7),cost:3}]}
+ atk=atk.map(a=>({...a,dmg:a.dmg>0?a.dmg:10,cost:Math.max(1,Math.min(4,a.cost))}));
+ if(atk.length>3){const n=atk.length;atk=[atk[0],atk[Math.floor((n-1)/2)],atk[n-1]]}
+ const home=o.home&&(s.types||[]).includes(o.home)?1.15:1;hp=Math.round(hp*slabB*home);
+ return{name:c.name,card:c.img?c:null,emoji:o.emoji,types:s.types||[],hp,max:hp,weak:s.weak||[],resist:s.resist||[],atk,energy:2,guard:false}}
+function btDmg(att,at,def,guarded){const sup=att.types.some(t=>def.weak.includes(t)),res=att.types.some(t=>def.resist.includes(t));let d=at.dmg*(sup?2:1);if(res)d-=30;d=Math.max(10,Math.round(d*(.92+Math.random()*.16)));if(guarded)d=Math.round(d/2);return{d,sup,res,guarded}}
+var BT=null;
+const btPips=n=>Array.from({length:6},(_,i)=>`<span class="pip${i<n?' on':''}"></span>`).join('');
+function btSide(f,key){const pct=Math.max(0,f.hp/f.max*100);return `<div class="bs2${BT.hit===key?' hit':''}${f.hp<=0?' ko':''}">${f.card?imgTag(f.card):`<div class="gym-card npc big">${f.emoji||'❔'}</div>`}<b>${esc(f.name)}</b><small>${f.types.join('/')||'?'}${f.weak.length?' · weak '+f.weak.join('/'):''}</small><div class="hp2"><i style="width:${pct}%"></i></div><small>${Math.max(0,Math.ceil(f.hp))} / ${f.max} HP</small><div class="en">${btPips(f.energy)}</div></div>`}
+function btRender(){let el=$('#btl');if(!el){el=document.createElement('div');el.id='btl';el.className='btl';document.body.appendChild(el)}const B=BT,A=B.A,D=B.D;
+ const acts=B.over?`<div class="bres ${B.win?'w':'l'}">${B.win?'🏆 You win!':'💤 Your Pokémon fainted.'}</div><button class="primary" data-action="bt-done">Continue</button>`:`<div class="btl-act">${A.atk.map((a,i)=>`<button class="primary" data-action="bt-atk" data-i="${i}" ${a.cost>A.energy||B.busy?'disabled':''}><span>${esc(a.name)}</span><small>${a.dmg} dmg · ⚡${a.cost}</small></button>`).join('')}<button class="secondary" data-action="bt-guard" ${B.busy?'disabled':''}><span>🛡️ Brace</span><small>half damage · +1 ⚡</small></button></div>`;
+ el.innerHTML=`<div class="btl-in"><div class="btl-top">${dimg('doug_ref',56,'🦓')}<div><b>${esc(B.title)}</b><small>${esc(B.sub||'')}</small></div></div><div class="btl-sides">${btSide(A,'A')}${btSide(D,'D')}</div><div class="btl-log">${B.log.slice(-3).map(l=>`<div>${esc(l)}</div>`).join('')||'<div>Pick your move. Big attacks cost more ⚡.</div>'}</div>${acts}</div>`}
+function runBattle(o){return new Promise(res=>{BT={...o,res,turn:1,log:[],over:false,busy:false,hit:null,win:false};btRender()})}
+function btStrike(att,def,i){const at=att.atk[i];att.energy-=at.cost;const g=def.guard;def.guard=false;const r=btDmg(att,at,def,g);def.hp-=r.d;BT.log.push(`${att.name} uses ${at.name} for ${r.d}${r.sup?' · super effective!':''}${r.res?' · resisted':''}${r.guarded?' · braced':''}.`)}
+function btEnd(win){BT.over=true;BT.win=win;BT.busy=false;BT.hit=null;if(win){try{FX.burst(120,['#ffd34d','#fff'])}catch(e){}}btRender()}
+function btPlayer(kind,i){const B=BT;if(!B||B.busy||B.over)return;const A=B.A,D=B.D;
+ if(kind==='guard'){A.guard=true;A.energy=Math.min(6,A.energy+1);B.log.push(`${A.name} braces and gathers energy.`);B.hit=null}
+ else{const at=A.atk[i];if(!at||at.cost>A.energy)return;btStrike(A,D,i);B.hit='D'}
+ A.energy=Math.min(6,A.energy+1);B.busy=true;if(D.hp<=0){btEnd(true);return}btRender();setTimeout(btOpp,800)}
+function btOpp(){const B=BT;if(!B||B.over)return;const A=B.A,D=B.D,can=D.atk.map((a,i)=>[a,i]).filter(([a])=>a.cost<=D.energy);
+ if(!can.length||(D.hp<D.max*.3&&Math.random()<.25)){D.guard=true;D.energy=Math.min(6,D.energy+1);B.log.push(`${D.name} braces.`);B.hit=null}
+ else{can.sort((p,q)=>q[0].dmg-p[0].dmg);const k=Math.random()<.75?can[0][1]:pick(can)[1];btStrike(D,A,k);B.hit='A'}
+ D.energy=Math.min(6,D.energy+1);if(A.hp<=0){btEnd(false);return}B.turn++;
+ if(B.turn>20){btEnd(A.hp/A.max>=D.hp/D.max);return}B.busy=false;btRender()}
+function btDone(){const B=BT;if(!B||!B.over)return;const el=$('#btl');if(el)el.remove();BT=null;B.res(B.win)}
+
+const GYM_CAPS={pewter:[70,30],cerulean:[80,40],vermilion:[90,50],celadon:[100,60],fuchsia:[110,70],saffron:[120,80],cinnabar:[130,90],viridian:[140,100]};
+const RUNG_MULT=[.45,.6,.75,.9,1.1];
+const GYM_TRAINERS={pewter:[['Camper Liam','Geodude'],['Hiker Mark','Graveler'],['Climber Dee','Rhyhorn'],['Guide Ned','Kabutops'],['Brock','Onix']],
+ cerulean:[['Swimmer Lia','Staryu'],['Sailor Pete','Psyduck'],['Lass Ruby','Seadra'],['Diver Cole','Lapras'],['Misty','Starmie']],
+ vermilion:[['Sparky','Magnemite'],['Gamer Kit','Voltorb'],['Rocker Jax','Electabuzz'],['Engineer Ray','Magneton'],['Lt. Surge','Raichu']],
+ celadon:[['Picnicker Rose','Oddish'],['Beauty Fern','Bellsprout'],['Gardener Ivy','Tangela'],['Lass Daisy','Victreebel'],['Erika','Vileplume']],
+ fuchsia:[['Juggler Tom','Grimer'],['Tamer Vik','Ekans'],['Ninja Ren','Venomoth'],['Ninja Sai','Muk'],['Koga','Weezing']],
+ saffron:[['Channeler Ada','Gastly'],['Psychic Lou','Drowzee'],['Medium Nia','Haunter'],['Psychic Ori','Mr. Mime'],['Sabrina','Alakazam']],
+ cinnabar:[['Burglar Hank','Vulpix'],['Kindler Jo','Ponyta'],['Nerd Zed','Magmar'],['Scientist Quill','Ninetales'],['Blaine','Arcanine']],
+ viridian:[['Rocket Grunt','Meowth'],['Rocket Grunt','Dugtrio'],['Rocket Exec','Nidoking'],['Rocket Exec','Persian'],['Giovanni','Rhydon']]};
+const ladderOf=id=>{const L=game.ladder||(game.ladder={});return L[id]||(L[id]={r:0,done:0,binder:0,day:''})};
+function npcFighter(gid,rung){const caps=GYM_CAPS[gid],m=RUNG_MULT[rung],tr=GYM_TRAINERS[gid][rung],g=gymById(gid),type=g[3],mv=TYPE_MOVES[type]||['Tackle','Slam'],hp=Math.round(caps[0]*m);
+ return{name:`${tr[0]}'s ${tr[1]}`,card:null,emoji:rung===4?g[4]:'🧢',types:[type],hp,max:hp,weak:[TYPE_WEAK[type]].filter(Boolean),resist:[],atk:[{name:mv[0],dmg:Math.max(10,Math.round(caps[1]*m*.45)),cost:1},{name:mv[1],dmg:Math.max(15,Math.round(caps[1]*m)),cost:3}],energy:2,guard:false}}
+function ladderLock(i){const g=GYMS[i];if(g[0]==='viridian'&&game.level<50)return 'Opens at level 50';if(i>0&&!ladderOf(GYMS[i-1][0]).done)return `Beat ${GYMS[i-1][1]} first`;return ''}
+async function ladderFight(gid){const g=gymById(gid),i=GYMS.indexOf(g),L=ladderOf(gid),lock=ladderLock(i);if(lock){toast(lock,2500);return}if(BT)return;
+ const rung=L.done?4:L.r,caps=GYM_CAPS[gid],tr=GYM_TRAINERS[gid][rung];
+ const list=game.owned.filter(c=>!c.grading&&!(c.fainted>Date.now()));
+ const c=await pickCard(`${g[1]} Gym`,list,`<p class="muted" style="font-size:12px">${L.done?'Rematch':`Rung ${rung+1} of 5`}: ${esc(tr[0])} and ${esc(tr[1])}. Format: HP up to ${caps[0]}, attacks up to ${caps[1]} damage. Type matchups double damage. If your card faints it rests for 6 hours.</p>`);if(!c)return;
+ toast('Sizing up the matchup…',1200);const sa=await cardStats2(c);if(sa.failed){toast("Couldn't read that card's stats. Check your connection and try again.",4000);return}if(sa.supertype&&sa.supertype!=='Pokémon'){toast("That's not a Pokémon. Doug tried to send a Potion into battle once too.");return}
+ const A=fighterFrom(c,sa,caps),D=npcFighter(gid,rung);
+ const win=await runBattle({title:`${g[1]} Gym`,sub:`${L.done?'Rematch':`Rung ${rung+1} of 5`}: ${tr[0]}'s ${tr[1]}`,A,D});
+ if(!win){c.fainted=Date.now()+FAINT_MS/4;save();renderGyms();return}
+ if(!L.done&&rung===L.r){L.r++;const t=Math.ceil((rung+1)*(1+i*.5)+(rung===4?5+i*3:0));game.tickets+=t;save();
+  if(L.r>=5){L.done=Date.now();save();FX.burst(200,['#ffd34d','#fff','#ff5f6d']);toast(`🏆 ${g[2]} is beaten! +${t} 🎟`,3500);renderGyms();setTimeout(()=>ladderBinder(gid),500);return}
+  toast(`✅ Rung ${rung+1} cleared. +${t} 🎟`,3000)}
+ else if(L.done&&L.day!==today()){L.day=today();game.tickets+=1;save();toast('Rematch won. +1 🎟 for today',2500)}
+ renderGyms()}
+const GYMX={
+ pewter:{sig:'Onix',c1:'#8a6d3b',c2:'#2f2412',names:['Onix','Geodude','Graveler','Golem','Rhyhorn','Rhydon','Omanyte','Omastar','Kabuto','Kabutops','Aerodactyl','Tyranitar','Larvitar','Pupitar','Steelix','Sudowoodo','Marowak','Cubone','Sandshrew','Sandslash','Diglett','Dugtrio','Donphan','Aggron','Lairon','Aron','Terrakion']},
+ cerulean:{sig:'Starmie',c1:'#2d7ec4',c2:'#0d2a4a',names:['Blastoise','Squirtle','Wartortle','Gyarados','Magikarp','Vaporeon','Starmie','Staryu','Lapras','Psyduck','Golduck','Poliwhirl','Poliwrath','Slowbro','Tentacruel','Seadra','Kingdra','Horsea','Goldeen','Seaking','Suicune','Feraligatr','Totodile','Marill','Kyogre','Milotic','Swampert']},
+ vermilion:{sig:'Raichu',c1:'#e8c428',c2:'#4a3a05',names:['Pikachu','Raichu','Zapdos','Electabuzz','Jolteon','Magneton','Magnemite','Voltorb','Electrode','Raikou','Ampharos','Pichu','Electivire','Luxray','Zebstrika','Rotom','Thundurus','Zekrom','Manectric','Plusle','Minun']},
+ celadon:{sig:'Vileplume',c1:'#4fae5a',c2:'#12331a',names:['Venusaur','Bulbasaur','Ivysaur','Vileplume','Gloom','Oddish','Bellsprout','Weepinbell','Victreebel','Exeggutor','Exeggcute','Tangela','Meganium','Chikorita','Bayleef','Celebi','Sceptile','Treecko','Grovyle','Leafeon','Tropius','Shaymin','Serperior','Rillaboom','Decidueye','Roserade','Torterra']},
+ fuchsia:{sig:'Weezing',c1:'#9a4fc4',c2:'#2a1238',names:['Weezing','Koffing','Muk','Grimer','Arbok','Ekans','Nidoking','Nidoqueen','Nidorino','Nidorina','Beedrill','Venomoth','Venonat','Gengar','Haunter','Gastly','Crobat','Golbat','Zubat','Ariados','Spinarak','Tentacruel','Toxicroak','Drapion','Skuntank']},
+ saffron:{sig:'Alakazam',c1:'#d4559a',c2:'#3a0f28',names:['Alakazam','Abra','Kadabra','Mewtwo','Mew','Mr. Mime','Jynx','Hypno','Drowzee','Slowking','Espeon','Unown','Wobbuffet','Lugia','Gardevoir','Ralts','Kirlia','Deoxys','Jirachi','Girafarig','Xatu','Natu','Latios','Latias','Gallade']},
+ cinnabar:{sig:'Arcanine',c1:'#e8552b',c2:'#4a1205',names:['Charizard','Charmander','Charmeleon','Arcanine','Growlithe','Ninetales','Vulpix','Rapidash','Ponyta','Moltres','Magmar','Flareon','Typhlosion','Cyndaquil','Quilava','Entei','Ho-Oh','Blaziken','Torchic','Combusken','Groudon','Houndoom','Magcargo','Slugma','Infernape','Emboar']},
+ viridian:{sig:'Rhydon',c1:'#4a4a52',c2:'#0d0d10',names:['Persian','Meowth','Dugtrio','Nidoking','Rhydon','Marowak','Kangaskhan','Machamp','Mewtwo','Rhyhorn','Golem','Dark \\w+','Rocket\\W?s \\w+']}};
+for(const id in GYMX){const x=GYMX[id],g=gymById(id);x.re=new RegExp(`(^${g[2].replace('.','\\.')}'s )|\\b(${x.names.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,m=>m==='\\'?m:'\\'+m)).join('|')})\\b`,'i')}
+function lostPool(){const seen=new Set(),out=[];for(const c of gradedPool('legends').concat(gradedPool('all'))){if((c.grade||0)<9)continue;const k=c.id+'|'+c.grade+'|'+!!c.first;if(seen.has(k))continue;seen.add(k);out.push(c)}return out}
+function buildLostBinder(gid){const x=GYMX[gid],g=gymById(gid),best=new Map();
+ for(const c of lostPool())if(x.re.test(c.name)){const k=c.id+'|'+!!c.first,o=best.get(k);if(!o||c.value>o.value)best.set(k,c)}
+ const list=[...best.values()].sort((a,b)=>b.value-a.value),per={},picks=[];
+ for(const c of list){const m=c.name.match(x.re),base=((m&&(m[2]||m[1]))||c.name).toLowerCase();per[base]=(per[base]||0)+1;if(per[base]>2)continue;picks.push(c);if(picks.length>=8)break}
+ if(picks.length<5)return null;
+ const sigRe=new RegExp(`\\b${x.sig}\\b`,'i'),base=list.find(c=>sigRe.test(c.name)&&c.grade===10)||list.find(c=>sigRe.test(c.name))||picks[0];
+ const lead={...base,id:'lead-'+gid,statId:base.id,name:`${g[2]}'s ${x.sig} · Leader Edition`,value:r2(base.value*1.5),raw:r2((base.raw||base.value)*1.5),grade:10,slab:true,black:false,leader:gid,first:base.first};
+ return picks.concat([lead])}
+async function ladderBinder(gid){const L=ladderOf(gid),g=gymById(gid);if(!L.done)return;if(L.binder){toast('You already found this one. Check your binders.',3000);return}
+ const built=buildLostBinder(gid);if(!built){toast('Doug is still digging through the boxes. Try again in a minute, or open the Collect tab so the old sets load.',4500);return}
+ const now=Date.now(),cards=built.map(c=>({...c,uid:uid(),at:now,from:`${g[2]}'s Lost Binder`}));
+ L.binder=now;game.owned.push(...cards);collect(cards);try{checkProgress(cards)}catch(e){}
+ myBinders().push({id:'b'+uid(),name:`${g[2]}'s Lost Binder`,icon:g[4],uids:cards.map(c=>c.uid),at:now});save();renderGyms();lostBinderShow(gid,cards)}
+function lostBinderShow(gid,cards){const g=gymById(gid),x=GYMX[gid];let el=$('#lb');if(el)el.remove();el=document.createElement('div');el.id='lb';el.className='lb';
+ const total=r2(sum(cards.map(c=>c.value)));
+ el.innerHTML=`<div class="lb-in"><div class="lb-book" id="lbBook" style="--c1:${x.c1};--c2:${x.c2}"><div class="lb-cover"><div class="lb-emb">${g[4]}</div><b>${esc(g[2].toUpperCase())}'S</b><span>LOST BINDER</span><small>Found behind the old gym lockers</small><canvas id="lbDust"></canvas></div></div><div class="lb-hint" id="lbHint">Wipe the dust off with your finger</div><button class="smallbtn" data-action="lb-skip" id="lbSkip">Skip the dusting</button><div class="lb-grid" id="lbGrid" hidden>${cards.map((c,i)=>`<div class="lbc${c.leader||c.value>=50000?' big':''}" data-i="${i}"><div class="lbc-back">${BACK}</div><div class="lbc-front">${c.slab?slabHTML(c):imgTag(c)}</div></div>`).join('')}</div><div class="lb-total" id="lbTotal" hidden>${cards.length} cards worth <b style="color:var(--gold)">${money(total)}</b><br><small class="muted">They are in your binders now.</small></div><button class="primary" data-action="lb-done" id="lbDone" hidden>Nice</button></div>`;
+ document.body.appendChild(el);const cv=$('#lbDust'),r=cv.parentNode.getBoundingClientRect();cv.width=Math.max(120,Math.round(r.width));cv.height=Math.max(160,Math.round(r.height));const cx=cv.getContext('2d');
+ cx.fillStyle='rgba(120,108,90,.94)';cx.fillRect(0,0,cv.width,cv.height);for(let i=0;i<500;i++){cx.fillStyle=`rgba(${Math.random()<.5?'200,190,170':'70,62,50'},${.15+Math.random()*.3})`;cx.beginPath();cx.arc(Math.random()*cv.width,Math.random()*cv.height,1+Math.random()*3,0,7);cx.fill()}
+ cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;for(let k=0;k<6;k++){cx.beginPath();cx.moveTo(0,0);cx.lineTo(cv.width*(.2+k*.15),cv.height*(.15+k*.1));cx.stroke();cx.beginPath();cx.moveTo(cv.width,0);cx.lineTo(cv.width*(.9-k*.12),cv.height*(.2+k*.09));cx.stroke()}
+ let down=false,lx=0,ly=0,moves=0;const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]};
+ const wipe=(x1,y1)=>{cx.globalCompositeOperation='destination-out';cx.lineCap='round';cx.lineWidth=46;cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(x1,y1);cx.stroke();cx.globalCompositeOperation='source-over';lx=x1;ly=y1;if(++moves%6===0)lbCheck(cv,cx)};
+ cv.addEventListener('pointerdown',e=>{down=true;[lx,ly]=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}wipe(lx+.1,ly)});cv.addEventListener('pointermove',e=>{if(!down)return;const[x1,y1]=pos(e);wipe(x1,y1)});cv.addEventListener('pointerup',()=>{down=false});cv.addEventListener('pointercancel',()=>{down=false})}
+var lbOpened=false;
+function lbCheck(cv,cx){if(lbOpened)return;const w=cv.width,h=cv.height,d=cx.getImageData(0,0,w,h).data;let clear=0,n=0;for(let y=0;y<h;y+=10)for(let x=0;x<w;x+=10){n++;if(d[(y*w+x)*4+3]<60)clear++}if(clear/n>.5)lbReveal()}
+function lbReveal(){if(lbOpened||!$('#lbGrid'))return;lbOpened=true;const el=$('#lb'),cards=[...el.querySelectorAll('.lbc')];$('#lbBook').classList.add('open');$('#lbHint').hidden=true;$('#lbSkip').hidden=true;
+ setTimeout(()=>{if(!$('#lb'))return;$('#lbBook').classList.add('gone');$('#lbGrid').hidden=false;cards.forEach((c,i)=>setTimeout(()=>{c.classList.add('flip');try{Sound.hit(c.classList.contains('big')?4:2)}catch(e){}if(c.classList.contains('big')){try{FX.burst(60,['#ffd34d','#fff'])}catch(e){}}if(i===cards.length-1)setTimeout(()=>{$('#lbTotal').hidden=false;$('#lbDone').hidden=false},700)},500+i*380))},900)}
+function lbDone(){const el=$('#lb');if(el)el.remove();lbOpened=false;render()}
+var gymTab='ladder';
+function ladderHTML(){return `<p style="font-size:13px">Work your way up each gym on your own. Five fights per gym: three trainers, an elite and the leader. Every gym has its own format that caps HP and attack damage, so the right type and the right attack beat a bigger card. Beat the leader to find their <b>Lost Binder</b>: eight themed slabs and a one-of-a-kind Gym Leader Edition card.</p>
+ ${GYMS.map((g,i)=>{const id=g[0],L=ladderOf(id),caps=GYM_CAPS[id],lock=ladderLock(i),done=!!L.done,cur=Math.min(L.r,4),tr=GYM_TRAINERS[id][cur];
+  const pips=Array.from({length:5},(_,k)=>`<span class="pip2${k<L.r?' on':''}${k===4?' boss':''}"></span>`).join('');
+  return `<div class="gym${done?' mine':''}"><div class="gym-h"><span class="gym-ic">${g[4]}</span><div><b>${g[1]} Gym</b><small>Leader ${g[2]} · ${g[3]} type</small><small>Format: HP up to ${caps[0]} · attacks up to ${caps[1]}</small></div></div><div class="rungs">${pips}</div>
+  ${lock?`<div class="gym-you" style="opacity:.8">🔒 ${lock}</div>`:done?`<div class="gym-you">✅ Cleared</div><div style="display:flex;gap:8px;margin-top:8px"><button class="primary smallbtn" data-action="ladder-binder" data-g="${id}">${L.binder?'📒 Binder found':'📒 Claim Lost Binder'}</button><button class="smallbtn" data-action="ladder-fight" data-g="${id}">⚔️ Rematch${L.day===today()?'':' · +1 🎟'}</button></div>`:`<button class="primary smallbtn gym-go" data-action="ladder-fight" data-g="${id}">⚔️ Rung ${cur+1}: ${esc(tr[0])} and ${esc(tr[1])}</button>`}</div>`}).join('')}`}
+function renderGyms(){const h=$('#gymHall');if(!h||h.hidden)return;
+ if(gymTab==='hold'){renderGymsHold();const b=h.querySelector('.eh-body');if(b)b.insertAdjacentHTML('afterbegin',gymTabsHTML());return}
+ h.innerHTML=`<div class="eh-top gy-top"><b>🏟️ Kanto Gyms</b><button class="eh-x" data-action="gym-close">✕</button></div><div class="eh-body">${gymTabsHTML()}${ladderHTML()}</div>`}
+const gymTabsHTML=()=>`<div class="gtabs"><button data-action="gym-tab" data-t="ladder" class="${gymTab==='ladder'?'on':''}">Solo Ladder</button><button data-action="gym-tab" data-t="hold" class="${gymTab==='hold'?'on':''}">Hold a Gym</button></div>`;
+const EXTRA_ACTIONS10={'bt-atk':el=>btPlayer('atk',+el.dataset.i),'bt-guard':()=>btPlayer('guard'),'bt-done':()=>btDone(),'ladder-fight':el=>ladderFight(el.dataset.g),'ladder-binder':el=>ladderBinder(el.dataset.g),'gym-tab':el=>{gymTab=el.dataset.t;renderGyms()},'lb-skip':()=>lbReveal(),'lb-done':()=>lbDone()};
 
 /* ---------- IRS round 2 (replaces the earlier version): down to ~$7M, plus a Mega Whale for finding the bug ---------- */
 const AUDIT3={id:'irs-2026-11-21b',user:'yonnydepp',target:7000000};
@@ -3699,7 +3837,7 @@ function coopClaim(id){const me=coopMine(),{tot}=coopTotals(coopRows);if(me.clai
 const EXTRA_ACTIONS9={'goal-patience':()=>patienceModal(),'doug-coop':()=>coopModal(),'coop-claim':el=>coopClaim(el.dataset.id)};
 
 /* ---------- events ---------- */
-const ACTIONS={...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACTIONS4,...EXTRA_ACTIONS5,...EXTRA_ACTIONS6,...EXTRA_ACTIONS7,...EXTRA_ACTIONS8,...EXTRA_ACTIONS9,
+const ACTIONS={...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACTIONS4,...EXTRA_ACTIONS5,...EXTRA_ACTIONS6,...EXTRA_ACTIONS7,...EXTRA_ACTIONS8,...EXTRA_ACTIONS9,...EXTRA_ACTIONS10,
  nav:el=>go(el.dataset.view),
  buy:el=>startRip(el.dataset.tier,{qty:ripQty,group:el.dataset.g||null}),
  odds:el=>showOdds(el.dataset.tier),
