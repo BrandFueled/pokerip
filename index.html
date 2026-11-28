@@ -692,6 +692,10 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
 
 #gymHall{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 0%,#3d2410,#1a120a 50%,#0b0906);color:var(--text);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top) 0 calc(30px + env(safe-area-inset-bottom))}
 .gy-top{background:#1a120ae6!important;border-bottom-color:#ffb34d33!important}.gy-top b{color:#ffd9a0!important}
+.etbg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.etbc{background:#0f1724;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font-size:11px;position:relative}.etbc img{width:100%;aspect-ratio:1;object-fit:contain;display:block}.etbc.off img{filter:grayscale(1) brightness(.45)}.etbc b{display:block;margin-top:3px;line-height:1.15}.etbc small{color:var(--muted)}
+.etbs{display:flex;gap:10px;background:#0f1724;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;align-items:center}.etbs img{width:84px;height:84px;object-fit:contain;flex:none}.etbs>div{flex:1;text-align:left}.etbs small{display:block;color:var(--muted);font-size:12px}
+.etbph{width:84px;height:84px;display:flex;align-items:center;justify-content:center;font-size:40px;background:#1b2333;border-radius:10px;flex:none}
+
 .rungs{display:flex;gap:6px;margin:8px 0}.pip2{flex:1;height:8px;border-radius:5px;background:#ffffff1a}.pip2.on{background:linear-gradient(90deg,#ffb34d,#ffd34d)}.pip2.boss{outline:1px solid #ffb34d66}
 .gtabs{display:flex;gap:8px;margin:0 0 12px}.gtabs button{flex:1;padding:10px;border-radius:10px;border:1px solid #ffb34d33;background:#1a120a;color:#ffd9a0;font-weight:700}.gtabs button.on{background:#ffb34d;color:#2a1807}
 .btl{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 0%,#1d2540,#080b14 70%);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px);display:flex;justify-content:center}
@@ -899,6 +903,7 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
   <div class="gridcards trophies" id="trophyGrid"></div>
   <div class="section-head"><h2>🏆 Trophy Case II</h2><span class="muted" id="trophy2Head"></span></div>
   <div class="gridcards trophies" id="trophy2Grid"></div>
+  <details class="rotation" id="t2Done" hidden><summary id="t2Sum"></summary><div class="gridcards trophies" id="t2DoneGrid"></div></details>
   <div class="section-head"><h2>📚 Master sets</h2></div>
   <div id="featSets"></div>
   <div class="section-head"><h2>Vintage sets</h2></div>
@@ -1654,7 +1659,7 @@ function save(){if(window.__booted){for(const f of[cstatsUpdate,prestigeScan,eev
 const boxDef=id=>SEALED.find(b=>b.id===id);
 const boxValue=b=>{const d=boxDef(b.box);if(!d)return 0;const days=(Date.now()-b.at)/864e5;return r2(Math.min(b.cost*BOX_CAP,b.cost*Math.pow(1+d.rate,days)))};
 const vaultMax=()=>game.vaultMax||VAULT_MAX;
-const networthOf=d=>(d.cash||0)+sum((d.owned||[]).map(c=>c.value))+sum((d.sealed||[]).map(boxValue))+(d.borrowed&&d.borrowed.card?d.borrowed.card.value:0)+sum((d.pawn||[]).map(p=>p.card.value-p.owed))+(d.lost&&d.lost.card?d.lost.card.value:0);
+const networthOf=d=>(d.cash||0)+sum((d.owned||[]).map(c=>c.value))+sum((d.sealed||[]).map(boxValue))+(d.borrowed&&d.borrowed.card?d.borrowed.card.value:0)+sum((d.pawn||[]).map(p=>p.card.value-p.owed))+(d.lost&&d.lost.card?d.lost.card.value:0)+sum((d.etb||[]).map(e=>e.price||0));
 const collectionValue=()=>sum(game.owned.map(c=>c.value));
 const sellableValue=()=>sum(game.owned.filter(c=>!c.vault).map(c=>c.value));
 const vaultCards=()=>game.owned.filter(c=>c.vault);
@@ -2043,7 +2048,7 @@ function trophyTile(t,i){const got=game.trophies[t.id];
 function setRow(gid){const d=groupDef(gid),p=progress(gid),done=game.sets[gid]?.done,loading=d.sets.some(s=>catalog.loading.has(s));
  return `<button class="srow" data-action="open-set" data-g="${esc(gid)}"><span><b>${esc(d.name)}</b><small>${p?`${p.have} / ${p.total}`:loading?'Loading…':catalog.offline?'Offline':'Tap to load'}${done?' · ✅ Complete':''}</small></span><span class="prog"><i style="width:${p?p.pct:0}%"></i></span><span class="chev">›</span></button>`}
 function trophy2Tile(t,i){const got=(game.trophies2||{})[t.id];return `<button class="tile troph ${got?'got':'off'}" data-action="trophy2" data-i="${i}"><div class="tile-img">${got?'<span class="tile-tag">🏆 EARNED</span>':''}${t.img?`<img src="${esc(t.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<div class="t2icon">${t.icon}</div>`}</div><div class="tile-name">${esc(t.name)}</div>${got?'':`<div class="t2hint">${esc(t.hint||t.desc)}</div>`}<div class="tile-foot"><span>${got?'Earned':'Locked'}</span><b>${t.icon}</b></div></button>`}
-function renderCollectMain(){renderRotation();$('#grailBox2').innerHTML=grailHTML();$('#prestigeBox').innerHTML=goalsHTML();$('#trophy2Head').textContent=`${TROPHIES2.filter(t=>(game.trophies2||{})[t.id]).length} / ${TROPHIES2.filter(t=>!t.secret||(game.trophies2||{})[t.id]).length}`;$('#trophy2Grid').innerHTML=TROPHIES2.map((t,i)=>t.secret&&!(game.trophies2||{})[t.id]?'':trophy2Tile(t,i)).join('');$('#trophyHead').textContent=`${trophyCount()} / ${TROPHIES.length}`;
+function renderCollectMain(){renderRotation();$('#grailBox2').innerHTML=grailHTML();$('#prestigeBox').innerHTML=goalsHTML();$('#trophy2Head').textContent=`${TROPHIES2.filter(t=>(game.trophies2||{})[t.id]).length} / ${TROPHIES2.filter(t=>!t.secret||(game.trophies2||{})[t.id]).length}`;{const vis=TROPHIES2.map((t,i)=>[t,i]).filter(([t])=>!t.secret||(game.trophies2||{})[t.id]),got=vis.filter(([t])=>(game.trophies2||{})[t.id]);$('#trophy2Grid').innerHTML=vis.filter(([t])=>!(game.trophies2||{})[t.id]).map(([t,i])=>trophy2Tile(t,i)).join('');$('#t2Done').hidden=!got.length;$('#t2Sum').textContent=`${got.length} earned`;$('#t2DoneGrid').innerHTML=got.map(([t,i])=>trophy2Tile(t,i)).join('')}$('#trophyHead').textContent=`${trophyCount()} / ${TROPHIES.length}`;
  $('#trophyGrid').innerHTML=TROPHIES.map(trophyTile).join('');
  const isDone=g=>!!(game.sets[g]&&game.sets[g].done),doneIds=[];
  const mastersOpen=MASTER.filter(m=>{if(isDone(m.id)){doneIds.push(m.id);return false}return true});
@@ -2989,7 +2994,7 @@ TROPHIES2.push(
 function goalsHTML(){const done=Object.keys(game.sets||{}).filter(g=>game.sets[g].done).length,pr=Object.keys(game.prestiged||{}).length,s=game.streak||{n:0};
  const artDone=Object.keys(game.artistTiers||{}).length,bl=(wallData||[]).length||game.owned.filter(c=>c.black).length;
  const tile=(a,ic,t,sub)=>`<button class="goal" data-action="${a}"><span>${ic}</span><b>${t}</b><small>${sub}</small></button>`;
- return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
+ return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
 function refreshGoals(){const el=$('#prestigeBox');if(el&&currentView==='collect'&&!collectSet)el.innerHTML=goalsHTML()}
 function prestigeModal(){const h=prestigeHTML();modal({icon:'⭐',title:'Prestige',html:h?`<div class="goalscroll">${h.replace(/<div class="section-head">.*?<\/div>/,'')}</div>`:'<p>Finish a master set first. Then come back and own every card in it as a 9 or 10 slab.</p>',buttons:[{label:'Close',primary:true}]})}
 function wallModal(){const box=document.createElement('div');box.id='wallBox';document.body.appendChild(box);renderWall();const html=box.innerHTML.replace(/<div class="section-head">.*?<\/div>/,'');box.remove();modal({icon:'🖤',title:'Black Label Wall',html:`<div class="goalscroll">${html}</div>`,buttons:[{label:'Close',primary:true}]});if(Cloud.on)loadWall().then(()=>{})}
@@ -3326,6 +3331,61 @@ function renderGyms(){const h=$('#gymHall');if(!h||h.hidden)return;
  h.innerHTML=`<div class="eh-top gy-top"><b>🏟️ Kanto Gyms</b><button class="eh-x" data-action="gym-close">✕</button></div><div class="eh-body">${gymTabsHTML()}${ladderHTML()}</div>`}
 const gymTabsHTML=()=>`<div class="gtabs"><button data-action="gym-tab" data-t="ladder" class="${gymTab==='ladder'?'on':''}">Solo Ladder</button><button data-action="gym-tab" data-t="hold" class="${gymTab==='hold'?'on':''}">Hold a Gym</button></div>`;
 const EXTRA_ACTIONS10={'bt-atk':el=>btPlayer('atk',+el.dataset.i),'bt-guard':()=>btPlayer('guard'),'bt-done':()=>btDone(),'ladder-fight':el=>ladderFight(el.dataset.g),'ladder-binder':el=>ladderBinder(el.dataset.g),'gym-tab':el=>{gymTab=el.dataset.t;renderGyms()},'lb-skip':()=>lbReveal(),'lb-done':()=>lbDone()};
+
+
+/* ---------- Elite Trainer Boxes: collect them closed, or crack one open ---------- */
+// [file stem in /etb, name, price, tier]  tier: 1 modern, 2 sword/shield and sun/moon, 3 older, 4 legendary
+const ETBS=[
+ ['scarlet and violet','Scarlet & Violet',110000,1],['paldea evolved','Paldea Evolved',105000,1],['obsidian flames','Obsidian Flames',105000,1],['paradox rift','Paradox Rift',110000,1],['temporal forces','Temporal Forces',115000,1],['twilight masquerade','Twilight Masquerade',120000,1],
+ ['stellar crown','Stellar Crown',130000,1],['surging sparks','Surging Sparks',135000,1],['journey together','Journey Together',125000,1],['destined rivals','Destined Rivals',140000,1],['black bolt','Black Bolt',150000,1],['white flare','White Flare',150000,1],
+ ['mega evolutions','Mega Evolution',160000,1],['phantasmal flames','Phantasmal Flames',170000,1],['perfect order','Perfect Order',180000,1],['chaos rising','Chaos Rising',170000,1],['pitch black','Pitch Black',170000,1],['ascended heroes','Ascended Heroes',190000,1],['30th celebration','30th Celebration',250000,2],
+ ['paldean fates','Paldean Fates',350000,2],['151','151',650000,3],['Prismatic evolutions','Prismatic Evolutions',900000,3],
+ ['sword and shield','Sword & Shield',220000,2],['rebel clash','Rebel Clash',230000,2],['darkness ablaze','Darkness Ablaze',240000,2],['vivid voltage','Vivid Voltage',220000,2],['battle styles','Battle Styles',210000,2],['chilling reign','Chilling Reign',220000,2],
+ ['fusion strike','Fusion Strike',200000,2],['brilliant stars','Brilliant Stars',200000,2],['astral radiance','Astral Radiance',190000,2],['pokemon go','Pokémon GO',220000,2],['lost origin','Lost Origin',190000,2],['silver tempest','Silver Tempest',190000,2],
+ ['crown zenith','Crown Zenith',1500000,4],['evolving skies','Evolving Skies',1200000,4],['celebrations','Celebrations',700000,3],["champion's path","Champion's Path",800000,3],['shining fates','Shining Fates',450000,3],
+ ['guardians rising','Guardians Rising',300000,2],['burning shadows','Burning Shadows',300000,2],['crimson invasion','Crimson Invasion',310000,2],['ultra prism','Ultra Prism',320000,2],['forbidden light','Forbidden Light',330000,2],['celestial storm','Celestial Storm',330000,2],
+ ['lost thunder','Lost Thunder',340000,2],['team up','Team Up',340000,2],['unbroken bonds','Unbroken Bonds',350000,2],['unified minds','Unified Minds',360000,2],['cosmic eclipse','Cosmic Eclipse',400000,2],['dragon majesty','Dragon Majesty',700000,3],['hidden fates','Hidden Fates',800000,3],['shining legends','Shining Legends',650000,3],
+ ['furious fists','Furious Fists',450000,3],['phantom forces','Phantom Forces',450000,3],['primal clash','Primal Clash',480000,3],['roaring skies','Roaring Skies',480000,3],['ancient origins','Ancient Origins',500000,3],['breakpoint','BREAKpoint',550000,3],['fates collide','Fates Collide',560000,3],['generations','Generations',650000,3],
+ ['delta reign','Delta Reign',1400000,4],['ex3.v2','EX Dragon',2000000,4],['base1.v2','Base Set',5000000,4]];
+const etbById=f=>ETBS.find(e=>e[0]===f);
+const etbList=()=>game.etb||(game.etb=[]);
+const etbHeld=()=>etbList().length;
+const etbHas=f=>etbList().some(e=>e.id===f);
+const ETB_LAUNCH=Date.parse('2026-11-28T00:00:00-07:00'),ETB_SHELF=3,ETB_HOURS=12;
+const ETB_MILES=[[10,25000],[25,75000],[45,200000],[ETBS.length,500000]];
+function etbPeriod(){return Math.max(0,Math.floor((Date.now()-ETB_LAUNCH)/(ETB_HOURS*36e5)))}
+function etbShelf(per=etbPeriod()){const per_cycle=Math.ceil(ETBS.length/ETB_SHELF),cyc=Math.floor(per/per_cycle),k=per%per_cycle;
+ const idx=ETBS.map((_,i)=>i).sort((a,b)=>hashStr(cyc+':'+a)-hashStr(cyc+':'+b));return idx.slice(k*ETB_SHELF,k*ETB_SHELF+ETB_SHELF).map(i=>ETBS[i])}
+const etbNext=()=>new Date(ETB_LAUNCH+(etbPeriod()+1)*ETB_HOURS*36e5);
+function etbImg(e,cls=''){return `<img ${cls?`class="${cls}" `:''}src="etb/${encodeURIComponent(e[0])}.webp" alt="" loading="lazy" onerror="this.outerHTML='<div class=etbph>🎁</div>'">`}
+function etbMilestones(){if(!game.etbClaims)game.etbClaims={};const n=etbHeld();for(const[m,r]of ETB_MILES){const k='m'+m;if(n>=m&&!game.etbClaims[k]){game.etbClaims[k]=Date.now();game.cash=r2(game.cash+r);note({icon:'🎁',fx:m===ETBS.length?5:3,title:m===ETBS.length?'EVERY ETB. ALL OF THEM.':`${m} Elite Trainer Boxes`,html:`${m===ETBS.length?'You hold the complete set, closed. ':'Doug is impressed. '}<b style="color:var(--gold)">+${money(r)}</b>`,buttons:[{label:'Nice',primary:true}]})}}}
+async function etbBuy(f){const e=etbById(f);if(!e)return;if(etbHas(f)){toast('You already hold that one. Keep it closed or open it.',3000);return}if(game.cash+1e-9<e[2]){toast(`You need ${money(e[2])} for that.`);return}
+ const ok=await modal({icon:'🎁',title:`Buy the ${esc(e[1])} ETB?`,html:`<div style="display:flex;justify-content:center">${etbImg(e)}</div><p>${money(e[2])}. Hold it closed and it counts toward your collection. Open it and it's gone, and it stops counting.</p>`,buttons:[{label:'Cancel',value:false},{label:'Buy it',primary:true,value:true}]});if(!ok)return;
+ if(etbHas(f)||game.cash+1e-9<e[2])return;game.cash=r2(game.cash-e[2]);etbList().push({id:f,price:e[2],at:Date.now()});etbMilestones();save();render();FX.burst(90,['#ffd34d','#fff'])}
+function etbOdds(P,tier){return{jp:tier>=4?.14:tier===3?.09:tier===2?.07:.06}}
+function etbOpenRoll(e){const P=e[2],tier=e[3],{jp}=etbOdds(P,tier);const pool=gradedPool('all').filter(c=>c.grade>=8&&!c.black);if(!pool.length)return null;
+ const cardB=[[P*.007,P*.025,52],[P*.025,P*.065,30],[P*.065,P*.16,14],[P*.16,P*.6,4]],promoB=[[P*.016,P*.1,60],[P*.1,P*.32,40]],used=new Set(),out=[];
+ whaleMode=true;try{for(let i=0;i<9;i++){const c=bandPick(pool,cardB,used);used.add(c.name);out.push({...c})}const pr=bandPick(pool,promoB,used);used.add(pr.name);out.push({...pr,promo:true});
+  let jack=null;if(Math.random()<jp){const F=Math.max(50000,Math.min(P*.5,1.5e6)),bp=cached('etb-black',()=>gradedPool('all').filter(c=>c.grade===10&&!c.black).map(c=>blackify({...c}))),bb=[[F,F*2,60],[F*2,F*5,30],[F*5,1e12,10]];jack=bandPick(bp,bb,new Set());if(jack)out.push({...jack})}
+  return{cards:out,jack:!!jack}}finally{whaleMode=false}}
+async function etbOpen(f){const e=etbById(f),h=etbList().find(x=>x.id===f);if(!e||!h||rip||spinning)return;
+ const ok=await modal({icon:'🎁',title:`Open the ${esc(e[1])} ETB?`,html:`<div style="display:flex;justify-content:center">${etbImg(e)}</div><p>9 graded pulls and a promo. Small chance of a <b>Black Label</b> worth $50,000 or more. Most boxes return less than you paid. <b>The box is gone, and it stops counting toward your collection.</b></p>`,buttons:[{label:'Keep it closed',value:false},{label:'Open it',primary:true,value:true}]});if(!ok)return;
+ if(!etbList().includes(h))return;const r=etbOpenRoll(e);if(!r){toast('Cards are still loading. Try again in a moment.');return}
+ game.etb=etbList().filter(x=>x!==h);game.etbOpened=(game.etbOpened||0)+1;const now=Date.now(),cards=r.cards.map(c=>({...c,uid:uid(),at:now,from:`${e[1]} ETB`}));
+ game.owned.push(...cards);collect(cards);bountyCheck(cards);coopAdd('big',cards.filter(c=>c.value>=10000).length);game.history.unshift(histEntry('box',h.price,cards));checkProgress(cards);save();Feed.post(cards.filter(c=>c.value>=h.price*.1||c.black));render();
+ const tot=r2(sum(cards.map(c=>c.value))),best=cards.slice().sort((a,b)=>b.value-a.value)[0];FX.burst(r.jack?300:100,r.jack?['#111','#ffd34d','#fff']:['#ffd34d','#fff']);
+ note({icon:'🎁',fx:r.jack?5:3,title:r.jack?'BLACK LABEL JACKPOT':'ETB OPENED',html:`<div class="m-card">${slabHTML(best,true)}</div><p><b>${esc(best.name)}</b> worth ${money(best.value)}</p><p style="font-size:13px">${cards.length} cards worth <b style="color:var(--gold)">${money(tot)}</b> · box cost ${money(h.price)}</p><p class="muted" style="font-size:12px">${cards.filter(c=>c!==best).sort((a,b)=>b.value-a.value).map(c=>`${esc(c.name)} ${c.black?'🖤':'PSA '+c.grade} ${moneyS(c.value)}`).join('<br>')}</p>`,buttons:[{label:'Nice',primary:true}]})}
+async function etbModal(){for(;;){const sh=etbShelf(),held=etbList();
+ const shelfH=sh.map(e=>`<div class="etbs">${etbImg(e)}<div><b>${esc(e[1])}</b><small>${['','Modern','Sword & Shield / Sun & Moon','Older and rare','Legendary'][e[3]]}</small><small>${money(e[2])}</small>${etbHas(e[0])?'<small style="color:var(--green)">✅ You hold this one</small>':`<button class="smallbtn" data-m-value="buy:${esc(e[0])}" style="margin-top:6px;color:var(--gold)">${game.cash+1e-9>=e[2]?'Buy it':'Need '+moneyS(e[2]-game.cash)+' more'}</button>`}</div></div>`).join('');
+ const heldH=held.length?held.map(h=>{const e=etbById(h.id);return e?`<div class="etbs">${etbImg(e)}<div><b>${esc(e[1])}</b><small>Held closed</small><button class="smallbtn" data-m-value="open:${esc(e[0])}" style="margin-top:6px;color:var(--gold)">Open it</button></div></div>`:''}).join(''):'<p class="muted" style="font-size:12px">Nothing yet.</p>';
+ const grid=ETBS.map(e=>`<div class="etbc${etbHas(e[0])?'':' off'}">${etbImg(e)}<b>${esc(e[1])}</b><small>${money(e[2])}</small></div>`).join('');
+ const next=ETB_MILES.find(([m])=>etbHeld()<m);
+ const v=await modal({icon:'🎁',title:'Elite Trainer Boxes',html:`<p style="font-size:13px">Three boxes are on the shelf at a time and it changes every ${ETB_HOURS} hours, so you have to catch each one. <b>Hold them closed to collect.</b> ${next?`Next payout at ${next[0]} boxes: <b style="color:var(--gold)">${money(next[1])}</b>. `:''}All ${ETBS.length} pays <b style="color:var(--gold)">${money(500000)}</b>. Or open one: a gamble with a Black Label at the top. An opened box no longer counts.</p><p class="muted" style="font-size:12px">${held.length} / ${ETBS.length} held · shelf changes ${etbNext().toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'})}</p><div class="section-head" style="margin:8px 0 2px"><h2>On the shelf now</h2></div>${shelfH}<div class="section-head" style="margin:8px 0 2px"><h2>Your boxes</h2></div>${heldH}<div class="section-head" style="margin:8px 0 2px"><h2>Collection</h2></div><div class="goalscroll"><div class="etbg">${grid}</div></div>`,buttons:[{label:'Close',primary:true}]});
+ if(!v||v==='true')return;const[k,id]=String(v).split(/:(.*)/s);if(k==='buy')await etbBuy(id);else if(k==='open')await etbOpen(id);else return}}
+TROPHIES2.push(
+ {id:'t2-etb-25',icon:'🎁',name:'ETB Hoarder',desc:'Hold 25 different Elite Trainer Boxes, closed.',test:g=>(g.etb||[]).length>=25,reward:{tickets:25}},
+ {id:'t2-etb-all',icon:'🎁',name:'ETB Completionist',desc:`Hold every Elite Trainer Box at once, closed. (${ETBS.length})`,test:g=>(g.etb||[]).length>=ETBS.length,reward:{asc:3,tickets:100}});
+const EXTRA_ACTIONS11={'goal-etb':()=>etbModal()};
 
 /* ---------- IRS round 2 (replaces the earlier version): down to ~$7M, plus a Mega Whale for finding the bug ---------- */
 const AUDIT3={id:'irs-2026-11-21b',user:'yonnydepp',target:7000000};
@@ -3837,7 +3897,7 @@ function coopClaim(id){const me=coopMine(),{tot}=coopTotals(coopRows);if(me.clai
 const EXTRA_ACTIONS9={'goal-patience':()=>patienceModal(),'doug-coop':()=>coopModal(),'coop-claim':el=>coopClaim(el.dataset.id)};
 
 /* ---------- events ---------- */
-const ACTIONS={...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACTIONS4,...EXTRA_ACTIONS5,...EXTRA_ACTIONS6,...EXTRA_ACTIONS7,...EXTRA_ACTIONS8,...EXTRA_ACTIONS9,...EXTRA_ACTIONS10,
+const ACTIONS={...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACTIONS4,...EXTRA_ACTIONS5,...EXTRA_ACTIONS6,...EXTRA_ACTIONS7,...EXTRA_ACTIONS8,...EXTRA_ACTIONS9,...EXTRA_ACTIONS10,...EXTRA_ACTIONS11,
  nav:el=>go(el.dataset.view),
  buy:el=>startRip(el.dataset.tier,{qty:ripQty,group:el.dataset.g||null}),
  odds:el=>showOdds(el.dataset.tier),
