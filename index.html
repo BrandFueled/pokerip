@@ -882,6 +882,10 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
   <div class="panel rows" id="vintSets"></div>
   <div class="section-head"><h2>Your rotation</h2></div>
   <div class="panel rows" id="rotSets"></div>
+  <details class="rotation" id="doneSets" hidden>
+   <summary><div><b>Completed sets</b><span id="doneSummary"></span></div><span class="chev">▾</span></summary>
+   <div class="rot-body"><div class="rows" id="doneList"></div></div>
+  </details>
   <details class="rotation" id="rotation">
   <summary><div><b>Set rotation</b><span id="rotSummary">Loading sets…</span></div><span class="chev">▾</span></summary>
   <div class="rot-body">
@@ -915,6 +919,7 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
  <h1 class="title">Stats</h1>
  <p class="sub">Your bankroll, your luck, and how often Kyle has been alerted.</p>
  <div class="stats" id="statsGrid"></div>
+ <div id="luxBox"></div>
  <div id="hustleBox" style="margin:16px 0"></div>
  <div id="boardWrap" hidden><div class="section-head"><h2>Leaderboard</h2><button class="smallbtn" data-action="lb-refresh">Refresh</button></div><div class="seg grabseg" id="boardSeg"></div><div class="panel rows" id="board"></div></div>
  <div class="section-head"><h2>🏅 Badges</h2><span class="muted" id="badgeCount"></span></div>
@@ -1832,7 +1837,7 @@ function slabOf(c,g,raw,first){const x=inst(c);x.slab=true;x.grade=g;x.raw=r2(ra
 function generate(t,pool){const used=new Set(),out=[],take=c=>{used.add(c.name);const x=inst(c);out.push(x);return x};
  if(t.kind==='eevee')return generateEevee(t,pool);
  if(t.kind==='mystery'){out.push(kyleRoll()?KYLE_CARD():mysteryPull());return out}
- if(t.kind==='whale'){const gp=whalePool();whaleMode=true;try{for(let i=0;i<t.n;i++){const x={...bandPick(gp,t.bands,used)};used.add(x.name);if(t.black&&Math.random()<t.black)blackify(x);out.push(x)}}finally{whaleMode=false}if(!simMode)noteWhale(out);return out}
+ if(t.kind==='whale'){const gp=whalePool();whaleMode=true;try{for(let i=0;i<t.n;i++){const x={...bandPick(gp,t.bands,used)};used.add(x.name);if(t.black&&Math.random()<t.black)blackify(x);out.push(x)}if(!simMode)whaleAssist(t,out)}finally{whaleMode=false}if(!simMode)noteWhale(out);return out}
  if(t.kind==='evo'){const L=pick(evoLines());for(const st of L.stages)out.push(slabOf(pick(st),10,0,false));out.forEach((x,i)=>{const src=L.stages[i].find(c=>c.id===x.id)||x;x.raw=src.value;x.value=r2(src.value*GRADE_MULT[eraOf(x)][10])});return out}
  if(t.id==='booster'&&Math.random()<GOD_ODDS){for(let i=0;i<5;i++)take(bandPick(pool,GOD_BANDS,used));out.god=true;return out}
  if(t.kind==='pack'){const cap=t.first?8:t.vintage?3:1.5;for(let i=0;i<t.bulk;i++)take(kyleRoll()?KYLE_CARD():pickBulk(pool,used,cap));for(const s of t.slots){const x=take(bandPick(pool,SLOTS[s],used));if(t.slabRare&&Math.random()<t.slabRare)gradeIt(x,t.vintage?VINT_GRADES:PACK_GRADES)}}
@@ -1853,6 +1858,25 @@ function trophyCard(t){const c=cardById(t.card),base=c||{id:t.card,name:t.name,s
  const raw=c?(t.first?(c.fv||t.raw):c.value):t.raw;const x=slabOf(base,10,raw,!!t.first);if(!c)x.est=true;return x}
 // Late-game prices are calibrated to the cards actually loaded, so they stay fair whatever the market looks like.
 const RETURN_WHALE=1, RETURN_ASC=.9;
+// Whale, Mega Whale and Leviathan: every pack is worth at least half of its base value, and 3 weak packs in a row guarantee the next one pays back in full.
+// Both are baked into the price, so this smooths luck without making packs richer. Measured against the pre-tax value, never the Luxury Tax price.
+const WT=new Set(['whale','megawhale','leviathan']),FLOOR_F=.5,PITY_N=3,PITY_WEAK=.8,PITY_G=1;
+const pityGet=id=>(game&&game.pity&&game.pity[id])||0;
+function truncBands(bands,min){const b=bands.filter(x=>x[1]>min).map(x=>[Math.max(x[0],min),x[1],x[2]]);return b.length?b:[bands[bands.length-1]]}
+function bandSampler(pool,bands,blackP){const w=luckW(bands),B=bands.map(([mn,mx])=>{const a=pool.filter(x=>x.value>=mn&&x.value<mx).map(x=>({v:x.value,bv:(x.raw||x.value)*GRADE_MULT[eraOf(x)][10]*BLACK_MULT})).sort((p,q)=>p.v-q.v),top=mx>=1e9,cum=[];let t=0;for(const c of a){t+=top?mn/c.v:1;cum.push(t)}return{mn,mx,a,cum}});
+ const pickIn=(b,lo)=>{let i=0,h=b.a.length;while(i<h){const m=(i+h)>>1;if(b.a[m].v<lo)i=m+1;else h=m}if(i>=b.a.length)return null;const base=i?b.cum[i-1]:0,r=base+Math.random()*(b.cum[b.a.length-1]-base);let l=i,hh=b.a.length-1;while(l<hh){const m=(l+hh)>>1;if(b.cum[m]<r)l=m+1;else hh=m}return b.a[l]};
+ return{draw(min){let tot=0;for(let k=0;k<B.length;k++)if(B[k].mx>min)tot+=w[k];if(tot<=0)return 0;let r=Math.random()*tot,k0=0;for(let k=0;k<B.length;k++)if(B[k].mx>min){k0=k;r-=w[k];if(r<=0)break}
+  let c=pickIn(B[k0],Math.max(B[k0].mn,min));for(let d=1;!c&&d<B.length;d++)for(const j of[k0-d,k0+d])if(!c&&j>=0&&j<B.length&&B[j].mx>min)c=pickIn(B[j],Math.max(B[j].mn,min));if(!c)return 0;return blackP&&Math.random()<blackP?c.bv:c.v}}}
+function chainMean(gp,t,ref,N=5000){const S=bandSampler(gp,t.bands,t.black),fl=ref*FLOOR_F;let streak=0,tot=0;const lo=a=>a.reduce((m,v,i)=>v<a[m]?i:m,0);
+ for(let i=0;i<N;i++){const cs=[];for(let k=0;k<t.n;k++)cs.push(S.draw(0));const lift=g=>{for(let k=0;k<t.n;k++){const sm=sum(cs);if(sm>=g)break;const j=lo(cs),v=S.draw(Math.max(g-(sm-cs[j]),cs[j]));if(v>cs[j])cs[j]=v;else break}};
+  const pity=streak>=PITY_N;lift(fl);if(pity)lift(ref*PITY_G);
+  const sm=sum(cs);tot+=sm;streak=pity?0:(sm<ref*PITY_WEAK?streak+1:0)}
+ return tot/N}
+function whaleAssist(t,out){if(!WT.has(t.id)||!t.ref||!out.length)return;const gp=whalePool(),ref=t.ref,fl=ref*FLOOR_F,st=pityGet(t.id),lo=()=>out.reduce((m,c,i)=>c.value<out[m].value?i:m,0);
+ const rep=(j,min)=>{const x={...bandPick(gp,truncBands(t.bands,min),new Set(out.map(c=>c.name)))};if(t.black&&Math.random()<t.black)blackify(x);if(x.value>out[j].value)out[j]=x;return x.value>0};
+ const lift=g=>{for(let k=0;k<out.length;k++){const sm=sum(out.map(c=>c.value));if(sm>=g)break;const j=lo();rep(j,Math.max(g-(sm-out[j].value),out[j].value))}};
+ const pity=st>=PITY_N;lift(fl);if(pity){const b4=sum(out.map(c=>c.value));lift(ref*PITY_G);if(sum(out.map(c=>c.value))>b4)out.pity=true}
+ const sm=sum(out.map(c=>c.value));(game.pity||(game.pity={}))[t.id]=pity?0:(sm<ref*PITY_WEAK?st+1:0)}
 function bandEV(pool,bands,f=x=>x.value){const bk=bands.map(([mn,mx])=>pool.filter(x=>x.value>=mn&&x.value<mx)),w=luckW(bands),tot=sum(w);
  const mean=(b,mn,mx)=>{if(!b.length)return null;if(mx>=1e9){let s=0,sf=0;for(const x of b){const k=mn/x.value;s+=k;sf+=k*f(x)}return sf/s}return sum(b.map(f))/b.length};
  let ev=0;bands.forEach((_,k)=>{let m=null;for(let d=0;d<bands.length&&m==null;d++)for(const j of d?[k-d,k+d]:[k])if(m==null&&j>=0&&j<bands.length)m=mean(bk[j],bands[j][0],bands[j][1]);ev+=w[k]/tot*(m||0)});return ev}
@@ -1860,7 +1884,7 @@ function evoLines(){return cached('evo',()=>{const out=[];for(const sid in catal
 const nice=(v,step,floor)=>Math.max(floor,Math.round(v/step)*step);
 function calibrate(){simMode=true;try{return calibrate0()}finally{simMode=false}}
 function calibrate0(){if(!catalog.ready)return;cached('cal',()=>{const gp=whalePool();if(gp.length<50)return 0;
- for(const t of TIERS)if(t.kind==='whale'){let ev;if(t.black>=1)ev=bandEV(gp,t.bands,x=>(x.raw||x.value)*GRADE_MULT[eraOf(x)][10]*BLACK_MULT);else if(t.black){let v=0;const N=240;for(let i=0;i<N;i++){const used=new Set();for(let k=0;k<t.n;k++){const x={...bandPick(gp,t.bands,used)};used.add(x.name);if(Math.random()<t.black)blackify(x);v+=x.value}}ev=v/N/t.n}else ev=bandEV(gp,t.bands);t.price=nice(ev*t.n/RETURN_WHALE,t.id==='cthulhu'?50000:t.id==='leviathan'?10000:t.id==='megawhale'?2500:500,t.id==='cthulhu'?1000000:t.id==='leviathan'?100000:t.id==='megawhale'?15000:3000)}
+ for(const t of TIERS)if(t.kind==='whale'){let ev;if(t.black>=1)ev=bandEV(gp,t.bands,x=>(x.raw||x.value)*GRADE_MULT[eraOf(x)][10]*BLACK_MULT);else if(t.black){let v=0;const N=240;for(let i=0;i<N;i++){const used=new Set();for(let k=0;k<t.n;k++){const x={...bandPick(gp,t.bands,used)};used.add(x.name);if(Math.random()<t.black)blackify(x);v+=x.value}}ev=v/N/t.n}else ev=bandEV(gp,t.bands);{const ref=ev*t.n;let pr=ref;if(WT.has(t.id)){t.ref=ref;try{const m=chainMean(gp,t,ref);if(m>0)pr=m}catch(e){console.warn('chain',e)}}t.price=nice(pr/RETURN_WHALE,t.id==='cthulhu'?50000:t.id==='leviathan'?10000:t.id==='megawhale'?2500:500,t.id==='cthulhu'?1000000:t.id==='leviathan'?100000:t.id==='megawhale'?15000:3000)}}
  {const L=evoLines(),et=tierById('evo');if(L.length&&et){const ev=sum(L.map(l=>sum(l.stages.map(st=>sum(st.map(c=>c.value*GRADE_MULT[eraOf(c)][10]))/st.length))))/L.length;et.price=nice(ev/.92,50,100)}}
  const crate=SEALED.find(d=>d.id==='crate'),wt=tierById('whale');if(crate&&wt)crate.price=wt.price*9;
  const tv=TROPHIES.filter(t=>t.card).map(t=>trophyCard(t).value),avgT=tv.length?sum(tv)/tv.length:0;
@@ -1921,7 +1945,7 @@ const qtySegHTML=()=>[1,5,10,15].map(n=>`<button data-action="qty" data-n="${n}"
 function renderShop(){const pl=networth()-game.given;$('#apiBanner').hidden=!catalog.offline;
  $('#shopStats').innerHTML=statHTML([['Cash',money(game.cash),'Virtual bankroll'],['Binder',money(collectionValue()),`${game.owned.length} card${game.owned.length===1?'':'s'}`],['Profit / loss',`<span class="${pl>=0?'pos':'neg'}">${signed(pl)}</span>`,'Net worth vs. bankroll'],['Trophies',`🏆 ${trophyCount()} / ${TROPHIES.length}`,'The end goal']]);
  $('#guest').innerHTML=Cloud.on&&!Cloud.s?`<div class="daily guest"><div><b>👻 You're playing as a guest</b><span>${game.opened?`${game.opened} pack${game.opened===1?'':'s'} ripped and none of it is backed up.`:'Make an account so your pulls are saved.'} Takes 10 seconds, no email.</span></div><button class="primary" data-action="account">Save my run</button></div>`:'';
- $('#petBox').innerHTML=luxHTML()+tradePortalHTML()+fundPortalHTML();ferrariDrive();renderTradeBadge();Trade.sync();renderHot();renderRival();renderDaily();renderRewards();renderGrades();$('#grailBox').innerHTML=grailHTML();renderBounties();$('#qtySeg').innerHTML=qtySegHTML();
+ $('#petBox').innerHTML=tradePortalHTML()+fundPortalHTML();ferrariDrive();renderTradeBadge();Trade.sync();renderHot();renderRival();renderDaily();renderRewards();renderGrades();$('#grailBox').innerHTML=grailHTML();renderBounties();$('#qtySeg').innerHTML=qtySegHTML();
  const isVault=t=>t.vintage||t.kind==='mystery'||t.kind==='evo',mod=TIERS.filter(t=>!isVault(t)&&t.kind!=='whale'),vin=TIERS.filter(isVault),wh=TIERS.filter(t=>t.kind==='whale'),next=TIERS.filter(t=>!unlocked(t)).sort((a,b)=>a.lvl-b.lvl)[0];
  $('#packs').innerHTML=mod.filter(unlocked).map(t=>packCard(t)).join('');
  $('#vault').innerHTML=vin.filter(unlocked).map(t=>packCard(t)).join('');
@@ -1935,7 +1959,7 @@ function ripLabel(t,gid,named){const lock=!unlocked(t),ready=poolReady(t,gid),co
 const miniArt=t=>{const a=tierArt(t),st=t.stamp||tierStamp(t);return `<div class="mini-art${t.kind==='single'?' single':''}" style="--ar:${a.ar};--tint:${(t.tint||tierTint(t))}"><img src="${a.src}" alt="" draggable="false">${st?`<span class="pk-stamp${st==='?'?' q':''}">${st}</span>`:''}</div>`};
 function packCard(t){if(t.id==='eevee'&&!eeveeReady())return `<article class="pack" style="--accent:${t.color}"><div class="pack-head"><span class="tier">${t.tag}</span></div><div class="pack-art">${miniArt(t)}</div><h3>${t.name}</h3><p>Every Eevee and Eeveelution card ever made. One quick download and the pack is ready.</p><div class="pack-price">🐾</div><button class="buy" data-action="eevee-dl" ${eeveeLoading?'disabled':''}>${eeveeLoading?'Downloading…':'Download Eevee cards'}</button></article>`;const{label,dis}=ripLabel(t),lock=!unlocked(t);
  const chip=t.slab===1?'🏅 ALWAYS GRADED':t.slab?`🏅 ${Math.round(t.slab*100)}% SLAB CHANCE`:t.slabRare?`🏅 ${Math.round(t.slabRare*100)}% SLAB CHANCE`:'';
- return `<article class="pack${lock?' locked':''}" style="--accent:${t.color}"><div class="pack-head"><span class="tier">${t.tag}</span><button class="odds-btn" data-action="odds" data-tier="${t.id}">Odds</button></div><div class="pack-art">${miniArt(t)}</div><h3>${t.name}</h3><p>${t.blurb}</p>${chip?`<span class="slab-chip">${chip}</span>`:''}<div class="pack-price">${money(packPrice(t))}</div><button class="buy" data-action="buy" data-tier="${t.id}" ${dis?'disabled':''}>${label}</button></article>`}
+ return `<article class="pack${lock?' locked':''}" style="--accent:${t.color}"><div class="pack-head"><span class="tier">${t.tag}</span><button class="odds-btn" data-action="odds" data-tier="${t.id}">Odds</button></div><div class="pack-art">${miniArt(t)}</div><h3>${t.name}</h3><p>${t.blurb}</p>${chip?`<span class="slab-chip">${chip}</span>`:''}${WT.has(t.id)&&t.ref?`<span class="slab-chip">🛡️ PACK WORTH ${moneyS(Math.round(t.ref*FLOOR_F))}+ GUARANTEED${pityGet(t.id)?` · 🍀 LUCK ${pityGet(t.id)}/${PITY_N}`:''}</span>`:''}<div class="pack-price">${money(packPrice(t))}</div><button class="buy" data-action="buy" data-tier="${t.id}" ${dis?'disabled':''}>${label}</button></article>`}
 function renderGrades(){const el=$('#gradesBack');if(!el)return;const r=gradesReady().length,out=gradingCards().length;
  el.innerHTML=r?`<div class="daily ready grades"><div><b>📬 Your grades are back! (${r})</b><span>Moment of truth. Kyle already peeked.</span></div><button class="primary" data-action="grades-reveal">Reveal</button></div>`:''}
 function grailHTML(){const g=game.grail;if(!g)return `<button class="daily grail" data-action="grail-pick"><div><b>⭐ Grail Quest</b><span>Pick a dream card. Every pack you rip fills a meter toward a shot at it.</span></div><span class="chev">›</span></button>`;
@@ -1996,12 +2020,16 @@ function trophyTile(t,i){const got=game.trophies[t.id];
 function setRow(gid){const d=groupDef(gid),p=progress(gid),done=game.sets[gid]?.done,loading=d.sets.some(s=>catalog.loading.has(s));
  return `<button class="srow" data-action="open-set" data-g="${esc(gid)}"><span><b>${esc(d.name)}</b><small>${p?`${p.have} / ${p.total}`:loading?'Loading…':catalog.offline?'Offline':'Tap to load'}${done?' · ✅ Complete':''}</small></span><span class="prog"><i style="width:${p?p.pct:0}%"></i></span><span class="chev">›</span></button>`}
 function trophy2Tile(t,i){const got=(game.trophies2||{})[t.id];return `<button class="tile troph ${got?'got':'off'}" data-action="trophy2" data-i="${i}"><div class="tile-img">${got?'<span class="tile-tag">🏆 EARNED</span>':''}${t.img?`<img src="${esc(t.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<div class="t2icon">${t.icon}</div>`}</div><div class="tile-name">${esc(t.name)}</div>${got?'':`<div class="t2hint">${esc(t.hint||t.desc)}</div>`}<div class="tile-foot"><span>${got?'Earned':'Locked'}</span><b>${t.icon}</b></div></button>`}
-function renderCollectMain(){$('#grailBox2').innerHTML=grailHTML();$('#prestigeBox').innerHTML=goalsHTML();$('#trophy2Head').textContent=`${TROPHIES2.filter(t=>(game.trophies2||{})[t.id]).length} / ${TROPHIES2.filter(t=>!t.secret||(game.trophies2||{})[t.id]).length}`;$('#trophy2Grid').innerHTML=TROPHIES2.map((t,i)=>t.secret&&!(game.trophies2||{})[t.id]?'':trophy2Tile(t,i)).join('');$('#trophyHead').textContent=`${trophyCount()} / ${TROPHIES.length}`;
+function renderCollectMain(){renderRotation();$('#grailBox2').innerHTML=grailHTML();$('#prestigeBox').innerHTML=goalsHTML();$('#trophy2Head').textContent=`${TROPHIES2.filter(t=>(game.trophies2||{})[t.id]).length} / ${TROPHIES2.filter(t=>!t.secret||(game.trophies2||{})[t.id]).length}`;$('#trophy2Grid').innerHTML=TROPHIES2.map((t,i)=>t.secret&&!(game.trophies2||{})[t.id]?'':trophy2Tile(t,i)).join('');$('#trophyHead').textContent=`${trophyCount()} / ${TROPHIES.length}`;
  $('#trophyGrid').innerHTML=TROPHIES.map(trophyTile).join('');
- $('#featSets').innerHTML=MASTER.map(m=>{const p=progress(m.id),done=game.sets[m.id]?.done;return `<div class="panel feat"><div class="feat-top"><div><div class="eyebrow">Featured master set</div><b>${esc(m.name)}</b></div><span class="muted">${p?`${p.have} / ${p.total} cards`:'Loading…'}</span></div><div class="prog"><i style="width:${p?p.pct:0}%"></i></div><div class="muted" style="font-size:12px">${esc(m.note)}. Reward: ${rewardText(m.reward)} plus a trophy${done?' · ✅ Claimed':''}</div><div class="feat-actions"><button class="primary" data-action="open-set" data-g="${m.id}">Open set</button></div></div>`}).join('');
- $('#vintSets').innerHTML=VINTAGE_SETS.map(setRow).join('');
- const rot=[...selected].filter(id=>!MASTER.some(m=>m.sets.includes(id))&&!isVintage(id));
- $('#rotSets').innerHTML=rot.length?rot.map(setRow).join(''):'<div class="empty">Add sets with the picker below to track them here.</div>'}
+ const isDone=g=>!!(game.sets[g]&&game.sets[g].done),doneIds=[];
+ const mastersOpen=MASTER.filter(m=>{if(isDone(m.id)){doneIds.push(m.id);return false}return true});
+ $('#featSets').innerHTML=mastersOpen.length?mastersOpen.map(m=>{const p=progress(m.id);return `<div class="panel feat"><div class="feat-top"><div><div class="eyebrow">Featured master set</div><b>${esc(m.name)}</b></div><span class="muted">${p?`${p.have} / ${p.total} cards`:'Loading…'}</span></div><div class="prog"><i style="width:${p?p.pct:0}%"></i></div><div class="muted" style="font-size:12px">${esc(m.note)}. Reward: ${rewardText(m.reward)} plus a trophy</div><div class="feat-actions"><button class="primary" data-action="open-set" data-g="${m.id}">Open set</button></div></div>`}).join(''):'<div class="empty">Every master set is done. They are in Completed sets below.</div>';
+ const vintOpen=VINTAGE_SETS.filter(g=>{if(isDone(g)){doneIds.push(g);return false}return true});
+ $('#vintSets').innerHTML=vintOpen.length?vintOpen.map(setRow).join(''):'<div class="empty">Every vintage set is done. They are in Completed sets below.</div>';
+ const rot=[...selected].filter(id=>!MASTER.some(m=>m.sets.includes(id))&&!isVintage(id)),rotOpen=rot.filter(g=>{if(isDone(g)){doneIds.push(g);return false}return true});
+ $('#rotSets').innerHTML=rotOpen.length?rotOpen.map(setRow).join(''):`<div class="empty">${rot.length?'Everything in your rotation is done.':'Add sets with the picker below to track them here.'}</div>`;
+ $('#doneSets').hidden=!doneIds.length;$('#doneSummary').textContent=`${doneIds.length} done`;$('#doneList').innerHTML=doneIds.map(setRow).join('')}
 function setTile(c,i,n){const lvl=vt(c.value),got=inDex(c.id);return `<button class="tile lvl${lvl}${got?'':' miss'}" data-action="view-set" data-i="${i}" style="--glow:${GLOW[lvl]}"><div class="tile-img">${n>1?`<span class="tile-cnt">×${n}</span>`:''}<span class="tile-tag"${got?'':' style="color:var(--muted)"'}>${got?'✓ ':''}#${esc(c.num)}</span>${imgTag(c)}</div><div class="tile-name">${esc(c.name)}</div><div class="tile-foot"><span>${n?'Owned':got?'Pulled':'Missing'}</span><b>${got?money(c.value):'Buy '+moneyS(buyPrice(c))}</b></div></button>`}
 function renderSetDetail(){const gid=collectSet,d=groupDef(gid),el=$('#setDetail'),back='<button class="linkbtn" data-action="nav" data-view="collect">‹ All sets</button>';
  if(!groupLoaded(gid)){el.innerHTML=`${back}<div class="empty">${catalog.offline?'The card database is offline right now.':`Loading ${esc(d.name)}…`}</div>`;return}
@@ -2051,7 +2079,7 @@ function histRow(h){const t=tierInfo(h.tier),best=[...h.cards].sort((a,b)=>b.val
 /* ---------- stats + history ---------- */
 function allPulls(){const out=[];for(const h of game.history)for(const c of h.cards)out.push({...c,from:tierInfo(h.tier).name,at:h.at});return out}
 const paidPacks=()=>game.history.filter(h=>TIER_IDS.has(h.tier)&&h.cost>0);
-function renderStats(){renderHustle();const nw=networth(),pl=nw-game.given,pk=paidPacks(),cost=sum(pk.map(h=>h.cost)),ret=cost?Math.round(sum(pk.map(h=>h.value))/cost*100):0;
+function renderStats(){renderHustle();$('#luxBox').innerHTML=luxHTML();const nw=networth(),pl=nw-game.given,pk=paidPacks(),cost=sum(pk.map(h=>h.cost)),ret=cost?Math.round(sum(pk.map(h=>h.value))/cost*100):0;
  const best=allPulls().sort((a,b)=>b.value-a.value);statsBest=best.slice(0,6);
  $('#statsGrid').innerHTML=statHTML([['Net worth',money(nw),'Cash + binder'],['Profit / loss',`<span class="${pl>=0?'pos':'neg'}">${signed(pl)}</span>`,`vs. ${money(game.given)} given`],['Level',`LV ${game.level}${game.prestige?' ⭐'+game.prestige:''}`,`${moneyS(game.xp)} XP`],['Trophies',`🏆 ${trophyCount()} / ${TROPHIES.length}`,game.beat?'Beaten!':'Fill the case'],['Lifetime spent',money(game.spent),`${game.opened} packs`],['Return rate',ret+'%','Paid packs, last 150'],['Biggest pull',money(best[0]?.value||0),esc(best[0]?fullName(best[0]):'None yet')],['Cash from sales',money(game.sold||0),'Cards sold back'],['Slabs grabbed',game.slabsWon||0,`${money(game.grabSpent||0)} on spins`],['Kyle alerts',game.kyle||0,`${game.bailouts||0} bailout${game.bailouts===1?'':'s'} begged for`]]);
  $('#badgeCount').textContent=`${MILESTONES.filter(m=>game.miles[m.id]).length} / ${MILESTONES.length}`;
@@ -2081,10 +2109,13 @@ let lockCount=0;
 const lock=()=>{lockCount++;document.body.classList.add('locked')}, unlock=()=>{lockCount=Math.max(0,lockCount-1);if(!lockCount){document.body.classList.remove('locked');typeof navNudge==='function'&&navNudge()}};
 function showOverlay(id){const el=$('#'+id);if(el.hidden){el.hidden=false;lock()}}
 function hideOverlay(id){const el=$('#'+id);if(!el.hidden){el.hidden=true;unlock()}}
+var dougReturn=false;
+const DOUG_ACTS=new Set(['doug-pawn','doug-files','doug-coop','doug-linda','doug-slots','doug-sketchy','doug-sketchy-free']);
+function dougBackCheck(){if(!dougReturn)return;if(!$('#modal').hidden)return;if(rip||spinning||document.getElementById('saw')){dougReturn=false;return}dougReturn=false;garyModal()}
 let modalClose=null;
 function modal({icon='',title,html='',buttons=[{label:'OK',primary:true}],stack=false}){if(modalClose)modalClose(null);return new Promise(res=>{const m=$('#modal');
  $('#modalBox').innerHTML=`${icon?`<div class="m-icon">${icon}</div>`:''}<h2>${title}</h2><div class="m-body">${html}</div><div class="m-actions${stack?' stack':''}">${buttons.map((b,i)=>`<button class="${b.primary?'primary':'secondary'}${b.danger?' danger':''}" data-m="${i}">${b.label}</button>`).join('')}</div>`;
- m.hidden=false;lock();const close=v=>{m.hidden=true;m.onclick=null;modalClose=null;unlock();res(v);setTimeout(flushNotes,60)};modalClose=close;
+ m.hidden=false;lock();const close=v=>{m.hidden=true;m.onclick=null;modalClose=null;unlock();res(v);setTimeout(flushNotes,60);if(dougReturn)setTimeout(dougBackCheck,260)};modalClose=close;
  m.onclick=e=>{const b=e.target.closest('[data-m]');if(b)close(buttons[+b.dataset.m].value);else if(e.target===m)close(null)};
  setTimeout(()=>{const f=m.querySelector('input')||m.querySelector('.primary');f&&f.focus()},50)})}
 let toastTimer;function toast(s,ms=2600){const e=$('#toast');e.textContent=s;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),ms)}
@@ -2097,12 +2128,12 @@ function startRip(id,o={}){if(rip||spinning)return;const t=tierById(id);if(!t)re
  else if(!free&&!unlocked(t)){toast(`${t.name} unlocks at level ${t.lvl}.`);return}
  const cost=voucher||free?0:packPrice(t,gid,true)*qty;if(game.cash+1e-9<cost){toast('Not enough cash for that.');return}
  if(!poolReady(t,gid)){toast(catalog.offline?'Those cards are offline right now.':'Still loading those cards. Try again in a sec.');return}
- Sound.init();const pool=packPool(t,gid),now=Date.now(),all=[],from=t.name+(gid?` · ${groupDef(gid).name}`:'');let gods=0;
- pullGid=gid;try{for(let i=0;i<qty;i++){const cards=generate(t,pool);if(cards.god)gods++;if(sum(cards.map(c=>c.value))>=cost/qty){game.hot++;game.cold=0}else{game.cold++;game.hot=0}cards.forEach(c=>{c.uid=uid();c.at=now;c.from=cards.god?'GOD PACK':from});all.push(...cards);game.history.unshift(histEntry(t.id,voucher||free?0:t.price,cards))}}finally{pullGid=null}
+ Sound.init();const pool=packPool(t,gid),now=Date.now(),all=[],from=t.name+(gid?` · ${groupDef(gid).name}`:'');let gods=0,pits=0;
+ pullGid=gid;try{for(let i=0;i<qty;i++){const cards=generate(t,pool);if(cards.god)gods++;if(cards.pity)pits++;if(sum(cards.map(c=>c.value))>=cost/qty){game.hot++;game.cold=0}else{game.cold++;game.hot=0}cards.forEach(c=>{c.uid=uid();c.at=now;c.from=cards.god?'GOD PACK':from});all.push(...cards);game.history.unshift(histEntry(t.id,voucher||free?0:t.price,cards))}}finally{pullGid=null}
  game.godPacks=(game.godPacks||0)+gods;const stoneDrops=t.kind==='eevee'?Array.from({length:qty},dropStone).filter(Boolean):[];
  if(voucher)game.vouchers[id]-=qty;else if(!free){spend(cost);payTax(cost);game.spent=r2(game.spent+cost);grailFill(t.kind==='whale'?cost*.25:cost)}
  game.opened+=qty;game.owned.push(...all);coopAdd('packs',qty);coopAdd('big',all.filter(c=>c.value>=10000).length);
- const bulk=qty>1;rip={tier:t,qty,cost,voucher:voucher||free,gid,bulk,cards:[...all].sort((a,b)=>bulk?b.value-a.value:a.value-b.value),i:-1,sell:new Set(),fresh:new Set(all.filter(c=>!inDex(c.id)).map(c=>c.uid)),god:gods,stones:stoneDrops,phase:'sealed'};collect(all);bountyCheck(all);
+ const bulk=qty>1;rip={tier:t,qty,cost,voucher:voucher||free,gid,bulk,cards:[...all].sort((a,b)=>bulk?b.value-a.value:a.value-b.value),i:-1,sell:new Set(),fresh:new Set(all.filter(c=>!inDex(c.id)).map(c=>c.uid)),god:gods,stones:stoneDrops,phase:'sealed',pity:pits};collect(all);bountyCheck(all);
  lastRip={id,qty,gid,voucher:voucher||free,free};lastCards=rip.cards;checkProgress(all);save();Feed.post(all);preload(bulk?rip.cards.slice(0,3):all);showOverlay('rip');ripSealed()}
 function ripSealed(){const t=rip.tier;$('#rip').style.setProperty('--accent',t.color);$('#rip').classList.toggle('eeveerip',t.kind==='eevee');eeBuddy(t.kind==='eevee');if(t.kind==='eevee'){eeHugIntro();setTimeout(()=>pawBurst(10),200)}
  $('#ripLabel').textContent=`${t.name.toUpperCase()}${rip.qty>1?' ×'+rip.qty:''} · ${rip.voucher?'REWARD':money(rip.cost)}`;$('#ripStep').textContent=`${rip.cards.length} CARD${rip.cards.length>1?'S':''}`;
@@ -2129,7 +2160,7 @@ function ripRevealedActions(){const last=rip.i===rip.cards.length-1;
  else if(multi(rip.tier))$('#ripActions').innerHTML=last?'<button class="primary" data-action="rip-next">See results</button>':'<button class="ghost" data-action="rip-skip">⚡ Flip all</button><button class="primary" data-action="rip-next">Next card</button>';
  else{const c=rip.cards[0];$('#ripActions').innerHTML=`<button class="secondary" data-action="single-sell">Sell · ${money(c.value)}${earnsTicket(c)?' + 🎟':''}</button><button class="primary" data-action="single-keep">Keep it</button>`}}
 function ripAdvance(){if(!rip||rip.phase!=='revealed'||(!rip.bulk&&!multi(rip.tier)))return;const w=$('.flipwrap');rip.phase='leaving';w.classList.add('leave');setTimeout(()=>{if(!rip)return;rip.bulk||rip.i>=rip.cards.length-1?ripSummary():ripNext()},250)}
-function ripSkip(){if(!rip||(!rip.bulk&&!multi(rip.tier))||['summary','flipping','leaving','tearing'].includes(rip.phase))return;const rest=rip.cards.slice(rip.i+(rip.phase==='revealed'?1:0));ripSummary();celebrate(Math.max(0,...rest.map(lvlOf)))}
+function ripSkip(){if(!rip||(!rip.bulk&&!multi(rip.tier))||['summary','flipping','leaving','tearing'].includes(rip.phase))return;rip.skipped=true;const rest=rip.cards.slice(rip.i+(rip.phase==='revealed'?1:0));ripSummary();celebrate(Math.max(0,...rest.map(lvlOf)))}
 let autoBulk=(v=>v===true?1:typeof v==='number'?v:0)(LS.get('pokerip-autobulk',0)); // 0 = off, else auto-sell under this $
 function roastFor(value,cost,top,cards){const r=cost?value/cost:9;const k=(r>=3||(top>=200&&r>=1.5))?'huge':r>=1?'good':r>=.5?'meh':'awful';const ctx=contextRoasts(k,cards||[]);return{k,line:ctx.length&&Math.random()<.45?pick(ctx):pick(ROAST[k])}}
 const roastHTML=(value,cost,top,cards)=>{const{k,line}=roastFor(value,cost,top,cards);return `<div class="roast${k==='awful'||k==='meh'?' bad':''}">${esc(line)}</div>`};
@@ -2139,12 +2170,12 @@ const under=n=>c=>c.value<n&&!c.slab;
 const featMin=()=>rip&&rip.cards.length>40?10:1;
 function ripSummary(){if(rip.phase!=='summary'&&rip.stones&&rip.stones.length){const s=rip.stones;rip.stones=[];setTimeout(()=>{pawBurst(20,true);toast(`💎 You found ${s.map(k=>STONES[k][0]+' '+STONES[k][1]).join(', ')}! Use it on an Eevee.`,4200)},700)}const first=rip.phase!=='summary';rip.phase='summary';const t=rip.tier;$('#ripStep').textContent='RESULTS';
  const idx=rip.cards.map((c,i)=>[c,i]);const fm=featMin(),low=c=>c.value<fm&&!c.slab;let feat=idx.filter(([c])=>!low(c)),bulk=idx.filter(([c])=>low(c));if(!feat.length&&bulk.length)feat=[bulk.shift()];
- if(first&&!rip.summed){rip.summed=true;if(autoBulk)rip.cards.forEach(c=>{if(under(autoBulk)(c))rip.sell.add(c.uid)})}
+ if(first&&!rip.summed){rip.summed=true;try{patienceCount()}catch(e){console.warn('pat',e)}if(autoBulk)rip.cards.forEach(c=>{if(under(autoBulk)(c))rip.sell.add(c.uid)})}
  const bv=sum(bulk.map(([c])=>c.value)),bSell=bulk.length&&bulk.every(([c])=>rip.sell.has(c.uid));
  $('#ripStage').innerHTML=`<div class="summary">${feat.map(([c,i])=>sumCard(c,i)).join('')}${bulk.length?`<button class="bulkrow" data-action="bulk-toggle"><span>+ ${bulk.length} card${bulk.length>1?'s':''} under ${moneyS(fm)} · <b>${money(bv)}</b>${bSell?' · selling':''}</span><span>${rip.showBulk?'Hide':'Show'}</span></button>${rip.showBulk?bulk.map(([c,i])=>sumCard(c,i)).join(''):''}`:''}</div>`;
  const total=sum(rip.cards.map(c=>c.value)),sel=rip.cards.filter(c=>rip.sell.has(c.uid)),st=sum(sel.map(c=>c.value)),tix=sel.filter(earnsTicket).length,nw=rip.cards.filter(c=>rip.fresh.has(c.uid)).length,top=Math.max(...rip.cards.map(c=>c.value));
  if(first)rip.roast=roastHTML(total,rip.cost||t.price*rip.qty,top,rip.cards);
- $('#ripInfo').innerHTML=`${rip.god?`<div class="godban">🌈 GOD PACK${rip.god>1?' ×'+rip.god:''}!!</div>`:''}<div class="sum-total"><span class="muted">${rip.bulk?`${rip.qty} packs`:'Pack value'}</span><b>${money(total)}</b><span class="${total>=rip.cost?'pos':'neg'}">${rip.voucher?'Reward!':`${signed(total-rip.cost)} vs. ${money(rip.cost)}`}</span></div>${rip.roast}<div class="muted" style="font-size:12px;margin-top:6px">${sel.length?`Selling ${sel.length} for ${money(st)}${tix?` · earns ${tix} 🎟`:''}`:'Keeping everything'}${nw?` · ${nw} new for your sets`:''}</div><div class="sum-quick"><span class="muted" style="font-size:12px;align-self:center">Sell under</span>${[1,10,50].map(n=>`<button class="smallbtn" data-action="rip-under" data-n="${n}">${moneyS(n)}</button>`).join('')}<button class="smallbtn" data-action="rip-sellall">Sell all</button><button class="smallbtn" data-action="rip-keepall">Keep all</button></div><div class="sum-quick"><button class="smallbtn" data-action="auto-bulk" style="${autoBulk?'color:var(--green);border-color:#54d69a66':''}">Auto-sell: ${autoBulk?'under '+moneyS(autoBulk):'off'}</button><button class="smallbtn" data-action="share-best">Share best ↗</button></div>`;
+ $('#ripInfo').innerHTML=`${rip.god?`<div class="godban">🌈 GOD PACK${rip.god>1?' ×'+rip.god:''}!!</div>`:''}<div class="sum-total"><span class="muted">${rip.bulk?`${rip.qty} packs`:'Pack value'}</span><b>${money(total)}</b><span class="${total>=rip.cost?'pos':'neg'}">${rip.voucher?'Reward!':`${signed(total-rip.cost)} vs. ${money(rip.cost)}`}</span></div>${rip.roast}${rip.pity?'<div class="godban" style="font-size:13px">🍀 Bad luck protection kicked in</div>':''}${rip.patNote?`<div class="muted" style="font-size:12px;margin-top:6px">${rip.patNote}</div>`:''}<div class="muted" style="font-size:12px;margin-top:6px">${sel.length?`Selling ${sel.length} for ${money(st)}${tix?` · earns ${tix} 🎟`:''}`:'Keeping everything'}${nw?` · ${nw} new for your sets`:''}</div><div class="sum-quick"><span class="muted" style="font-size:12px;align-self:center">Sell under</span>${[1,10,50].map(n=>`<button class="smallbtn" data-action="rip-under" data-n="${n}">${moneyS(n)}</button>`).join('')}<button class="smallbtn" data-action="rip-sellall">Sell all</button><button class="smallbtn" data-action="rip-keepall">Keep all</button></div><div class="sum-quick"><button class="smallbtn" data-action="auto-bulk" style="${autoBulk?'color:var(--green);border-color:#54d69a66':''}">Auto-sell: ${autoBulk?'under '+moneyS(autoBulk):'off'}</button><button class="smallbtn" data-action="share-best">Share best ↗</button></div>`;
  ripEndActions()}
 function ripEndActions(){const L=lastRip,t=tierById(L.id);let again='';
  if(L.free)again='';
@@ -2865,7 +2896,7 @@ const GARY_BACK={yes:["Doug winks at you. You did not see anything.","Doug says 
 // Final grade odds: Lucky Charm, then Doug's loyalty, then any bribe.
 function graderWeights(c){const w=charmGradeWeights(c),lv=garyLevel();if(c.goodwill){const tot=sum(w),m=tot*c.goodwill/100,low=w[0]+w[1]+w[2];for(let i=0;i<3;i++)w[i]-=m*w[i]/low;w[3]+=m}const shift=(p)=>{const m=(w[0]+w[1])*p;w[0]*=1-p;w[1]*=1-p;w[2]+=m*.65;w[3]+=m*.35};
  if(lv)shift(lv*.03);if(c.bribe==='yes')shift(.4);if(c.steve)shift(.1);return moodShift(w,c.mood||'normal')}
-function garyModal(){const g=gary(),lv=garyLevel(),next=GARY_LV[lv+1],pw=game.pawn||[],soon=pw.slice().sort((a,b)=>a.due-b.due)[0],M=DOUG_MOODS[dougMood()];
+function garyModal(){dougReturn=false;const g=gary(),lv=garyLevel(),next=GARY_LV[lv+1],pw=game.pawn||[],soon=pw.slice().sort((a,b)=>a.due-b.due)[0],M=DOUG_MOODS[dougMood()];
  modal({icon:'🥸',title:'Doug the Grader',html:`<div class="dougpic">${moodImg(190)}</div><p class="garyline"><b>Today: ${M.name}.</b> ${esc(M.line)} ${M.fx}</p>
  <button class="dg-hero" data-action="doug-pawn"><span class="dg-hi">🧾</span><span class="dg-ht"><b>Pawn Counter</b><small>${pw.length?`${pw.length} open ticket${pw.length>1?'s':''} · next due in ${pawnLeft(soon)}`:"Need cash? Borrow 75% of a card's value. Pay it back in a week."}</small></span><span class="chev">›</span></button>
  <div class="dg-grid"><button class="dg-tile" data-action="doug-files"><span>📁</span><b>Doug's Files</b><small>${filesUnlocked()} / 8 unlocked</small></button><button class="dg-tile" data-action="doug-coop"><span>🤝</span><b>Weekly Co-op</b><small>${(()=>{const n=coopClaimable();return n?n+' to claim':'goals reset Monday'})()}</small></button><button class="dg-tile" data-action="doug-linda"><span>🚬</span><b>Linda</b><small>2nd opinions</small></button><button class="dg-tile" data-action="doug-slots"><span>🎰</span><b>Doug's Slots</b><small>${moneyS(slotBet())} a pull</small></button><button class="dg-tile" data-action="doug-sketchy"><span>🧥</span><b>Sketchy Pack</b><small>${moneyS(sketchyPrice())} · pick guaranteed</small></button>${freeSketchyReady()?'<button class="dg-tile gold" data-action="doug-sketchy-free"><span>🎁</span><b>Free pack</b><small>Daily Sketchy</small></button>':''}</div>
@@ -2935,7 +2966,7 @@ TROPHIES2.push(
 function goalsHTML(){const done=Object.keys(game.sets||{}).filter(g=>game.sets[g].done).length,pr=Object.keys(game.prestiged||{}).length,s=game.streak||{n:0};
  const artDone=Object.keys(game.artistTiers||{}).length,bl=(wallData||[]).length||game.owned.filter(c=>c.black).length;
  const tile=(a,ic,t,sub)=>`<button class="goal" data-action="${a}"><span>${ic}</span><b>${t}</b><small>${sub}</small></button>`;
- return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.keys(game.gymDef||{}).length} / 8 held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
+ return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.keys(game.gymDef||{}).length} / 8 held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
 function refreshGoals(){const el=$('#prestigeBox');if(el&&currentView==='collect'&&!collectSet)el.innerHTML=goalsHTML()}
 function prestigeModal(){const h=prestigeHTML();modal({icon:'⭐',title:'Prestige',html:h?`<div class="goalscroll">${h.replace(/<div class="section-head">.*?<\/div>/,'')}</div>`:'<p>Finish a master set first. Then come back and own every card in it as a 9 or 10 slab.</p>',buttons:[{label:'Close',primary:true}]})}
 function wallModal(){const box=document.createElement('div');box.id='wallBox';document.body.appendChild(box);renderWall();const html=box.innerHTML.replace(/<div class="section-head">.*?<\/div>/,'');box.remove();modal({icon:'🖤',title:'Black Label Wall',html:`<div class="goalscroll">${html}</div>`,buttons:[{label:'Close',primary:true}]});if(Cloud.on)loadWall().then(()=>{})}
@@ -2967,8 +2998,8 @@ async function runAudit(){try{if(!Cloud.s||(Cloud.name||'').toLowerCase()!==AUDI
 /* ---------- Kyle's Luxury Tax: everything costs more once you're rich ---------- */
 const LUX_FLOOR=3000000;
 var luxCache={at:0,v:1};
-function wealthMult(){if(Date.now()-luxCache.at<1500)return luxCache.v;let v=1;try{const nw=networth();v=nw>LUX_FLOOR?Math.min(6,Math.sqrt(nw/LUX_FLOOR)):1}catch(e){}luxCache={at:Date.now(),v:Math.round(v*100)/100};return luxCache.v}
-function luxHTML(){const m=wealthMult();if(m<=1)return '';return `<div class="luxbar">💸 <b>Kyle's Luxury Tax: ×${m.toFixed(2)}</b><span>You're worth over ${moneyS(LUX_FLOOR)}, so packs, spins, singles and grading all cost more. The richer you get, the more Kyle charges.</span></div>`}
+function wealthMult(){if(Date.now()-luxCache.at<1500)return luxCache.v;let v=1;try{const nw=networth();v=nw>LUX_FLOOR?Math.min(6,Math.sqrt(nw/LUX_FLOOR)):1;if(v>1)v=1+(v-1)*(1-fundCut())}catch(e){}luxCache={at:Date.now(),v:Math.round(v*100)/100};return luxCache.v}
+function luxHTML(){const m=wealthMult();if(m<=1)return '';return `<div class="luxbar">💸 <b>Kyle's Luxury Tax: ×${m.toFixed(2)}</b><span>You're worth over ${moneyS(LUX_FLOOR)}, so packs, spins, singles and grading all cost more. The richer you get, the more Kyle charges.${fundCut()>0?` Doug's Fund trims it by ${Math.round(fundCut()*100)}%.`:''}</span></div>`}
 
 /* ---------- Variety: the more copies you own of a big card, the rarer it gets for you ---------- */
 var copyCache={key:'',map:new Map()};
@@ -3195,7 +3226,16 @@ function payTax(cost){const m=wealthMult();if(m>1&&cost>0)game.taxPaid=r2((game.
 const FUND=[[5e5,'coat2','A Second Trench Coat','Doug can grade two cards at once. +1 grading slot for everyone.','doug_pack'],
  [2.5e6,'ferrari',"Doug's Ferrari",'Doug drives through the Shop sometimes. Purely for Doug.','doug_ferrari'],
  [5e6,'lab',"Doug's Grading Lab",'Grading takes 5 minutes instead of 10 for everyone.','doug_lab'],
- [1.25e7,'mansion',"Doug's Mansion",'Everyone gets one free Sketchy Pack from Doug every day.','doug_mansion']];
+ [1.25e7,'mansion',"Doug's Mansion",'Everyone gets one free Sketchy Pack from Doug every day.','doug_mansion'],
+ [7.5e6,'acct',"Doug's Accountant","Kyle's Luxury Tax is 10% lighter for everyone.",'doug_acct','🧮'],
+ [2e7,'care',"Doug's Care Packages",'Every Monday each of you can claim a care package: a Whale Pack and 10 tickets.','doug_care','📦'],
+ [4e7,'lawyer',"Doug's Tax Lawyers",'The Luxury Tax drops by another 15%.','doug_law','⚖️'],
+ [8e7,'fleet',"Doug's Raid Fleet",'Doug funds the weekly raid boss. Raid rewards are 50% bigger.','doug_fleet','🚁'],
+ [1.6e8,'island',"Doug's Private Island",'Care packages upgrade to a Leviathan Pack and 25 tickets. The tax drops another 15%.','doug_island','🏝️']];
+const fundCut=()=>(fundHas('acct')?.10:0)+(fundHas('lawyer')?.15:0)+(fundHas('island')?.15:0);
+const careReward=()=>fundHas('island')?{leviathan:1,tickets:25}:{whale:1,tickets:10};
+const careReady=()=>fundHas('care')&&(game.careWk||'')!==weekId();
+function careClaim(){if(!careReady())return;game.careWk=weekId();const r=careReward();grant(r);save();render();toast(`📦 Doug's care package: ${rewardText(r)}`,3500);fundModal()}
 var fundRows=null,fundAt=0;
 async function loadFund(force){if(!Cloud.on)return null;if(!force&&fundRows&&Date.now()-fundAt<60000)return fundRows;try{fundRows=await Cloud.req('/rest/v1/saves?select=username,cs:data->cstats&limit=200',{},false)||[];fundAt=Date.now();game.fundTotal=r2(sum(fundRows.map(r=>(r.cs&&r.cs.taxPaid)||0)))}catch(e){}return fundRows}
 const fundTotal=()=>Math.max(game.fundTotal||0,game.taxPaid||0);
@@ -3204,9 +3244,9 @@ const gradeSlots=()=>GRADE_SLOTS+(fundHas('coat2')?1:0);
 const gradeMs=()=>fundHas('lab')?GRADE_MS/2:GRADE_MS;
 async function fundModal(){const rows=await loadFund(true)||[],tot=fundTotal(),plaque=rows.filter(r=>r.cs&&r.cs.taxPaid>0).sort((a,b)=>b.cs.taxPaid-a.cs.taxPaid).slice(0,5);
  modal({icon:'🫙',title:"Doug's Retirement Fund",html:`<div class="dougpic">${dimg('doug_jar',170,'🫙')}</div><div class="fundtot">${money(tot)}</div><p style="font-size:13px">Every dollar of <b>Kyle's Luxury Tax</b> goes into Doug's jar. When it fills up, Doug buys stuff that helps <b>everyone</b>.</p>
- <div class="panel prestige goalscroll">${FUND.map(([n,k,name,desc,img])=>{const got=tot>=n;return `<div class="prow fundrow${got?' star':''}">${dimg(img,76,'🫙')}<span><b>${got?'✅ ':''}${esc(name)}</b><small>${esc(desc)}</small>${got?'':`<span class="prog"><i style="width:${Math.min(100,tot/n*100)}%"></i></span><small>${money(n)} goal</small>`}</span></div>`}).join('')}</div>
+ <div class="panel prestige goalscroll">${careReady()?`<button class="primary" data-action="fund-care" style="width:100%;margin-bottom:10px">📦 Claim this week's care package: ${rewardText(careReward())}</button>`:''}${FUND.map(([n,k,name,desc,img,emo])=>{const got=tot>=n;return `<div class="prow fundrow${got?' star':''}">${dimg(img,76,emo||'🫙')}<span><b>${got?'✅ ':''}${esc(name)}</b><small>${esc(desc)}</small>${got?'':`<span class="prog"><i style="width:${Math.min(100,tot/n*100)}%"></i></span><small>${money(n)} goal</small>`}</span></div>`}).join('')}</div>
  <h3 style="margin:14px 0 6px">🏛️ The Rich Guy Plaque</h3><p class="muted" style="font-size:12px;margin-top:0">Top contributors to Doug's lifestyle, whether they liked it or not.</p>${plaque.length?plaque.map((r,i)=>`<div class="hrow prow"><b>${['🥇','🥈','🥉','4','5'][i]} ${esc(r.username)}</b><b style="color:var(--gold)">${money(r.cs.taxPaid)}</b></div>`).join(''):'<div class="empty">Nobody has paid luxury tax yet. Get rich first.</div>'}`,buttons:[{label:'Close',primary:true}]})}
-function fundPortalHTML(){if(!Cloud.on)return '';return `<button class="tp-portal fund-portal" data-action="fund-open"><span class="tp-ic">${dimg('doug_jar',40,'🫙')}</span><span><b>Doug's Retirement Fund</b><small>${money(fundTotal())} raised by the Luxury Tax · Doug is ${DOUG_MOODS[dougMood()].name.toLowerCase()} today</small></span><span class="chev">›</span></button>`}
+function fundPortalHTML(){if(!Cloud.on)return '';return `<button class="tp-portal fund-portal" data-action="fund-open"><span class="tp-ic">${dimg('doug_jar',40,'🫙')}</span><span><b>Doug's Retirement Fund</b><small>${careReady()?'📦 Care package ready · ':''}${money(fundTotal())} raised by the Luxury Tax · Doug is ${DOUG_MOODS[dougMood()].name.toLowerCase()} today</small></span><span class="chev">›</span></button>`}
 function ferrariDrive(){if(!fundHas('ferrari')||Math.random()>.2||$('#ferrari'))return;const d=document.createElement('div');d.id='ferrari';d.innerHTML=dimg('doug_ferrari',130,'🏎️');document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}
 
 /* ---------- Doug's Files (backstory) ---------- */
@@ -3291,7 +3331,7 @@ function champCheck(){if(Date.now()-champAt<5000)return;champAt=Date.now();const
 function champsModal(){const tops=setTops(),got=game.champs||{},ids=Object.keys(tops),done=Object.keys(got).length,total=ids.reduce((n,s)=>n+tops[s].length,0);
  modal({icon:'🏆',title:'Set Champions',html:`<p style="font-size:13px">Pull and grade a <b>Gem Mint 10</b> of either of the two best cards in a set: <b>${rewardText(CHAMP_REWARD)}</b> each. Cards bought from the Market don't count. Only downloaded sets show here.</p><p class="muted" style="font-size:12px">${done} of ${total} earned</p><div class="goalscroll">${ids.map(s=>`<div class="champset"><b>${esc((tops[s][0]||{}).setName||s)}</b><div class="champrow">${tops[s].map(c=>`<div class="champ${got[c.id]?' won':''}">${imgTag(c)}<small>${got[c.id]?'🏆 Champion':esc(c.name)}</small></div>`).join('')}</div></div>`).join('')}</div>`,buttons:[{label:'Close',primary:true}]})}
 
-const EXTRA_ACTIONS6={'fund-open':()=>fundModal(),'doug-files':()=>filesModal(),'doug-sketchy':()=>sketchyPack(false),'doug-sketchy-free':()=>sketchyPack(true),
+const EXTRA_ACTIONS6={'fund-open':()=>fundModal(),'fund-care':()=>careClaim(),'doug-files':()=>filesModal(),'doug-sketchy':()=>sketchyPack(false),'doug-sketchy-free':()=>sketchyPack(true),
  'goal-champs':()=>champsModal(),'tp-offer-new':()=>newOffer(),'tp-offer-make':el=>makeOffer(el.dataset.id),'tp-offer-yes':el=>offerDecide(el.dataset.id,true),'tp-offer-no':el=>offerDecide(el.dataset.id,false)};
 
 /* ================= Chunk 10: The Audit (Doug's game), Linda's 2nd opinion, Doug's Pawn Counter ================= */
@@ -3602,30 +3642,61 @@ async function runKyleLikes(){try{if(klBusy||!game||!Cloud.s||!window.__booted||
  await modal({icon:'🦃',title:'Kyle likes you',html:`<p><b>Kyle likes you, Happy Thanksgiving.</b></p><p>Here's a free <b>Mega Whale pack</b>. Find it under <b>Rewards</b> on the Shop tab.</p>`,buttons:[{label:'🐋 Thanks Kyle',primary:true}]});
  klBusy=false}catch(e){klBusy=false;console.warn('kyle-likes',e)}}
 setTimeout(runKyleLikes,10000);setInterval(runKyleLikes,13000);
+/* ---------- One-time: Doug remembers Johnny's contributions ---------- */
+const JT={id:'doug-thanks-j-2026-11',until:Date.parse('2026-12-31T00:00:00-07:00')};
+let jtBusy=false;
+async function runJohnnyThanks(){try{if(jtBusy||!game||!Cloud.s||!window.__booted||!Cloud.ready||!Cloud.pulled||game.owner!==Cloud.user||Date.now()>JT.until)return;if((Cloud.name||'').toLowerCase()!=='yonnydepp')return;game.audits=game.audits||{};if(game.audits[JT.id])return;
+ if(document.getElementById('saw')||sawBusy||rip||spinning||document.querySelector('#modal:not([hidden])'))return;
+ jtBusy=true;game.audits[JT.id]=Date.now();game.vouchers.leviathan=(game.vouchers.leviathan||0)+1;save();try{Cloud.push()}catch(e){}render();
+ await modal({icon:'🫙',title:'Doug remembers',html:`<div class="dougpic">${dougImg(150)}</div><p>Doug has been counting what you put in his jar. He is not good at counting, but he got this part right.</p><p>Here is a <b>Leviathan Pack</b>. Find it under <b>Rewards</b> on the Shop tab.</p><p class="muted" style="font-size:12px">Doug says this is not a refund. It is a gesture.</p>`,buttons:[{label:'🫙 Thanks Doug',primary:true}]});
+ jtBusy=false}catch(e){jtBusy=false;console.warn('johnny-thanks',e)}}
+setTimeout(runJohnnyThanks,11000);setInterval(runJohnnyThanks,14000);
 
+
+/* ---------- Patience track: packs opened card by card ---------- */
+const PAT_STEP=3,PAT_CAP=30;
+const PAT_RANKS=[[20,'Steady Hands',{tickets:10}],[60,'Quiet Mind',{tickets:20}],[120,'Slow Roll',{whale:1}],[250,'Zen Ripper',{tickets:40,god:1}],[500,'Monk Mode',{megawhale:1}],[1000,'Grandmaster of Waiting',{leviathan:1,tickets:50}],[2000,'Doug Calls You Patient',{asc:2,tickets:100}]];
+const pat=()=>game.pat||(game.pat={n:0,h:0,day:'',today:0,rk:0});
+const patW=t=>t.kind==='whale'?({whale:3,megawhale:5,leviathan:8}[t.id]||3):t.vintage?2:1;
+function patienceCount(){const t=rip.tier;if(rip.bulk||rip.skipped||!multi(t)||t.kind==='mystery'||rip.cards.length<3)return;
+ const p=pat(),d=today();if(p.day!==d){p.day=d;p.today=0}if(p.today>=PAT_CAP){rip.patNote='🧘 Daily patience limit reached. Back tomorrow.';return}
+ p.today++;p.n++;p.h++;let msg=`🧘 Patience ${p.h} / ${PAT_STEP} · ${p.n} total`;
+ if(p.h>=PAT_STEP){p.h=0;const r={tickets:patW(t)};grant(r);msg=`🧘 Patience bonus ${rewardText(r)} · ${p.n} total`}
+ const rk=PAT_RANKS[p.rk];if(rk&&p.n>=rk[0]){p.rk++;grant(rk[2]);note({icon:'🧘',title:`Patience rank: ${esc(rk[1])}`,html:`<p>${rk[0]} packs opened card by card.</p><p><b>${rewardText(rk[2])}</b></p>`,buttons:[{label:'🧘 Inner peace',primary:true}]})}
+ rip.patNote=msg;save()}
+function patSub(){const p=pat(),nx=PAT_RANKS[p.rk];return nx?`${p.n} / ${nx[0]} · next: ${nx[1]}`:`${p.n} · max rank`}
+function patienceModal(){const p=pat(),rows=PAT_RANKS.map((r,i)=>{const got=i<p.rk;return `<div class="prow${got?' star':''}"><span><b>${got?'✅ ':''}${esc(r[1])}</b><small>${r[0]} packs · ${rewardText(r[2])}</small>${got||i>p.rk?'':`<span class="prog"><i style="width:${Math.min(100,p.n/r[0]*100)}%"></i></span>`}</span></div>`}).join('');
+ modal({icon:'🧘',title:'Patience',html:`<p style="font-size:13px">Open packs <b>card by card</b>, no Flip all, and the game notices. Every ${PAT_STEP}rd pack pays out tickets (bigger packs pay more), and your total climbs a rank ladder. Up to ${PAT_CAP} packs a day count. Multi-packs and Flip all don't.</p><p class="muted" style="font-size:12px">Progress ${p.h} / ${PAT_STEP} to the next bonus · ${Math.max(0,PAT_CAP-(p.day===today()?p.today:0))} counted packs left today</p><div class="goalscroll">${rows}</div>`,buttons:[{label:'Close',primary:true}]})}
 /* ---------- Weekly co-op goals (Doug). Everyone's weekly totals live in their own save, so no new table. ---------- */
 const COOP_GOALS=[
  {id:'packs',icon:'🎴',name:'Rip packs together',key:'packs',target:20000,reward:{whale:2,tickets:10}},
  {id:'big',icon:'💎',name:'Pull $10,000+ cards together',key:'big',target:40,reward:{megawhale:1}},
  {id:'spins',icon:'🎰',name:'Spin the wheels together',key:'spins',target:300,reward:{whale:1,tickets:20}}];
 const COOP_PERFECT={leviathan:1,tickets:25};
+const RAID_HP=30000,RAID_REWARD={megawhale:1,tickets:30};
+const RAID_BOSSES=[['🗑️','The Bulk Bin Beast'],['🧾',"Kyle's Tax Auditor"],['🚬',"Linda's Smoke Monster"],['⚖️','The Pack Weigher'],['🥸',"Doug's Evil Twin"],['🔥','The Counterfeit Charizard'],['😴','The Sleeping Snorlax'],['🦈','The Pawn Shark']];
+const raidDmg=c=>(c.packs||0)+15*(c.spins||0)+100*(c.big||0);
+const raidBoss=()=>RAID_BOSSES[hashStr(weekId())%RAID_BOSSES.length];
+const raidReward=()=>{const r={...RAID_REWARD};if(typeof fundHas==='function'&&fundHas('fleet'))for(const k in r)r[k]=Math.ceil(r[k]*1.5);return r};
 function coopMine(){const w=weekId();if(!game.coop||game.coop.wk!==w)game.coop={wk:w,packs:0,big:0,spins:0,claimed:{}};return game.coop}
 function coopAdd(k,n){if(!n)return;const c=coopMine();c[k]=(c[k]||0)+n}
 var coopRows=null,coopAt=0;
 async function coopLoad(force){if(!Cloud.on)return[];if(!force&&coopRows&&Date.now()-coopAt<20000)return coopRows;try{coopRows=await Cloud.req('/rest/v1/saves?select=username,cp:data->coop&limit=100',{},false)||[];coopAt=Date.now()}catch(e){coopRows=coopRows||[]}return coopRows}
 function coopTotals(rows){const w=weekId(),me=coopMine(),by=new Map();for(const r of rows||[])if(r.cp&&r.cp.wk===w&&r.username!==Cloud.name)by.set(r.username,r.cp);if(Cloud.name)by.set(Cloud.name,me);
- const tot={};for(const g of COOP_GOALS)tot[g.key]=[...by.values()].reduce((a,c)=>a+(c[g.key]||0),0);return{tot,by}}
+ const tot={};for(const g of COOP_GOALS)tot[g.key]=[...by.values()].reduce((a,c)=>a+(c[g.key]||0),0);tot.dmg=[...by.values()].reduce((a,c)=>a+raidDmg(c),0);return{tot,by}}
 const coopDoneAll=t=>COOP_GOALS.every(g=>t[g.key]>=g.target);
-function coopClaimable(){const me=coopMine(),{tot}=coopTotals(coopRows);return COOP_GOALS.filter(g=>tot[g.key]>=g.target&&!me.claimed[g.id]).length+(coopDoneAll(tot)&&!me.claimed.perfect?1:0)}
+function coopClaimable(){const me=coopMine(),{tot}=coopTotals(coopRows);return COOP_GOALS.filter(g=>tot[g.key]>=g.target&&!me.claimed[g.id]).length+(coopDoneAll(tot)&&!me.claimed.perfect?1:0)+(tot.dmg>=RAID_HP&&!me.claimed.raid?1:0)}
 async function coopModal(){const rows=await coopLoad(true),me=coopMine(),{tot,by}=coopTotals(rows),k=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1)+'k':String(n);
  const row=g=>{const v=tot[g.key],done=v>=g.target,got=me.claimed[g.id];return `<div class="goal" style="display:block;text-align:left"><b>${g.icon} ${g.name}</b><span class="prog" style="margin:6px 0"><i style="width:${Math.min(100,v/g.target*100)}%"></i></span><small>${k(v)} / ${k(g.target)} · ${[...by].map(([u,c])=>esc(u)+' '+k(c[g.key]||0)).join(' · ')}</small><br><small>Reward for each of you: ${rewardText(g.reward)}</small>${done?(got?' <small class="pos">Claimed</small>':` <button class="smallbtn" data-action="coop-claim" data-id="${g.id}" style="color:var(--gold)">Claim</button>`):''}</div>`};
- const all=coopDoneAll(tot);
- await modal({icon:'🤝',title:'Weekly Co-op',html:`<div class="dougsay">${moodImg(80)}<div><p>"Everybody pitches in, everybody eats. Resets Monday. Do not ask where the packs go."</p></div></div><div class="goalscroll">${COOP_GOALS.map(row).join('')}<div class="goal" style="display:block;text-align:left"><b>⭐ Perfect week</b><br><small>Finish all three. Reward for each of you: ${rewardText(COOP_PERFECT)}</small>${all?(me.claimed.perfect?' <small class="pos">Claimed</small>':' <button class="smallbtn" data-action="coop-claim" data-id="perfect" style="color:var(--gold)">Claim</button>'):''}</div></div><p class="muted" style="font-size:12px">Only packs, big pulls and spins from this week count. Everyone's totals add up.${Cloud.s?'':' Log in so your friends can see your part.'}</p>`,buttons:[{label:'Close',primary:true}]})}
+ const all=coopDoneAll(tot),bs=raidBoss(),dead=tot.dmg>=RAID_HP,top=[...by].sort((a,b)=>raidDmg(b[1])-raidDmg(a[1]))[0];
+ const raid=`<div class="goal" style="display:block;text-align:left"><b>${bs[0]} Weekly Raid: ${esc(bs[1])}</b><span class="prog" style="margin:6px 0"><i style="width:${Math.min(100,tot.dmg/RAID_HP*100)}%"></i></span><small>${dead?'DEFEATED':k(Math.max(0,RAID_HP-tot.dmg))+' HP left'} · ${[...by].map(([u,c])=>esc(u)+' '+k(raidDmg(c))).join(' · ')}</small><br><small>Every pack is 1 damage, a spin is 15, a $10,000+ pull is 100.${top&&raidDmg(top[1])>0?` MVP so far: 👑 ${esc(top[0])}.`:''}</small><br><small>Reward for each of you: ${rewardText(raidReward())}</small>${dead?(me.claimed.raid?' <small class="pos">Claimed</small>':' <button class="smallbtn" data-action="coop-claim" data-id="raid" style="color:var(--gold)">Claim</button>'):''}</div>`;
+ await modal({icon:'🤝',title:'Weekly Co-op',html:`<div class="dougsay">${moodImg(80)}<div><p>"Everybody pitches in, everybody eats. Resets Monday. Do not ask where the packs go."</p></div></div><div class="goalscroll">${raid}${COOP_GOALS.map(row).join('')}<div class="goal" style="display:block;text-align:left"><b>⭐ Perfect week</b><br><small>Finish all three. Reward for each of you: ${rewardText(COOP_PERFECT)}</small>${all?(me.claimed.perfect?' <small class="pos">Claimed</small>':' <button class="smallbtn" data-action="coop-claim" data-id="perfect" style="color:var(--gold)">Claim</button>'):''}</div></div><p class="muted" style="font-size:12px">Only packs, big pulls and spins from this week count. Everyone's totals add up.${Cloud.s?'':' Log in so your friends can see your part.'}</p>`,buttons:[{label:'Close',primary:true}]})}
 function coopClaim(id){const me=coopMine(),{tot}=coopTotals(coopRows);if(me.claimed[id])return;
- if(id==='perfect'){if(!coopDoneAll(tot))return;me.claimed.perfect=Date.now();grant(COOP_PERFECT);save();toast(`⭐ Perfect week! ${rewardText(COOP_PERFECT)}`,3500)}
+ if(id==='raid'){if(tot.dmg<RAID_HP)return;me.claimed.raid=Date.now();const r=raidReward();grant(r);save();toast(`${raidBoss()[0]} Boss down! ${rewardText(r)}`,3500)}
+ else if(id==='perfect'){if(!coopDoneAll(tot))return;me.claimed.perfect=Date.now();grant(COOP_PERFECT);save();toast(`⭐ Perfect week! ${rewardText(COOP_PERFECT)}`,3500)}
  else{const g=COOP_GOALS.find(x=>x.id===id);if(!g||tot[g.key]<g.target)return;me.claimed[id]=Date.now();grant(g.reward);save();toast(`${g.icon} Claimed: ${rewardText(g.reward)}`,3000)}
  render();modalClose&&modalClose(null);setTimeout(coopModal,120)}
-const EXTRA_ACTIONS9={'doug-coop':()=>coopModal(),'coop-claim':el=>coopClaim(el.dataset.id)};
+const EXTRA_ACTIONS9={'goal-patience':()=>patienceModal(),'doug-coop':()=>coopModal(),'coop-claim':el=>coopClaim(el.dataset.id)};
 
 /* ---------- events ---------- */
 const ACTIONS={...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACTIONS4,...EXTRA_ACTIONS5,...EXTRA_ACTIONS6,...EXTRA_ACTIONS7,...EXTRA_ACTIONS8,...EXTRA_ACTIONS9,
@@ -3711,7 +3782,7 @@ const ACTIONS={...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACT
  'board-tab':el=>{boardTab=el.dataset.t;renderStats()},
  'bulk-toggle':()=>{if(rip){rip.showBulk=!rip.showBulk;ripSummary()}},
  'auto-bulk':()=>{const steps=[0,1,10,50];autoBulk=steps[(steps.indexOf(autoBulk)+1)%steps.length];LS.set('pokerip-autobulk',autoBulk);if(rip&&autoBulk){rip.sell.clear();rip.cards.forEach(c=>{if(under(autoBulk)(c))rip.sell.add(c.uid)})}rip&&ripSummary();toast(autoBulk?`Cards under ${moneyS(autoBulk)} now auto-sell after every rip.`:'Auto-sell is off.')}};
-document.addEventListener('click',e=>{const el=e.target.closest('[data-action]');if(!el||el.disabled)return;const fn=ACTIONS[el.dataset.action];if(fn)fn(el,e)});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-action]');if(!el||el.disabled)return;const fn=ACTIONS[el.dataset.action];if(fn){if(DOUG_ACTS.has(el.dataset.action))dougReturn=true;fn(el,e)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(modalClose)modalClose(null);else if(V)closeViewer();return}
  if(!$('#modal').hidden||V)return;if(rip&&(e.key===' '||e.key==='Enter')&&!e.target.closest('button')){e.preventDefault();ripTap()}});
 document.addEventListener('keydown',e=>{if(!V||!$('#modal').hidden)return;if(e.key==='ArrowLeft')viewerStep(-1);if(e.key==='ArrowRight')viewerStep(1)});
