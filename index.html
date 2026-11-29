@@ -1041,7 +1041,7 @@ const START=100, TICKET_AT=50, TICKET_PRICE=25, MIN_POOL=20, VMIN_POOL=10;
 const VAULT_MAX=30;
 const BUY_MARKUP=3, TROPHY_MARKUP=1.25, TRADE_BONUS=1.1;
 const API='https://api.pokemontcg.io/v2', IMG='https://images.pokemontcg.io';
-const SET_TTL=864e5, LIST_TTL=7*864e5, SAVE_KEY='pokerip-save-v3', SEL_KEY='pokerip-v3-selected', SESSION_KEY='pokerip-session';
+const SET_TTL=7*864e5, LIST_TTL=7*864e5, SAVE_KEY='pokerip-save-v3', SEL_KEY='pokerip-v3-selected', SESSION_KEY='pokerip-session';
 const DEFAULT_SETS=['sv3pt5','sv8pt5','sv4pt5','sv8','sv3','sv2','swsh7','swsh12pt5'];
 const VINTAGE_SETS=['base1','base2','base3','base5','gym1','gym2','neo1','neo2','neo3','neo4'];
 const isVintage=id=>/^(base\d|gym\d|neo\d)$/.test(id||'');
@@ -1113,13 +1113,14 @@ const TROPHIES=[
 ];
 // XP = dollars spent. XP_AT[level] = XP needed.
 const XP_AT=[0,0,50,150,400,800,1500,2500,4000,6500,10000,15000,22000,32000,45000,65000,90000,120000,160000,210000,275000];
-// Levels 21 to 50: each step costs 15% more than the last (19% more after 30), so the top gets brutal.
-(()=>{let step=65000,x=XP_AT[20];for(let l=21;l<=50;l++){step*=l<=30?1.15:1.19;x+=step;XP_AT.push(x<1e6?Math.round(x/5000)*5000:x<5e6?Math.round(x/25000)*25000:Math.round(x/100000)*100000)}})();
+// Levels 21 to 65: each step costs 15% more than the last (19% more after 30, 12% more after 50), so the top gets brutal.
+(()=>{let step=65000,x=XP_AT[20];for(let l=21;l<=65;l++){step*=l<=30?1.15:l<=50?1.19:1.12;x+=step;XP_AT.push(x<1e6?Math.round(x/5000)*5000:x<5e6?Math.round(x/25000)*25000:Math.round(x/100000)*100000)}})();
 const MAX_LVL=XP_AT.length-1;
 const LVL_REWARDS={2:{booster:2},3:{slab:1},4:{hit:2,mystery:1},5:{vintage:3},6:{chase:2},7:{first:1},8:{god:1},9:{grail:2},10:{first:2,god:1},11:{slab:2},12:{god:1},13:{first:2},14:{vintage:10},15:{god:2},16:{first:3},17:{god:2},18:{first:4},19:{god:3},20:{god:5,first:5}};
 Object.assign(LVL_REWARDS,{21:{whale:1},22:{whale:1,god:1},23:{whale:2},24:{asc:1},25:{megawhale:1,god:2},26:{whale:2,tickets:5},27:{megawhale:1},28:{megawhale:1,asc:1},29:{whale:3},30:{leviathan:1,myth:1},
  31:{megawhale:1},32:{asc:2},33:{megawhale:2},34:{myth:1,whale:2},35:{leviathan:1,asc:2},36:{megawhale:2},37:{myth:2},38:{leviathan:1},39:{megawhale:3},40:{cthulhu:1,myth:3},
  41:{leviathan:1},42:{asc:3,megawhale:1},43:{leviathan:1,megawhale:2},44:{myth:3},45:{cthulhu:1,asc:5},46:{leviathan:2},47:{myth:4},48:{leviathan:2,megawhale:3},49:{leviathan:2,asc:5},50:{cthulhu:2,myth:5,tickets:25}});
+Object.assign(LVL_REWARDS,{51:{leviathan:2,megawhale:2},52:{asc:5,myth:2},53:{leviathan:2,myth:2},54:{megawhale:4,asc:3},55:{cthulhu:1,leviathan:2,tickets:10},56:{myth:4},57:{leviathan:3},58:{asc:6,megawhale:4},59:{leviathan:3,myth:3},60:{cthulhu:2,myth:5,tickets:25},61:{leviathan:3},62:{asc:6,myth:4},63:{leviathan:3,megawhale:5},64:{myth:6,asc:6},65:{cthulhu:3,myth:8,tickets:50}});
 const UNLOCKS={10:'Evolution Pack',19:'Leviathan',25:'Cthulhu Pack',30:'Mythic wheel',3:'Slab Pack',4:'Mystery Pack',14:'Whale Packs',16:'Ascended reel',17:'Mega Whale',5:'Vintage Pack',7:'1st Edition Pack',8:'God Tier spins'};
 const GLOW={1:'#8fa2ba',2:'#57d6d0',3:'#a983ff',4:'#f5c451',5:'#ff5fd2'};
 const RAINBOW=['#ff5fd2','#ffd36b','#6bffd8','#6bb5ff','#ffffff','#a983ff'], GOLDS=['#f5c451','#fff3c4','#ffb347','#ffffff'];
@@ -1216,7 +1217,7 @@ async function cacheGet(k){return LS.get(k)||await IDB.get(k)}
 async function cachePut(k,v){if(await IDB.set(k,v)){try{localStorage.removeItem(k)}catch(e){}return true}return LS.set(k,v)}
 const cacheKey=id=>'pokerip-v4-set-'+id;
 async function loadSet(id,pri=false){const key=cacheKey(id),cached=await cacheGet(key);
- if(cached&&cached.cards&&cached.cards.length){catalog.data[id]=cached.cards;invalidatePool();if(Date.now()-cached.at<SET_TTL)return}
+ if(cached&&cached.cards&&cached.cards.length){catalog.data[id]=cached.cards;invalidatePool();if(Date.now()-cached.at>=SET_TTL)bgRefreshSet(id);return}
  if(catalog.loading.has(id)){while(catalog.loading.has(id))await sleep(300);if(catalog.data[id])return;throw new Error(catalog.failReason[id]||'load failed')}catalog.loading.add(id);render();
  try{const sn=setName(id);let page=1,all=[];
   for(;;){const q=new URLSearchParams({q:`set.id:${id}`,pageSize:'250',page:String(page),select:'id,name,number,rarity,subtypes,supertype,images,tcgplayer'});const b=await getJSON(`${API}/cards?${q}`,60000,pri);const d=b.data||[];all.push(...d);if(d.length<250||all.length>=(b.totalCount||0)||page>=4)break;page++}
@@ -1226,6 +1227,13 @@ async function loadSet(id,pri=false){const key=cacheKey(id),cached=await cacheGe
   cachePut(key,{at:Date.now(),cards})
  }catch(e){if(!catalog.data[id]){catalog.failed.add(id);catalog.failReason[id]=e.message;throw e}}
  finally{catalog.loading.delete(id);render()}}
+/* Stale sets show instantly from the cache and refresh quietly in the background, one at a time, no loading screen. */
+const bgTried=new Set(),bgQueue=[];let bgRunning=false;
+function bgRefreshSet(id){if(bgTried.has(id)||catalog.offline)return;bgTried.add(id);bgQueue.push(id);if(!bgRunning)bgRun()}
+async function bgRun(){bgRunning=true;try{while(bgQueue.length){const id=bgQueue.shift();try{await sleep(1200);if(catalog.loading.has(id))continue;const sn=setName(id);let page=1,all=[];
+  for(;;){const q=new URLSearchParams({q:`set.id:${id}`,pageSize:'250',page:String(page),select:'id,name,number,rarity,subtypes,supertype,images,tcgplayer'});const b=await getJSON(`${API}/cards?${q}`,60000,false);const d=b.data||[];all.push(...d);if(d.length<250||all.length>=(b.totalCount||0)||page>=4)break;page++}
+  const cards=all.filter(r=>r.images&&r.images.small&&!(r.supertype==='Energy'&&(r.subtypes||[]).includes('Basic'))).map(r=>compact(r,id,sn));
+  if(cards.length){catalog.data[id]=cards;invalidatePool();cachePut(cacheKey(id),{at:Date.now(),cards})}}catch(e){}}}finally{bgRunning=false}}
 const extraSets=()=>[...new Set([...MASTER.flatMap(m=>m.sets),...VINTAGE_SETS,...TROPHIES.filter(t=>t.set).map(t=>t.set)])];
 function pruneSetCache(){try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('pokerip-v3-set-'))localStorage.removeItem(k)}}catch(e){}migrateSetCache()}
 function useSeed(){catalog.offline=true;catalog.data={};for(const[s,num,name,rar,val]of SEED){const c={id:`${s}-${num}`,name,setId:s,setName:NAMES[s]||s,num:String(num),rarity:rar,value:val,est:true,img:`${IMG}/${s}/${num}.png`};if(isVintage(s)){c.fv=r2(val*firstMult(s,rar));c.fest=true}(catalog.data[s]=catalog.data[s]||[]).push(c)}
@@ -1433,7 +1441,8 @@ TROPHIES2.push(
  {id:'t2-lv35',icon:'🦈',name:'Deep Water',desc:'Reach level 35.',test:g=>g.level>=35,reward:{tickets:20}},
  {id:'t2-lv40',icon:'🐙',name:'Cthulhu Calls',desc:'Reach level 40.',test:g=>g.level>=40,reward:{tickets:25}},
  {id:'t2-lv45',icon:'👁️',name:'Eldritch',desc:'Reach level 45.',test:g=>g.level>=45,reward:{tickets:30}},
- {id:'t2-lv50',icon:'👑',name:'Max Level',desc:'Reach level 50. There is nothing left to be.',test:g=>g.level>=50,reward:{tickets:50}},
+ {id:'t2-lv50',icon:'👑',name:'Level 50',desc:'Reach level 50.',test:g=>g.level>=50,reward:{tickets:50}},
+ {id:'t2-lv65',icon:'🌌',name:'Max Level',desc:'Reach level 65. There is nothing left to be. For now.',test:g=>g.level>=65,reward:{tickets:100}},
  {id:'t2-myth1',icon:'🔮',name:'Mythic Pull',desc:'Spin the Mythic wheel.',test:g=>(g.tv&&g.tv.myth||0)>=1,reward:{tickets:10}},
  {id:'t2-myth10',icon:'🌋',name:'Mythic Regular',desc:'Spin the Mythic wheel 10 times.',test:g=>(g.tv&&g.tv.myth||0)>=10,reward:{tickets:25}},
  {id:'t2-mythblack',icon:'⚫',name:'Mythic Black',desc:'Land a Black Label on the Mythic wheel.',hint:'Spin the Mythic wheel and get lucky.',test:g=>(g.tv&&g.tv.mythblack||0)>=1,reward:{tickets:25}},
@@ -3052,7 +3061,7 @@ TROPHIES2.push(
 function goalsHTML(){const done=Object.keys(game.sets||{}).filter(g=>game.sets[g].done).length,pr=Object.keys(game.prestiged||{}).length,s=game.streak||{n:0};
  const artDone=Object.keys(game.artistTiers||{}).length,bl=(wallData||[]).length||game.owned.filter(c=>c.black).length;
  const tile=(a,ic,t,sub)=>`<button class="goal" data-action="${a}"><span>${ic}</span><b>${t}</b><small>${sub}</small></button>`;
- return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-sets','📚','Sets complete',setsSub())}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${tile('goal-mg','🏆','Master Grails',`${mgHeld()} / 151`)}${tile('goal-ash','🧢',"Ash's Collection",`${favHeld('a')} / 151${(game.ashPages||0)?` · 📜 ${game.ashPages}`:''}`)}${tile('goal-fav','🏷️',"Collector's Cabinet",`${favHeld('t')+favHeld('a')} / ${FAVS.length} owned`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
+ return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-sets','📚','Sets complete',setsSub())}${isKyle()?tile('goal-diag','🛠️','Diagnostics','Speed check'):''}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${tile('goal-mg','🏆','Master Grails',`${mgHeld()} / 151`)}${tile('goal-ash','🧢',"Ash's Collection",`${favHeld('a')} / 151${(game.ashPages||0)?` · 📜 ${game.ashPages}`:''}`)}${tile('goal-fav','🏷️',"Collector's Cabinet",`${favHeld('t')+favHeld('a')} / ${FAVS.length} owned`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
 function refreshGoals(){const el=$('#prestigeBox');if(el&&currentView==='collect'&&!collectSet)el.innerHTML=goalsHTML()}
 function prestigeModal(){const h=prestigeHTML();modal({icon:'⭐',title:'Prestige',html:h?`<div class="goalscroll">${h.replace(/<div class="section-head">.*?<\/div>/,'')}</div>`:'<p>Finish a master set first. Then come back and own every card in it as a 9 or 10 slab.</p>',buttons:[{label:'Close',primary:true}]})}
 function wallModal(){const box=document.createElement('div');box.id='wallBox';document.body.appendChild(box);renderWall();const html=box.innerHTML.replace(/<div class="section-head">.*?<\/div>/,'');box.remove();modal({icon:'🖤',title:'Black Label Wall',html:`<div class="goalscroll">${html}</div>`,buttons:[{label:'Close',primary:true}]});if(Cloud.on)loadWall().then(()=>{})}
@@ -3710,7 +3719,27 @@ async function runDadReward(){try{if(dadBusy||!game||!Cloud.s||!window.__booted|
  await modal({icon:'👨‍👧',title:'A Dad Reward',html:`<div class="dougpic">${dougImg(110)}</div><p><b>Kyle thinks you're a great dad (so far).</b> Here is a reward.</p><p>3 free <b>Whale Packs</b> are waiting in your Rewards on the Shop tab.</p>`,buttons:[{label:'👨‍👧 Thanks, Kyle',primary:true}]});
  dadBusy=false}catch(e){dadBusy=false;console.warn('dad-reward',e)}}
 setTimeout(runDadReward,10000);setInterval(runDadReward,15000);
-const EXTRA_ACTIONS14={'goal-sets':()=>setsModal(),'gen-slot':el=>genSlot(+el.dataset.d),'gen-page':el=>{genPage=Math.max(0,genPage+ +el.dataset.d);renderGenDex()},'gen-filter':el=>{genFilter=el.dataset.f;genPage=0;renderGenDex()},
+
+/* ---------- Diagnostics (kginth only): where does the time go? ---------- */
+const PERF={save:[],draw:[],sets:[],api:[],apiN:0,t0:Date.now()};
+const perfPush=(a,v,n=12)=>{a.push(v);if(a.length>n)a.shift()};
+(function(){const _save=save,_render=render,_load=loadSet,_get=getJSON;
+ save=function(){const a=performance.now();try{return _save.apply(this,arguments)}finally{perfPush(PERF.save,Math.round(performance.now()-a))}};
+ render=function(){const a=performance.now();try{return _render.apply(this,arguments)}finally{perfPush(PERF.draw,Math.round(performance.now()-a))}};
+ getJSON=async function(url){const a=performance.now();PERF.apiN++;let ok=1;try{return await _get.apply(this,arguments)}catch(e){ok=0;throw e}finally{perfPush(PERF.api,{ms:Math.round(performance.now()-a),ok,u:String(url).replace(/^.*\/v2\//,'').slice(0,40)},10)}};
+ loadSet=async function(id){const a=performance.now(),n0=PERF.apiN;try{return await _load.apply(this,arguments)}finally{perfPush(PERF.sets,{id,ms:Math.round(performance.now()-a),net:PERF.apiN>n0},10)}}})();
+const isKyle=()=>(Cloud.name||'').toLowerCase()==='kginth';
+const _avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+async function diagModal(){let bytes=0,idb='?';try{bytes=JSON.stringify(game).length}catch(e){}
+ try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();idb=`${Math.round((e.usage||0)/1048576)} MB used of ${Math.round((e.quota||0)/1048576)} MB`}}catch(e){}
+ let ls=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls+=k.length+(localStorage.getItem(k)||'').length}}catch(e){}
+ const D=PERF.draw,S=PERF.save,mx=a=>a.length?Math.max(...a):0;
+ const rows=[['Cards owned',game.owned.length],['Save size',(bytes/1048576).toFixed(2)+' MB'],['Browser storage (localStorage)',(ls*2/1048576).toFixed(2)+' MB of ~5 MB'],['Storage overall',idb],['History entries',game.history.length],['Sets loaded in memory',Object.keys(catalog.data).length+' of '+catalog.sets.length],['Sets done',Object.keys(game.sets||{}).filter(g=>game.sets[g].done).length],
+  ['save() incl. redraw (ms)',`last ${S[S.length-1]||0} · avg ${_avg(S)} · max ${mx(S)}`],['Screen redraw (ms)',`last ${D[D.length-1]||0} · avg ${_avg(D)} · max ${mx(D)}`],['API calls this session',PERF.apiN],['Device',(navigator.userAgent.match(/(iPhone OS [\d_]+|Android [\d.]+|Chrome\/[\d.]+)/)||['?'])[0]]];
+ const sets=PERF.sets.map(x=>`${esc(x.id)}: ${x.ms} ms ${x.net?'(downloaded)':'(cache)'}`).join('<br>')||'none yet. Open a few sets, then check back.';
+ const api=PERF.api.map(x=>`${x.ms} ms ${x.ok?'':'FAILED '}${esc(x.u)}`).join('<br>')||'none yet';
+ modal({icon:'🛠️',title:'Diagnostics',html:`<div class="goalscroll" style="font-size:12px">${rows.map(([k,v])=>`<div class="prow"><span><b>${k}</b><small>${v}</small></span></div>`).join('')}<p style="margin:10px 0 2px"><b>Last set opens</b></p><p class="muted" style="margin:0">${sets}</p><p style="margin:10px 0 2px"><b>Last API calls</b></p><p class="muted" style="margin:0">${api}</p></div>`,buttons:[{label:'Close',primary:true}]})}
+const EXTRA_ACTIONS14={'goal-diag':()=>diagModal(),'goal-sets':()=>setsModal(),'gen-slot':el=>genSlot(+el.dataset.d),'gen-page':el=>{genPage=Math.max(0,genPage+ +el.dataset.d);renderGenDex()},'gen-filter':el=>{genFilter=el.dataset.f;genPage=0;renderGenDex()},
  'shelf-tab':el=>{const t=el.dataset.t;shelfTab=t;arrange=false;arrPick=null;if(t==='dex'){if(!isGenId(openBinder))openBinder='gen'+genLast}else if(tabOf(openBinder)!==t||isGenId(openBinder))openBinder='all';LS.set('pokerip-openbinder',openBinder);binderPage=0;genPage=0;render()}};
 
 
