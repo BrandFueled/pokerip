@@ -752,7 +752,7 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
 .lb-book.open .lb-cover{transform:rotateY(-115deg);opacity:0;pointer-events:none}.lb-book.gone{display:none}
 .lb-hint{color:#d9c9a8;font-size:13px}.lb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
 .lbc{perspective:700px;aspect-ratio:3/4.2}.lbc>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:8px;transition:transform .7s;overflow:hidden}.lbc{position:relative}.lbc-back{background:#1b2333;display:flex;align-items:center;justify-content:center}.lbc-front{transform:rotateY(180deg);background:#0f1724}.lbc.flip .lbc-back{transform:rotateY(-180deg)}.lbc.flip .lbc-front{transform:rotateY(0)}
-.lbc.flip.big .lbc-front{box-shadow:0 0 22px #ffd34d}.lbc-front{display:flex;align-items:center}.lbc-front .slab{transform:scale(.46);transform-origin:top left;width:217%;flex:none;margin-bottom:-54%}.lbc-front img{width:100%;height:100%;object-fit:contain}
+.lbc.flip.big .lbc-front{box-shadow:0 0 22px #ffd34d}.lbc-front{display:flex;align-items:center}.lbc-front .slab{position:absolute;left:0;top:0;right:auto;bottom:auto;transform:scale(.46);transform-origin:top left;width:217.4%;height:217.4%}.lbc-front img{width:100%;height:100%;object-fit:contain}
 .lb-total{font-size:15px;color:#ffd9a0;text-align:center}
 
 .gym{background:#ffffff08;border:1px solid #ffb34d33;border-radius:16px;padding:12px;margin-bottom:12px}.gym.mine{border-color:var(--gold);box-shadow:0 0 18px #ffd34d33}
@@ -861,6 +861,9 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
 .gdx{position:absolute;left:4px;bottom:4px;z-index:2;background:#0b1220ee;border:1px solid #fff4;border-radius:5px;font-size:10px;font-weight:800;padding:1px 4px;color:var(--muted)}.gdx.ok{color:var(--green);border-color:#3ddc8a88}
 .gdxline{font-size:12px;margin-top:4px;color:var(--muted)}.gdxline.ok{color:var(--green)}
 .gdex .prog{display:block;margin:-10px 0 12px}
+
+.tile.picked{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.selmark{position:absolute;top:6px;right:6px;z-index:4;width:22px;height:22px;border-radius:50%;background:#0b1220cc;border:2px solid #fff6;color:#1a1200;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px}.picked .selmark{background:var(--gold);border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -928,8 +931,9 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
  <div id="vaultStrip"></div>
  <div class="toolbar">
   <div class="seg" id="binderFilter"><button data-action="filter" data-f="all" class="on">All</button><button data-action="filter" data-f="hits">Hits</button><button data-action="filter" data-f="raw">Raw</button><button data-action="filter" data-f="slabs">Slabs</button><button data-action="filter" data-f="vintage">Vintage</button><button data-action="filter" data-f="vault">★</button></div>
-  <div class="toolbar-r"><select class="sel" id="binderSort" aria-label="Sort cards"><option value="new">Newest first</option><option value="value">Highest value</option><option value="name">Name A to Z</option><option value="dex">Pokédex #</option><option value="mine">My order</option></select><button class="smallbtn" id="arrBtn" data-action="arrange-toggle" hidden>Arrange</button><button class="smallbtn" data-action="sell-bulk">Sell under $1</button><button class="smallbtn" data-action="sell-bulk" data-lim="100">Sell under $100</button><button class="smallbtn" data-action="sell-dupes">Sell dupes</button></div>
+  <div class="toolbar-r"><select class="sel" id="binderSort" aria-label="Sort cards"><option value="new">Newest first</option><option value="value">Highest value</option><option value="name">Name A to Z</option><option value="dex">Pokédex #</option><option value="mine">My order</option></select><button class="smallbtn" id="selBtn" data-action="sel-mode">Select</button><button class="smallbtn" id="arrBtn" data-action="arrange-toggle" hidden>Arrange</button><button class="smallbtn" data-action="sell-bulk">Sell under $1</button><button class="smallbtn" data-action="sell-bulk" data-lim="100">Sell under $100</button><button class="smallbtn" data-action="sell-dupes">Sell dupes</button></div>
  </div>
+ <div class="arrbar" id="selBar" hidden><span id="selCount">0 selected</span><span style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"><button class="smallbtn" data-action="sel-page">Page</button><button class="smallbtn" data-action="sel-all">All</button><button class="smallbtn" data-action="sel-clear">Clear</button><button class="smallbtn" id="selRemove" data-action="sel-remove" hidden>Remove</button><button class="primary smallbtn" data-action="sel-add">📒 Add to binder</button></span></div>
  <div class="arrbar" id="arrBar" hidden><span>Tap a card, then tap the slot where it goes. Empty slots work too.</span><span><button class="smallbtn" data-action="arr-addpage">+ Page</button> <button class="smallbtn" data-action="arrange-toggle">Done</button></span></div>
  <div class="gridcards g3" id="binderGrid"></div>
  <div id="binderPager"></div>
@@ -1707,7 +1711,7 @@ function normalize(d){if(d.xp==null)d.xp=r2((d.spent||0)+(d.grabSpent||0));if(d.
  if(!d.best){let b=null;for(const c of[...d.owned,...d.history.flatMap(h=>h.cards)])if(!b||c.value>b.value)b=c;d.best=b?{value:b.value,name:fullName(b)}:{value:0,name:''}}
  return d}
 function load(){const d=LS.get(SAVE_KEY);if(d&&(d.v===3||d.v===4)&&typeof d.cash==='number')return normalize(d);return fresh()}
-function save(){if(window.__booted){for(const f of[mgMilestones,favMilestones,cstatsUpdate,prestigeScan,eeveeBadgeCheck,eeveeDoneCheck,weekTick,artistCheck,champCheck,fileCheck,genCheck])try{f()}catch(e){console.warn(e)}}levelCheck();milestoneCheck();trophy2Check();game.showcase=vaultCards().sort((a,b)=>b.value-a.value).map(c=>({name:c.name,value:c.value,img:c.img,grade:c.grade,first:!!c.first,setName:c.setName,slab:!!c.slab}));game.history.length=Math.min(game.history.length,150);game.savedAt=Date.now();
+function save(){if(window.__booted){for(const f of[mgMilestones,favMilestones,cstatsUpdate,prestigeScan,eeveeBadgeCheck,eeveeDoneCheck,weekTick,artistCheck,champCheck,fileCheck,genCheck,bvRefresh])try{f()}catch(e){console.warn(e)}}levelCheck();milestoneCheck();trophy2Check();game.showcase=vaultCards().sort((a,b)=>b.value-a.value).map(c=>({name:c.name,value:c.value,img:c.img,grade:c.grade,first:!!c.first,setName:c.setName,slab:!!c.slab}));game.history.length=Math.min(game.history.length,150);game.savedAt=Date.now();
  if(!LS.set(SAVE_KEY,game)){game.history.length=Math.min(game.history.length,40);pruneSetCache();LS.set(SAVE_KEY,game)}Cloud.queue();render()}
 const boxDef=id=>SEALED.find(b=>b.id===id);
 const boxValue=b=>{const d=boxDef(b.box);if(!d)return 0;const days=(Date.now()-b.at)/864e5;return r2(Math.min(b.cost*BOX_CAP,b.cost*Math.pow(1+d.rate,days)))};
@@ -2072,8 +2076,8 @@ function renderRotation(){const pool=activePool(),nl=[...selected].filter(id=>ca
  const sel=$('#setPicker');if(document.activeElement!==sel){const groups=new Map();for(const s of catalog.sets){if(selected.has(s.id))continue;const g=s.series||'Other';if(!groups.has(g))groups.set(g,[]);groups.get(g).push(s)}
   sel.disabled=catalog.offline;sel.innerHTML='<option value="">Add a Pokémon set…</option>'+[...groups].map(([g,ss])=>`<optgroup label="${esc(g)}">${ss.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}${s.releaseDate?` (${esc(String(s.releaseDate).slice(0,4))})`:''}</option>`).join('')}</optgroup>`).join('')}}
 function binderList(){const cb=binderById(openBinder);let a=cb?binderCards(cb):game.owned.slice();if(binderFilter==='hits')a=a.filter(c=>c.value>=10);if(binderFilter==='slabs')a=a.filter(c=>c.slab);if(binderFilter==='raw')a=a.filter(c=>!c.slab);if(binderFilter==='vintage')a=a.filter(c=>isVintage(c.setId));if(binderFilter==='vault')a=a.filter(c=>c.vault);let s=$('#binderSort').value;if(s==='mine'&&!cb)s='new';if(s==='mine'){const sl=slotsOf(cb),ix=new Map(sl.map((u,i)=>[u,i]));a.sort((x,y)=>ix.get(x.uid)-ix.get(y.uid))}else if(s==='dex')a.sort(dexSort);else if(s==='value')a.sort((x,y)=>y.value-x.value);else if(s==='name')a.sort((x,y)=>x.name.localeCompare(y.name)||(x.setName||'').localeCompare(y.setName||'')||numKey(x.num)[0].localeCompare(numKey(y.num)[0])||numKey(x.num)[1]-numKey(y.num)[1]||String(x.num).localeCompare(String(y.num))||(y.value||0)-(x.value||0));else a.sort((x,y)=>(y.at||0)-(x.at||0));return a}
-function tile(c,i,action='view-card'){const lvl=vt(c.value),tag=c.black?'BLACK LABEL':c.slab?`${c.first?'1ST ED · ':''}GRADED ${c.grade}`:c.first?'1ST EDITION':lvl>=3?'HIT':'';
- return `<button class="tile lvl${lvl}${c.vault?' vaulted':''}" data-action="${action}" data-i="${i}" style="--glow:${GLOW[lvl]}"><div class="tile-img${c.slab?' is-slab':''}">${c.vault?'<span class="tile-cnt">★</span>':''}${tag?`<span class="tile-tag">${tag}</span>`:''}${imgTag(c)}</div><div class="tile-name">${esc(c.name)}</div><div class="tile-foot"><span>${esc(c.setName||'')}</span><b>${money(c.value)}</b></div></button>`}
+function tile(c,i,action='view-card'){if(selMode&&currentView==='binder'&&action==='view-card')action='sel-toggle';const lvl=vt(c.value),tag=c.black?'BLACK LABEL':c.slab?`${c.first?'1ST ED · ':''}GRADED ${c.grade}`:c.first?'1ST EDITION':lvl>=3?'HIT':'';
+ return `<button class="tile lvl${lvl}${c.vault?' vaulted':''}${selMode&&selSet.has(c.uid)?' picked':''}" data-action="${action}" data-i="${i}" style="--glow:${GLOW[lvl]}">${action==='sel-toggle'?`<span class="selmark">${selSet.has(c.uid)?'✓':''}</span>`:''}<div class="tile-img${c.slab?' is-slab':''}">${c.vault?'<span class="tile-cnt">★</span>':''}${tag?`<span class="tile-tag">${tag}</span>`:''}${imgTag(c)}</div><div class="tile-name">${esc(c.name)}</div><div class="tile-foot"><span>${esc(c.setName||'')}</span><b>${money(c.value)}</b></div></button>`}
 const pagerHTML=(act,p,n)=>`<div class="pager"><button class="smallbtn" data-action="${act}" data-d="-1" ${p?'':'disabled'}>‹ Prev</button><span>Page ${p+1} / ${n}</span><button class="smallbtn" data-action="${act}" data-d="1" ${p<n-1?'':'disabled'}>Next ›</button></div>`;
 function renderBinder(){renderShelf();renderShared();const cb=binderById(openBinder);if(!cb){arrange=false;arrPick=null}{const sel=$('#binderSort'),op=sel.querySelector('option[value=mine]');if(op)op.hidden=op.disabled=!cb;if(!cb&&sel.value==='mine')sel.value='new';if(arrange)sel.value='mine';$('#arrBtn').hidden=!cb;$('#arrBtn').textContent='Arrange';$('#arrBar').hidden=!arrange;$$('.toolbar-r .smallbtn[data-action^=sell]').forEach(b=>b.hidden=arrange);$('#binderFilter').hidden=arrange;if(arrange)binderFilter='all'}
  const o=cb?binderCards(cb):game.owned,hits=o.filter(c=>c.value>=10).length,top=o.reduce((m,c)=>c.value>m.value?c:m,{value:0,name:'None yet'});
@@ -2295,7 +2299,7 @@ function renderViewer(){const c=V.list[V.i];if(!c){closeViewer();return}const lv
  <button class="v-nav" data-action="v-next" ${V.i>=V.list.length-1?'disabled':''} aria-label="Next card">›</button></div>
  <div class="v-info"><h2>${c.first?'<span class="gtag">1ST ED</span> ':''}${esc(c.name)}${c.slab?` <span class="gtag">GRADED ${c.grade} · ${GRADE_NAME[c.grade]||''}</span>`:''}</h2><div class="v-meta">${metaLine(c)}</div>
  <div class="v-val lvl${lvl}">${money(c.value)}</div><div class="v-src">${c.est?'Estimated value':'TCGplayer market price'}${c.slab&&c.raw?` · ${money(c.raw)} raw plus grade bonus`:''}</div>
- ${c.at&&V.mode!=='set'?`<div class="v-src">Pulled ${ago(c.at)}${c.from?` from ${esc(c.from)}`:''}</div>`:''}${owned&&gbtn?'<button class="linkbtn" data-action="v-share">Share ↗</button>':''}${owned?'<button class="linkbtn" data-action="v-addbinder">📒 Add to binder</button>':''}${owned&&canEvolve(game.owned.find(x=>x.uid===c.uid))?`<button class="linkbtn" data-action="v-evolve" style="color:#ff9ecf">💎 Evolve with a stone</button>`:''}${owned&&game.shared&&Shared.b&&!c.vault&&!c.grading?`<button class="linkbtn" data-action="v-share-binder">🤝 Send to ${esc(sharedName())}</button>`:''}${c.value>=20&&!c.slab&&(!game.grail||game.grail.id!==c.id)?'<button class="linkbtn" data-action="v-grail">⭐ Make this my Grail</button>':game.grail&&game.grail.id===c.id?'<div class="v-src" style="color:var(--gold)">⭐ Your current Grail</div>':''}${V.mode==='set'&&!have?'<div class="v-src">Market buys cost 3x value. Pulling it is way cheaper</div>':''}</div>
+ ${c.at&&V.mode!=='set'?`<div class="v-src">Pulled ${ago(c.at)}${c.from?` from ${esc(c.from)}`:''}</div>`:''}${owned&&gbtn?'<button class="linkbtn" data-action="v-share">Share ↗</button>':''}${owned?'<button class="linkbtn" data-action="v-addbinder">📒 Add to binder</button>':''}${owned&&Cloud.on&&tradeable(c)?'<button class="linkbtn" data-action="v-ptrade">🔁 Trade with a player</button>':''}${owned&&canEvolve(game.owned.find(x=>x.uid===c.uid))?`<button class="linkbtn" data-action="v-evolve" style="color:#ff9ecf">💎 Evolve with a stone</button>`:''}${owned&&game.shared&&Shared.b&&!c.vault&&!c.grading?`<button class="linkbtn" data-action="v-share-binder">🤝 Send to ${esc(sharedName())}</button>`:''}${c.value>=20&&!c.slab&&(!game.grail||game.grail.id!==c.id)?'<button class="linkbtn" data-action="v-grail">⭐ Make this my Grail</button>':game.grail&&game.grail.id===c.id?'<div class="v-src" style="color:var(--gold)">⭐ Your current Grail</div>':''}${V.mode==='set'&&!have?'<div class="v-src">Market buys cost 3x value. Pulling it is way cheaper</div>':''}</div>
  <div class="v-actions">${acts}</div>`;
  const st=$('#vStar');st.hidden=!(owned||inRip);st.classList.toggle('on',!!c.vault);st.textContent=c.vault?'★ In vault':`☆ Vault ${vaultCards().length}/${vaultMax()}`;
  const card=$('#vCard'),tilt=$('#vTilt');
@@ -2603,7 +2607,7 @@ function shelfHTML(){if(openBinder!=='all'&&openBinder!=='shared'&&openBinder!==
 function renderShelf(){$('#shelf').innerHTML=shelfHTML();
  const gen=isGenId(openBinder),alt=openBinder==='shared'||openBinder==='eevee'||gen,custom=binderById(openBinder);
  $('#binderMain').hidden=alt;$('#sharedWrap').hidden=openBinder!=='shared';$('#eeveeDex').hidden=openBinder!=='eevee';$('#genDex').hidden=!gen;
- $('#vaultStrip').hidden=!!custom;$('#customHead').innerHTML=custom?`<div class="section-head" style="margin-top:4px"><h2>${custom.icon||'📒'} ${esc(custom.name)}</h2><span class="boxbtns"><button class="smallbtn" data-action="binder-edit">✏️ Edit</button></span></div>`:'';
+ $('#vaultStrip').hidden=!!custom;$('#customHead').innerHTML=custom?`<div class="section-head" style="margin-top:4px"><h2>${custom.icon||'📒'} ${esc(custom.name)}</h2><span class="boxbtns"><button class="smallbtn" data-action="bv-enter-this">🗳️ Weekly vote</button><button class="smallbtn" data-action="binder-edit">✏️ Edit</button></span></div>`:'';
  if(openBinder==='shared'){sharedOpen=true}
  if(openBinder==='eevee')renderEeveeDex();if(gen)renderGenDex()}
 async function binderNew(){const v=await modal({icon:'📒',title:'New binder',html:`<input class="inp" id="bName" placeholder="Name (like Charizard Shrine)" maxlength="30"><div class="iconpick">${['📒','🔥','💧','⚡','🌿','👑','💎','🐉','👻','🌙','⭐','🐾'].map((x,i)=>`<button type="button" class="${i?'':'on'}" data-ic="${x}">${x}</button>`).join('')}</div>`,buttons:[{label:'Cancel',value:null},{label:'🤝 Shared with a buddy',value:'shared'},{label:'Create',primary:true,value:'go'}]});
@@ -2876,21 +2880,21 @@ async function pickCard(title,list,sub='',ref=null,tagFn=null){if(!list.length){
 async function pickFriend(){let fr=[];try{fr=await Trade.friendsList()}catch(e){}if(!fr.length){toast('No friends found. Tell Johnny to make an account.');return null}
  return await modal({icon:'👥',title:'Trade with who?',html:`<div class="tshops">${fr.map(f=>`<button class="tshop" data-m-value="${esc(f.user_id)}"><b>${esc(f.username)}</b><span>›</span></button>`).join('')}</div>`,buttons:[{label:'Cancel',value:null}]}).then(id=>fr.find(f=>f.user_id===id)||null)}
 async function friendCards(f){const r=(await Cloud.req(`/rest/v1/saves?user_id=eq.${f.user_id}&select=owned:data->owned`,{},false)||[])[0];return((r&&r.owned)||[]).filter(tradeable)}
-async function newTrade(kind){if(!Cloud.s){accountModal();return}const f=await pickFriend();if(!f)return;
+async function newTrade(kind,pre=null){if(!Cloud.s){accountModal();return}const f=await pickFriend();if(!f)return;
  const mine=game.owned.filter(tradeable);
- if(kind==='gift'){const c=await pickCard(`Gift a card to ${esc(f.username)}`,mine,'<p class="muted" style="font-size:12px">Gifts cost 1 🎟 per $100 of value (max 150).</p>');if(!c)return;const tix=giftTix(c.value);
+ if(kind==='gift'){const c=pre||await pickCard(`Gift a card to ${esc(f.username)}`,mine,'<p class="muted" style="font-size:12px">Gifts cost 1 🎟 per $100 of value (max 150).</p>');if(!c)return;const tix=giftTix(c.value);
   if(game.tickets<tix){toast(`That gift costs ${tix} 🎟. You have ${game.tickets}. Generosity is expensive.`);return}
   const msg=await askMsg(`Gift ${esc(c.name)} to ${esc(f.username)} for ${tix} 🎟?`,'Add a note (optional)');if(msg===null)return;
   await sendTrade({kind:'gift',to:f,give:c,gift_tix:tix,msg});return}
  if(kind==='mystery'){const tier=await modal({icon:'🎲',title:'Want to play it safe?',html:`<p>Pick a tier and ${esc(f.username)} has to put in a card from the same range. Still blind, just less chaos.</p><div class="tshops">${Object.entries(SWAP_TIERS).map(([k,v])=>`<button class="tshop" data-m-value="${k}"><b>${v[0]} ${v[1]}</b><span>${moneyS(v[2])}${v[3]<1e12?' to '+moneyS(v[3]):'+'}</span></button>`).join('')}<button class="tshop rawdawg" data-m-value="raw"><b>🐶 RAW DAWG IT LIKE A CHAMP</b><span>No limits. Chaos Rolls on.</span></button></div>`,buttons:[{label:'Cancel',value:null}]});if(!tier)return;const tr=tier==='raw'?null:tier;
-  const pool=mine.filter(c=>inTier(c,tr));if(!pool.length){toast(`You don't have any cards in the ${SWAP_TIERS[tr][1]} tier.`);return}
-  const c=await pickCard(`Mystery Swap with ${esc(f.username)}`,pool,`<div class="frange">${tierLabel(tr)}</div>`+'<p class="muted" style="font-size:12px">Pick the card you\'re putting in. They won\'t see it. They\'ll pick one of theirs blind. Then both flip at once. No take-backs.</p>');if(!c)return;
+  const pool=(pre?[pre]:mine).filter(c=>inTier(c,tr));if(!pool.length){toast(`You don't have any cards in the ${SWAP_TIERS[tr][1]} tier.`);return}
+  const c=pre||await pickCard(`Mystery Swap with ${esc(f.username)}`,pool,`<div class="frange">${tierLabel(tr)}</div>`+'<p class="muted" style="font-size:12px">Pick the card you\'re putting in. They won\'t see it. They\'ll pick one of theirs blind. Then both flip at once. No take-backs.</p>');if(!c)return;
   const msg=await askMsg(`Send ${esc(c.name)} face down? ${tr?tierLabel(tr):'🐶 Raw Dawg. No limits.'}`,'Trash talk (optional)');if(msg===null)return;await sendTrade({kind:'mystery',to:f,give:c,msg,tier:tr});return}
  // regular trade
  let theirs=[];try{theirs=await friendCards(f)}catch(e){}if(!theirs.length){toast(`Couldn't load ${f.username}'s binder.`);return}
  const myVals=mine.map(c=>c.value),matches=v=>myVals.filter(m=>isFair(m,v)).length;
  const want=await pickCard(`Pick a card from ${esc(f.username)}'s binder`,theirs,'<p class="muted" style="font-size:12px">Tags show how many of your cards would make it a fair trade.</p>',null,c=>{const n=matches(c.value);return n?`<span class="ftag ok">🤝 ${n} fair match${n>1?'es':''}</span>`:'<span class="ftag tax">No fair match</span>'});if(!want)return;
- const give=await pickCard(`What are you offering for ${esc(want.name)}?`,mine,fairRangeHTML(want.value,cardDesc(want)),want.value);if(!give)return;
+ const give=pre||await pickCard(`What are you offering for ${esc(want.name)}?`,mine,fairRangeHTML(want.value,cardDesc(want)),want.value);if(!give)return;
  const gap=Math.abs(want.value-give.value),fair=isFair(want.value,give.value),tax=fair?0:r2(gap*KYLE_TAX),tax_from=!fair&&want.value>give.value?tax:0,tax_to=!fair&&give.value>want.value?tax:0;
  if(tax_from&&game.cash<tax_from){toast(`You need ${money(tax_from)} for the Kyle tax.`);return}
  const msg=await askMsg(`${fair?'🤝 Fair trade':'⚖️ Lopsided trade'}: your ${esc(give.name)} (${moneyS(give.value)}) for their ${esc(want.name)} (${moneyS(want.value)})${tax_from?`<br>You pay Kyle ${money(tax_from)} because you're getting the better card.`:tax_to?`<br>${esc(f.username)} pays Kyle ${money(tax_to)} if they accept.`:''}`,'Add a note (optional)');if(msg===null)return;
@@ -3061,7 +3065,7 @@ TROPHIES2.push(
 function goalsHTML(){const done=Object.keys(game.sets||{}).filter(g=>game.sets[g].done).length,pr=Object.keys(game.prestiged||{}).length,s=game.streak||{n:0};
  const artDone=Object.keys(game.artistTiers||{}).length,bl=(wallData||[]).length||game.owned.filter(c=>c.black).length;
  const tile=(a,ic,t,sub)=>`<button class="goal" data-action="${a}"><span>${ic}</span><b>${t}</b><small>${sub}</small></button>`;
- return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-sets','📚','Sets complete',setsSub())}${isKyle()?tile('goal-diag','🛠️','Diagnostics','Speed check'):''}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${tile('goal-mg','🏆','Master Grails',`${mgHeld()} / 151`)}${tile('goal-ash','🧢',"Ash's Collection",`${favHeld('a')} / 151${(game.ashPages||0)?` · 📜 ${game.ashPages}`:''}`)}${tile('goal-fav','🏷️',"Collector's Cabinet",`${favHeld('t')+favHeld('a')} / ${FAVS.length} owned`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
+ return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-sets','📚','Sets complete',setsSub())}${tile('goal-bv','🗳️','Binder of the Week',bvEntered()?'Entered':'Vote now')}${isKyle()?tile('goal-diag','🛠️','Diagnostics','Speed check'):''}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${tile('goal-mg','🏆','Master Grails',`${mgHeld()} / 151`)}${tile('goal-ash','🧢',"Ash's Collection",`${favHeld('a')} / 151${(game.ashPages||0)?` · 📜 ${game.ashPages}`:''}`)}${tile('goal-fav','🏷️',"Collector's Cabinet",`${favHeld('t')+favHeld('a')} / ${FAVS.length} owned`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
 function refreshGoals(){const el=$('#prestigeBox');if(el&&currentView==='collect'&&!collectSet)el.innerHTML=goalsHTML()}
 function prestigeModal(){const h=prestigeHTML();modal({icon:'⭐',title:'Prestige',html:h?`<div class="goalscroll">${h.replace(/<div class="section-head">.*?<\/div>/,'')}</div>`:'<p>Finish a master set first. Then come back and own every card in it as a 9 or 10 slab.</p>',buttons:[{label:'Close',primary:true}]})}
 function wallModal(){const box=document.createElement('div');box.id='wallBox';document.body.appendChild(box);renderWall();const html=box.innerHTML.replace(/<div class="section-head">.*?<\/div>/,'');box.remove();modal({icon:'🖤',title:'Black Label Wall',html:`<div class="goalscroll">${html}</div>`,buttons:[{label:'Close',primary:true}]});if(Cloud.on)loadWall().then(()=>{})}
@@ -3719,6 +3723,13 @@ async function runDadReward(){try{if(dadBusy||!game||!Cloud.s||!window.__booted|
  await modal({icon:'👨‍👧',title:'A Dad Reward',html:`<div class="dougpic">${dougImg(110)}</div><p><b>Kyle thinks you're a great dad (so far).</b> Here is a reward.</p><p>3 free <b>Whale Packs</b> are waiting in your Rewards on the Shop tab.</p>`,buttons:[{label:'👨‍👧 Thanks, Kyle',primary:true}]});
  dadBusy=false}catch(e){dadBusy=false;console.warn('dad-reward',e)}}
 setTimeout(runDadReward,10000);setInterval(runDadReward,15000);
+const DEVP={id:'dev-prize-2026-11-29',user:'kginth'};var devBusy=false;
+async function runDevPrize(){try{if(devBusy||!game||!Cloud.s||!window.__booted||!Cloud.ready||!Cloud.pulled||game.owner!==Cloud.user)return;if((Cloud.name||'').toLowerCase()!==DEVP.user)return;game.audits=game.audits||{};if(game.audits[DEVP.id])return;
+ if(document.getElementById('saw')||sawBusy||rip||spinning||document.querySelector('#modal:not([hidden])'))return;
+ devBusy=true;game.audits[DEVP.id]=Date.now();game.vouchers.leviathan=(game.vouchers.leviathan||0)+1;save();try{Cloud.push()}catch(e){}render();
+ await modal({icon:'🛠️',title:'Developer Prize',html:`<p><b>One free Leviathan Pack</b> for the guy who keeps building this thing.</p><p>It is waiting in your Rewards on the Shop tab.</p>`,buttons:[{label:'🌊 Nice',primary:true}]});
+ devBusy=false}catch(e){devBusy=false;console.warn('dev-prize',e)}}
+setTimeout(runDevPrize,12000);setInterval(runDevPrize,15000);
 
 /* ---------- Diagnostics (kginth only): where does the time go? ---------- */
 const PERF={save:[],draw:[],sets:[],api:[],apiN:0,t0:Date.now()};
@@ -3739,6 +3750,7 @@ async function diagModal(){let bytes=0,idb='?';try{bytes=JSON.stringify(game).le
  const sets=PERF.sets.map(x=>`${esc(x.id)}: ${x.ms} ms ${x.net?'(downloaded)':'(cache)'}`).join('<br>')||'none yet. Open a few sets, then check back.';
  const api=PERF.api.map(x=>`${x.ms} ms ${x.ok?'':'FAILED '}${esc(x.u)}`).join('<br>')||'none yet';
  modal({icon:'🛠️',title:'Diagnostics',html:`<div class="goalscroll" style="font-size:12px">${rows.map(([k,v])=>`<div class="prow"><span><b>${k}</b><small>${v}</small></span></div>`).join('')}<p style="margin:10px 0 2px"><b>Last set opens</b></p><p class="muted" style="margin:0">${sets}</p><p style="margin:10px 0 2px"><b>Last API calls</b></p><p class="muted" style="margin:0">${api}</p></div>`,buttons:[{label:'Close',primary:true}]})}
+const bvEntered=()=>!!(game.bvEntries||{})[bvWeek()];
 const EXTRA_ACTIONS14={'goal-diag':()=>diagModal(),'goal-sets':()=>setsModal(),'gen-slot':el=>genSlot(+el.dataset.d),'gen-page':el=>{genPage=Math.max(0,genPage+ +el.dataset.d);renderGenDex()},'gen-filter':el=>{genFilter=el.dataset.f;genPage=0;renderGenDex()},
  'shelf-tab':el=>{const t=el.dataset.t;shelfTab=t;arrange=false;arrPick=null;if(t==='dex'){if(!isGenId(openBinder))openBinder='gen'+genLast}else if(tabOf(openBinder)!==t||isGenId(openBinder))openBinder='all';LS.set('pokerip-openbinder',openBinder);binderPage=0;genPage=0;render()}};
 
@@ -3850,8 +3862,8 @@ const STEVE_GONE=["Steve was found... well, Steve wasn't found. Your card came b
 
 /* ---------- Make Me an Offer (Open Offer) ---------- */
 // kind 'offer': you post a card. They put a card up as their offer (held). You accept or turn it down.
-async function newOffer(){if(!Cloud.s){accountModal();return}const f=await pickFriend();if(!f)return;
- const c=await pickCard(`Put a card up for ${esc(f.username)}`,game.owned.filter(tradeable),'<p class="muted" style="font-size:12px">They\'ll see your card and offer one of theirs. You decide if you like it.</p>');if(!c)return;
+async function newOffer(pre=null){if(!Cloud.s){accountModal();return}const f=await pickFriend();if(!f)return;
+ const c=pre||await pickCard(`Put a card up for ${esc(f.username)}`,game.owned.filter(tradeable),'<p class="muted" style="font-size:12px">They\'ll see your card and offer one of theirs. You decide if you like it.</p>');if(!c)return;
  const msg=await askMsg(`Put up your ${esc(cardDesc(c))} (${moneyS(c.value)}) and ask ${esc(f.username)} to make an offer?`,'"Make me an offer" or trash talk');if(msg===null)return;
  await sendTrade({kind:'offer',to:f,give:c,msg:msg||'Make me an offer.'})}
 async function makeOffer(id){const t=tradeById(id);if(!t||t.status!=='open'||t.kind!=='offer')return;
@@ -4253,7 +4265,67 @@ function coopClaim(id){const me=coopMine(),{tot}=coopTotals(coopRows);if(me.clai
 const EXTRA_ACTIONS9={'goal-patience':()=>patienceModal(),'doug-coop':()=>coopModal(),'coop-claim':el=>coopClaim(el.dataset.id)};
 
 /* ---------- events ---------- */
-const ACTIONS={...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACTIONS4,...EXTRA_ACTIONS5,...EXTRA_ACTIONS6,...EXTRA_ACTIONS7,...EXTRA_ACTIONS8,...EXTRA_ACTIONS9,...EXTRA_ACTIONS10,...EXTRA_ACTIONS11,...EXTRA_ACTIONS12,...EXTRA_ACTIONS13,...EXTRA_ACTIONS14,
+/* ---------- Multi-select into binders, trade with a player from the card viewer, weekly Binder of the Week vote ---------- */
+var selMode=false;const selSet=new Set();
+function selUI(){if(selMode&&(currentView!=='binder'||arrange)){selMode=false;selSet.clear()}
+ const btn=$('#selBtn'),bar=$('#selBar');if(!btn||!bar)return;const mineSort=$('#binderSort').value==='mine';
+ btn.hidden=arrange||mineSort||isGenId(openBinder)||openBinder==='shared'||openBinder==='eevee';btn.textContent=selMode?'Cancel select':'Select';bar.hidden=!selMode;
+ if(selMode){$('#selCount').textContent=`${selSet.size} selected`;$('#selRemove').hidden=!binderById(openBinder);$$('.toolbar-r .smallbtn[data-action^=sell]').forEach(b=>{b.hidden=true})}}
+(function(){const _rb=renderBinder;renderBinder=function(){_rb.apply(this,arguments);selUI()};const _rt=route;route=function(){selMode=false;selSet.clear();return _rt.apply(this,arguments)}})();
+$('#binderSort').addEventListener('change',()=>{if($('#binderSort').value==='mine'&&selMode){selMode=false;selSet.clear();renderBinder()}});
+async function selAdd(){const ids=[...selSet].filter(u=>game.owned.some(c=>c.uid===u));if(!ids.length){toast('Tap some cards first.');return}
+ const bs=myBinders().filter(b=>!isLost(b)&&b.id!==openBinder);
+ const v=await modal({icon:'📒',title:`Add ${ids.length} card${ids.length>1?'s':''} to…`,html:`<div class="tshops">${bs.map(b=>`<button class="tshop" data-m-value="${esc(b.id)}"><b>${b.icon||'📒'} ${esc(b.name)}</b><span>${binderCards(b).length} cards</span></button>`).join('')}<button class="tshop" data-m-value="new"><b>＋ New binder</b><span>&nbsp;</span></button></div>`,buttons:[{label:'Cancel',value:null}]});
+ if(!v)return;let b;if(v==='new'){const n0=myBinders().length;await binderNew();if(myBinders().length===n0)return;b=myBinders()[myBinders().length-1]}else b=binderById(v);if(!b)return;
+ const have=new Set(b.uids);let n=0;for(const u of ids)if(!have.has(u)){b.uids.push(u);have.add(u);n++}
+ selMode=false;selSet.clear();save();render();toast(`Added ${n} card${n===1?'':'s'} to ${b.name}.`,3000)}
+function selRemove(){const cb=binderById(openBinder);if(!cb||!selSet.size)return;const rm=new Set(selSet);const n=cb.uids.filter(u=>rm.has(u)).length;cb.uids=cb.uids.filter(u=>!rm.has(u));if(cb.slots)cb.slots=cb.slots.map(u=>rm.has(u)?null:u);selMode=false;selSet.clear();save();render();toast(`Took ${n} card${n===1?'':'s'} out of ${cb.name}.`,3000)}
+/* Trade with a player straight from the card viewer */
+async function viewerPlayerTrade(){if(!V)return;const c0=V.list[V.i],c=game.owned.find(x=>x.uid===c0.uid);if(!c||!tradeable(c)){toast("That card can't be traded.");return}
+ if(!Cloud.s){accountModal();return}
+ const k=await modal({icon:'🔁',title:`Trade ${esc(c.name)}`,html:`<div class="tshops"><button class="tshop" data-m-value="fair"><b>🤝 Swap for one of theirs</b><span>Pick their card</span></button><button class="tshop" data-m-value="offer"><b>💬 Make me an offer</b><span>They choose</span></button><button class="tshop" data-m-value="mystery"><b>🎲 Mystery Swap</b><span>Blind</span></button><button class="tshop" data-m-value="gift"><b>🎁 Gift it</b><span>Costs 🎟</span></button></div>`,buttons:[{label:'Cancel',value:null}]});
+ if(!k)return;closeViewer();if(k==='offer')await newOffer(c);else await newTrade(k,c)}
+/* Binder of the Week. Entries and votes live in each player's own save (data.bvEntries / data.bvVotes), so no new tables. */
+const BV_PAY={tickets:10,cash:50000};
+const bvWeek=(d=new Date())=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const bvPrev=()=>{const d=new Date();d.setDate(d.getDate()-7);return bvWeek(d)};
+const bvE=()=>game.bvEntries||(game.bvEntries={}),bvV=()=>game.bvVotes||(game.bvVotes={});
+function bvSnap(b){const cards=binderCards(b),top=cards.slice().sort((x,y)=>y.value-x.value).slice(0,6);return{id:b.id,name:b.name,icon:b.icon||'📒',n:cards.length,value:r2(sum(cards.map(c=>c.value))),top:top.map(c=>({name:c.name,img:c.img||'',value:c.value,slab:!!c.slab,grade:c.grade||0}))}}
+function bvPrune(){for(const o of [bvE(),bvV()]){const ks=Object.keys(o).sort();while(ks.length>4)delete o[ks.shift()]}}
+function bvRefresh(){const wk=bvWeek(),e=bvE()[wk];if(!e||Date.now()-(bvRefresh.t||0)<20000)return;bvRefresh.t=Date.now();const b=binderById(e.id);if(b)bvE()[wk]={...bvSnap(b),at:e.at}}
+const bvPush=()=>{try{Cloud.push()}catch(e){}};
+async function bvLoad(){const rows=await Cloud.req(`/rest/v1/saves?select=user_id,username,e:data->bvEntries,v:data->bvVotes&order=updated_at.desc&limit=100`,{},false)||[];
+ const me={user_id:Cloud.user,username:Cloud.name,e:game.bvEntries||{},v:game.bvVotes||{}},i=rows.findIndex(r=>r.user_id===Cloud.user);if(i>=0)rows[i]=me;else rows.push(me);return rows}
+function bvTally(rows,wk){const ent=[],votes={};for(const r of rows){const e=r.e&&r.e[wk];if(e&&e.id)ent.push({user:r.user_id,owner:r.username,...e});const v=r.v&&r.v[wk];if(v&&v!==r.user_id)votes[v]=(votes[v]||0)+1}
+ ent.forEach(x=>{x.votes=votes[x.user]||0});ent.sort((a,b)=>b.votes-a.votes||b.value-a.value);return ent}
+const bvWinners=ent=>{const top=ent.length?ent[0].votes:0;return(ent.length>=2&&top>=1)?ent.filter(x=>x.votes===top):[]};
+function bvEnter(id){const b=binderById(id);if(!b)return false;if(!Cloud.s){accountModal();return false}
+ if(binderCards(b).length<6){toast('A binder needs at least 6 cards to enter.',3000);return false}
+ bvE()[bvWeek()]={...bvSnap(b),at:Date.now()};bvPrune();save();bvPush();toast(`${b.name} is in this week's vote.`,3000);return true}
+function bvClaim(rows){const prev=bvPrev(),C=game.bvClaims||(game.bvClaims={});if(C[prev])return null;const w=bvWinners(bvTally(rows,prev));if(!w.some(x=>x.user===Cloud.user))return null;C[prev]=Date.now();grant(BV_PAY);save();bvPush();return w}
+async function bvModal(){if(!Cloud.s){accountModal();return}let rows;try{rows=await bvLoad()}catch(e){toast("Couldn't load the vote right now.",3000);return}
+ for(;;){const wk=bvWeek(),prev=bvPrev(),ent=bvTally(rows,wk),pent=bvTally(rows,prev),win=bvWinners(pent),myV=bvV()[wk],mine=bvE()[wk];
+  const claimable=win.some(x=>x.user===Cloud.user)&&!(game.bvClaims||{})[prev];
+  const card=x=>`<div class="panel" style="margin:8px 0;padding:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${x.icon} ${esc(x.name)}</b><span class="muted" style="font-size:12px">${x.votes} vote${x.votes===1?'':'s'}</span></div><div class="muted" style="font-size:12px">by ${x.user===Cloud.user?'you':esc(x.owner||'?')}</div><div class="muted" style="font-size:12px">${x.n} cards · ${moneyS(x.value)}</div><div style="display:flex;gap:4px;margin:6px 0;overflow:hidden">${(x.top||[]).map(t=>`<img src="${esc(t.img)}" alt="" style="height:64px;border-radius:4px" referrerpolicy="no-referrer" onerror="this.style.display='none'">`).join('')}</div>${x.user===Cloud.user?'<small class="muted">Your entry</small>':myV===x.user?'<small style="color:var(--green)">✅ Your vote</small>':`<button class="smallbtn" data-m-value="vote:${esc(x.user)}">🗳️ Vote</button>`}</div>`;
+  const ownerLine=ent.length?ent.map(card).join(''):'<p class="muted">No entries yet. Be the first.</p>';
+  const lastLine=win.length?`<p style="font-size:13px">Last week's winner: <b>${win.map(w=>`${esc(w.owner||'?')}'s ${w.icon} ${esc(w.name)}`).join(', ')}</b> with ${win[0].votes} vote${win[0].votes===1?'':'s'}.</p>`:'';
+  const v=await modal({icon:'🗳️',title:'Binder of the Week',html:`<p style="font-size:13px">Enter one binder, vote for a friend's (not your own). Most votes wins <b style="color:var(--gold)">${rewardText(BV_PAY)}</b>. Resets every Monday.</p>${lastLine}${claimable?'<p style="color:var(--gold)">🏆 You won last week!</p>':''}<div class="goalscroll">${ownerLine}</div>${mine?`<p class="muted" style="font-size:12px">Your entry: ${mine.icon} ${esc(mine.name)}</p>`:''}`,buttons:[...(claimable?[{label:'🏆 Claim reward',value:'claim',primary:true}]:[]),{label:mine?'Change my entry':'Enter a binder',value:'enter',primary:!claimable},{label:'Close',value:null}]});
+  if(!v)return;
+  if(v==='claim'){const r=bvClaim(rows);if(r)note({icon:'🏆',fx:4,title:'Binder of the Week',html:`You won last week's vote. <b style="color:var(--gold)">${rewardText(BV_PAY)}</b>`,buttons:[{label:'🏆 Nice',primary:true}]});continue}
+  if(v==='enter'){const ok=myBinders().filter(b=>binderCards(b).length>=6);if(!ok.length){toast('You need a binder with at least 6 cards first.',3000);continue}
+   const id=await modal({icon:'📒',title:'Which binder?',html:`<div class="tshops">${ok.map(b=>`<button class="tshop" data-m-value="${esc(b.id)}"><b>${b.icon||'📒'} ${esc(b.name)}</b><span>${binderCards(b).length} cards</span></button>`).join('')}</div>`,buttons:[{label:'Cancel',value:null}]});
+   if(id&&bvEnter(id))rows=await bvLoad().catch(()=>rows);continue}
+  if(String(v).startsWith('vote:')){const u=String(v).slice(5);if(u===Cloud.user)continue;bvV()[wk]=u;bvPrune();save();bvPush();rows=await bvLoad().catch(()=>rows);continue}
+  return}}
+let bvBusy=false;
+async function runBvWin(){try{if(bvBusy||!game||!Cloud.s||!window.__booted||!Cloud.ready||!Cloud.pulled||game.owner!==Cloud.user)return;const prev=bvPrev();if(!bvE()[prev]||(game.bvClaims||{})[prev])return;if(document.querySelector('#modal:not([hidden])')||rip||spinning)return;
+ bvBusy=true;const rows=await bvLoad(),w=bvClaim(rows);if(w){render();await modal({icon:'🏆',title:'Binder of the Week',html:`<p><b>Your binder won last week's vote.</b></p><p>Reward: <b style="color:var(--gold)">${rewardText(BV_PAY)}</b></p>`,buttons:[{label:'🏆 Nice',primary:true}]})}else{(game.bvClaims||(game.bvClaims={}))[prev]=0}bvBusy=false}catch(e){bvBusy=false}}
+setTimeout(runBvWin,16000);
+const EXTRA_ACTIONS15={'sel-mode':()=>{selMode=!selMode;selSet.clear();renderBinder()},'sel-toggle':el=>{const c=binderCache[+el.dataset.i];if(!c)return;selSet.has(c.uid)?selSet.delete(c.uid):selSet.add(c.uid);renderBinder()},
+ 'sel-page':()=>{const st=binderPage*9;binderCache.slice(st,st+9).forEach(c=>selSet.add(c.uid));renderBinder()},'sel-all':()=>{binderCache.forEach(c=>selSet.add(c.uid));renderBinder()},'sel-clear':()=>{selSet.clear();renderBinder()},'sel-add':()=>selAdd(),'sel-remove':()=>selRemove(),
+ 'v-ptrade':()=>viewerPlayerTrade(),'goal-bv':()=>bvModal(),'bv-enter-this':()=>{if(bvEnter(openBinder))bvModal()}};
+
+const ACTIONS={...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACTIONS4,...EXTRA_ACTIONS5,...EXTRA_ACTIONS6,...EXTRA_ACTIONS7,...EXTRA_ACTIONS8,...EXTRA_ACTIONS9,...EXTRA_ACTIONS10,...EXTRA_ACTIONS11,...EXTRA_ACTIONS12,...EXTRA_ACTIONS13,...EXTRA_ACTIONS14,...EXTRA_ACTIONS15,
  nav:el=>go(el.dataset.view),
  buy:el=>startRip(el.dataset.tier,{qty:ripQty,group:el.dataset.g||null}),
  odds:el=>showOdds(el.dataset.tier),
