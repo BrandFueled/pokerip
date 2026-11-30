@@ -1875,7 +1875,8 @@ function grailPicker(){let list=grailList('');
 
 
 /* ---------- Chase sets: one small high-value list every 10 levels. They widen the card pool for Whale tier packs and up (those draw from every loaded card worth $1,500+). Sets you download yourself still count too. ---------- */
-const CHASE=[[10,1500,4000],[20,4000,10000],[30,10000,25000],[40,25000,60000],[50,60000,150000],[60,150000,1e12]];
+// Bands are raw card prices. Whale tier packs grade cards (roughly 5x to 10x), so a $300 raw card is a $1,500+ slab.
+const CHASE=[[10,300,800],[20,800,2000],[30,2000,5000],[40,5000,12000],[50,12000,30000],[60,30000,1e12]];
 const chaseKey=n=>'pokerip-v4-chase-'+n;
 const chaseGot=()=>game.chaseGot||(game.chaseGot={});
 const chaseCount=()=>CHASE.filter(b=>chaseGot()[b[0]]).length;
@@ -1884,8 +1885,8 @@ async function chaseFetch(n){const b=CHASE.find(x=>x[0]===n);if(!b)throw new Err
  const keys=['holofoil','unlimitedHolofoil','1stEditionHolofoil','normal','reverseHolofoil','unlimited','1stEditionNormal'];
  const q=`(${keys.map(k=>`tcgplayer.prices.${k}.market:[${b[1]} TO ${b[2]>=1e12?'*':b[2]}]`).join(' OR ')})`;
  let all=[];for(let page=1;page<=4;page++){const u=new URLSearchParams({q,pageSize:'250',page:String(page),select:'id,name,number,rarity,subtypes,supertype,images,tcgplayer,set'});const r=await getJSON(`${API}/cards?${u}`,60000,true),d=r.data||[];all.push(...d);if(d.length<250||all.length>=(r.totalCount||0))break}
- const cards=all.filter(r=>r.images&&r.images.small&&r.set&&!(r.supertype==='Energy'&&(r.subtypes||[]).includes('Basic'))).map(r=>compact(r,r.set.id,r.set.name)).filter(c=>(c.value>=b[1]&&c.value<b[2])||(c.fv>=b[1]&&c.fv<b[2]));
- if(!cards.length)throw new Error('empty list');return cards}
+ const cards=all.filter(r=>r.images&&r.images.small&&r.set&&!(r.supertype==='Energy'&&(r.subtypes||[]).includes('Basic'))).map(r=>compact(r,r.set.id,r.set.name)).filter(c=>{const v=Math.max(c.value||0,c.fv||0);return v>=b[1]&&v<b[2]}).sort((x,y)=>y.value-x.value).slice(0,400);
+ if(!cards.length)throw new Error(all.length?`none of ${all.length} cards fit`:'API returned no cards');return cards}
 async function chaseLoad(n,force){if(chaseBusy.has(n))return false;chaseBusy.add(n);
  try{let cards=null;if(!force){const c=await cacheGet(chaseKey(n));if(c&&c.cards&&c.cards.length){cards=c.cards;if(Date.now()-c.at>=SET_TTL)force='stale'}}
   if(!cards||force){try{const fresh=await chaseFetch(n);cards=fresh;await cachePut(chaseKey(n),{at:Date.now(),cards})}catch(e){if(!cards)throw e}}
@@ -1899,13 +1900,13 @@ async function chaseTick(){try{if(!game||!catalog.ready||catalog.offline||!Cloud
   if(document.querySelector('#modal:not([hidden])')||rip||spinning||document.getElementById('saw'))return;
   const ask=game.chaseAsk||(game.chaseAsk={});
   for(const b of CHASE){const n=b[0];if(game.level>=n&&!chaseGot()[n]&&!ask[n]){ask[n]=Date.now();save();
-   const v=await modal({icon:'🎯',title:`Level ${n}!`,html:`<p><b>Way to hit level ${n}!</b> Download the <b>${n}+ Chase Set</b> to widen your available cards. It adds ${moneyS(b[1])}${b[2]>=1e12?'+':' to '+moneyS(b[2])} cards to the pool for Whale Packs and up.</p><p class="muted" style="font-size:12px">It's a small download. You can also grab it later from Goals, Chase sets.</p>`,buttons:[{label:'Later',value:false},{label:'Download',primary:true,value:true}]});
+   const v=await modal({icon:'🎯',title:`Level ${n}!`,html:`<p><b>Way to hit level ${n}!</b> Download the <b>${n}+ Chase Set</b> to widen your available cards. It adds cards priced ${moneyS(b[1])}${b[2]>=1e12?'+':' to '+moneyS(b[2])} raw (much more graded) to the pool for Whale Packs and up.</p><p class="muted" style="font-size:12px">It's a small download. You can also grab it later from Goals, Chase sets.</p>`,buttons:[{label:'Later',value:false},{label:'Download',primary:true,value:true}]});
    if(v)chaseDownload(n);return}}
  }catch(e){console.warn('chase',e)}}
 setTimeout(chaseTick,6000);setInterval(chaseTick,15000);
 async function chaseModal(){const rows=CHASE.map(b=>{const n=b[0],got=chaseGot()[n],ok=game.level>=n,cnt=(catalog.chase[n]||[]).length;
-  return `<div class="srow"><div style="flex:1"><b>Level ${n}+ Chase Set</b><small>${moneyS(b[1])}${b[2]>=1e12?'+':' to '+moneyS(b[2])} cards${got?` · ${cnt?cnt+' cards loaded':'loading...'}`:''}</small>${got?'<small style="color:var(--green)">✅ Downloaded</small>':ok?`<button class="smallbtn" data-m-value="dl:${n}" style="margin-top:6px;color:var(--gold)">Download</button>`:`<small>🔒 Unlocks at level ${n}</small>`}</div></div>`}).join('');
- const v=await modal({icon:'🎯',title:'Chase sets',html:`<p style="font-size:13px">A small download of high-value cards every 10 levels. Whale Packs and up draw from every loaded card worth $1,500+, so these widen what you can pull. Sets you download yourself count too.</p><div class="goalscroll">${rows}</div>`,buttons:[{label:'Close',primary:true}]});
+  return `<div class="srow"><div style="flex:1"><b>Level ${n}+ Chase Set</b><small>${moneyS(b[1])}${b[2]>=1e12?'+':' to '+moneyS(b[2])} raw cards${got?` · ${cnt?cnt+' cards loaded':'loading...'}`:''}</small>${got?'<small style="color:var(--green)">✅ Downloaded</small>':ok?`<button class="smallbtn" data-m-value="dl:${n}" style="margin-top:6px;color:var(--gold)">Download</button>`:`<small>🔒 Unlocks at level ${n}</small>`}</div></div>`}).join('');
+ const v=await modal({icon:'🎯',title:'Chase sets',html:`<p style="font-size:13px">A small download of high-value cards every 10 levels. Whale Packs and up draw from every loaded card that grades out to $1,500+, so these widen what you can pull. Sets you download yourself count too.</p><div class="goalscroll">${rows}</div>`,buttons:[{label:'Close',primary:true}]});
  if(v&&String(v).startsWith('dl:')){await chaseDownload(+String(v).slice(3));chaseModal()}}
 
 /* ---------- Kyle's Bounties: 3 targets a week ---------- */
