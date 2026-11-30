@@ -751,6 +751,7 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
 .lb-cover canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:inherit}
 .lb-book.open .lb-cover{transform:rotateY(-115deg);opacity:0;pointer-events:none}.lb-book.gone{display:none}
 .lb-hint{color:#d9c9a8;font-size:13px}.lb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.pk.on{outline:3px solid var(--gold);outline-offset:-3px;border-radius:10px;position:relative}.pk.on:after{content:"✓";position:absolute;top:4px;right:6px;background:var(--gold);color:#140f05;border-radius:50%;width:20px;height:20px;font-size:13px;font-weight:900;display:grid;place-items:center}
 .lbc{perspective:700px;aspect-ratio:3/4.2}.lbc>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:8px;transition:transform .7s;overflow:hidden}.lbc{position:relative}.lbc-back{background:#1b2333;display:flex;align-items:center;justify-content:center}.lbc-front{transform:rotateY(180deg);background:#0f1724}.lbc.flip .lbc-back{transform:rotateY(-180deg)}.lbc.flip .lbc-front{transform:rotateY(0)}
 .lbc.flip.big .lbc-front{box-shadow:0 0 22px #ffd34d}.lbc-front{display:flex;align-items:center}.lbc-front .slab{position:absolute;left:0;top:0;right:auto;bottom:auto;transform:scale(.46);transform-origin:top left;width:217.4%;height:217.4%}.lbc-front img{width:100%;height:100%;object-fit:contain}
 .lb-total{font-size:15px;color:#ffd9a0;text-align:center}
@@ -1982,7 +1983,8 @@ const buyPrice=c=>r2(Math.max(1,c.value*BUY_MARKUP*wealthMult()));
 function setSlabBands(gid,pool){return cached('sb:'+gid,()=>{const v=pool.map(c=>c.value).filter(x=>x>=.5).sort((a,b)=>a-b);if(v.length<8)return SLAB_BANDS;const q=p=>v[Math.min(v.length-1,Math.floor(p*v.length))];
  const a=Math.max(.5,q(.35)),b=Math.max(a+.01,q(.75)),c=Math.max(b+.01,q(.93)),d=Math.max(c+.01,q(.985));return[[a,b,71],[b,c,22],[c,d,6],[d,1e9,1]]})}
 function simEV(t,gid,n=500){const pool=packPool(t,gid),keep=pullGid;let v=0;pullGid=gid;simMode=true;try{for(let i=0;i<n;i++)v+=sum(generate(t,pool).map(c=>c.value))}finally{pullGid=keep;simMode=false}return v/n}
-function packPrice(t,gid,sync){return r2(packBase(t,gid,sync)*wealthMult())}
+const packMult=t=>{const m=wealthMult();return t&&t.kind==='whale'&&m>1?Math.min(1.5,1+(m-1)*.15):m};
+function packPrice(t,gid,sync){return r2(packBase(t,gid,sync)*packMult(t))}
 // Set prices are simulated in the background so pages open instantly. Until one is ready, the base price shows.
 var pxStore=new Map(),pxQueue=[],pxBusy=false;
 function pxKey(t,gid){return t.id+':'+gid}
@@ -2216,7 +2218,7 @@ function startRip(id,o={}){if(rip||spinning)return;const t=tierById(id);if(!t)re
  Sound.init();const pool=packPool(t,gid),now=Date.now(),all=[],from=t.name+(gid?` · ${groupDef(gid).name}`:'');let gods=0,pits=0;const mgNew=[];
  pullGid=gid;try{for(let i=0;i<qty;i++){const cards=generate(t,pool);try{const x=mgDrop(t.id);if(x){cards.push(x);mgNew.push(x)}}catch(e){}if(cards.god)gods++;if(cards.pity)pits++;if(sum(cards.map(c=>c.value))>=cost/qty){game.hot++;game.cold=0}else{game.cold++;game.hot=0}cards.forEach(c=>{c.uid=uid();c.at=now;c.from=cards.god?'GOD PACK':from});all.push(...cards);game.history.unshift(histEntry(t.id,voucher||free?0:t.price,cards))}}finally{pullGid=null}
  game.godPacks=(game.godPacks||0)+gods;const stoneDrops=t.kind==='eevee'?Array.from({length:qty},dropStone).filter(Boolean):[];
- if(voucher)game.vouchers[id]-=qty;else if(!free){spend(cost);payTax(cost);game.spent=r2(game.spent+cost);grailFill(t.kind==='whale'?cost*.25:cost)}
+ if(voucher)game.vouchers[id]-=qty;else if(!free){spend(cost);payTax(cost,packMult(t));game.spent=r2(game.spent+cost);grailFill(t.kind==='whale'?cost*.25:cost)}
  game.opened+=qty;game.owned.push(...all);coopAdd('packs',qty);coopAdd('big',all.filter(c=>c.value>=10000).length);
  const bulk=qty>1;rip={tier:t,qty,cost,voucher:voucher||free,gid,bulk,cards:[...all].sort((a,b)=>bulk?b.value-a.value:a.value-b.value),i:-1,sell:new Set(),fresh:new Set(all.filter(c=>!inDex(c.id)).map(c=>c.uid)),god:gods,stones:stoneDrops,phase:'sealed',pity:pits,mg:mgNew};collect(all);bountyCheck(all);
  lastRip={id,qty,gid,voucher:voucher||free,free};lastCards=rip.cards;checkProgress(all);save();Feed.post(all);preload(bulk?rip.cards.slice(0,3):all);showOverlay('rip');ripSealed()}
@@ -3202,7 +3204,7 @@ async function raffleSync(){if(!Cloud.on||!Cloud.s)return;const[entries,claims]=
  for(const it of sealedReleased()){if(claimed.has(it[0]))continue;const w=drawFor(it[0],entries);if(!w)continue;try{await Cloud.req('/rest/v1/sealed_claims',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({item:it[0],user_id:w.user_id,username:w.username,price:w.price})})}catch(e){}}
  const fresh=await loadSealed(true),by=new Map(fresh.map(c=>[c.item,c]));
  for(const[id,r]of Object.entries(raffle())){if(r.done)continue;const c=by.get(id);if(!c)continue;const it=SEALED_ITEMS.find(x=>x[0]===id);r.done=true;
-  if(c.user_id===Cloud.user){(game.shelf||(game.shelf=[])).push({id,name:it[1],price:r.price,at:Date.now()});save();FX.burst(140,['#ffd34d','#fff']);note({icon:'📦',title:'YOU WON THE RAFFLE',html:`${boxArt(it)}<p>The only ${esc(it[1])} in POKÉ RIP is yours. ${money(r.price)} was already paid from your entry.</p>`,buttons:[{label:'📦 Flex',primary:true}]})}
+  if(c.user_id===Cloud.user){(game.shelf||(game.shelf=[])).push({id,name:it[1],price:r.price,at:Date.now()});save();FX.burst(140,['#ffd34d','#fff']);note({icon:'📦',title:'YOU WON THE RAFFLE',html:`${boxArt(it)}<p>The only ${esc(it[1])} in POKÉ RIP is yours. ${money(r.price)} was already paid from your entry.</p><p class="muted" style="font-size:12px">It lives on your shelf inside The Sealed Vault (Goals tab). Keep it sealed as a trophy, or tap <b>Open it</b> there for a guaranteed PSA 10. Opening uses it up for good.</p>`,buttons:[{label:'📦 Flex',primary:true}]})}
   else{game.cash=r2(game.cash+r.price);save();note({icon:'📦',title:'Raffle lost',html:`<b>${esc(c.username)}</b> won the ${esc(it[1])}. Your ${money(r.price)} entry is back in your wallet. Kyle says better luck next Monday.`,buttons:[{label:'Ugh',primary:true}]})}}}
 async function sealedModal(){if(!Cloud.on){toast('The Sealed Vault needs the online leaderboard.');return}if(!Cloud.s){accountModal();return}
  await raffleSync();const[claims,entries]=[sealedClaims||[],raffleEntries||[]],by=new Map(claims.map(c=>[c.item,c])),rel=sealedReleased();
@@ -3330,7 +3332,8 @@ function btEnd(win){BT.over=true;BT.win=win;BT.busy=false;BT.hit=null;if(win){tr
 function btPlayerTurn(){const B=BT;B.round++;B.hit=null;const A=B.A;A.guard=false;
  if(B.round>30){const pa=sum(B.TA.map(f=>Math.max(0,f.hp)))/sum(B.TA.map(f=>f.max)),pd=sum(B.TD.map(f=>Math.max(0,f.hp)))/sum(B.TD.map(f=>f.max));btEnd(pa>=pd);return}
  if(A.st==='slp'&&Math.random()<.5){A.st=null;B.log.push(`${A.name} woke up.`)}
- const alive=B.TA.filter(f=>f.hp>0),pool=[...new Set(alive.flatMap(f=>f.types.length?f.types:['Colorless']))];B.draw=pick(pool.length?pool:['Colorless']);B.busy=false;
+ const alive=B.TA.filter(f=>f.hp>0),pool=[...new Set(alive.flatMap(f=>f.types.length?f.types:['Colorless']))];B.draw=(A.types.length&&Math.random()<.65)?pick(A.types):pick(pool.length?pool:['Colorless']);B.busy=false;
+ if(alive.length>1&&A.energy.length<5){A.energy.push(A.types[0]||'Colorless');B.log.push(`${A.name} charges up.`)}
  if(alive.length===1){A.energy.push(B.draw);B.log.push(`${A.name} gets ${B.draw} energy.`);B.draw=null;B.mode='act'}else B.mode='attach';btRender()}
 function btAttach(i){const B=BT;if(!B||B.busy||B.over||B.mode!=='attach')return;const f=B.TA[i];if(!f||f.hp<=0)return;f.energy.push(B.draw);B.log.push(`${f.name} gets ${B.draw} energy.`);B.draw=null;B.mode='act';btRender()}
 function btStrike(att,def,at){const g=def.guard;def.guard=false;
@@ -3395,16 +3398,27 @@ function npcTeam(gid,rung,mult){const caps=GYM_CAPS[gid],m=RUNG_MULT[rung]*mult,
   return{name:`${tr[0]}'s ${n}`,card:null,art:FAVART(Math.max(1,ASH_MONS.indexOf(n)+1)),badge:TRAINER_IMG[gid],emoji:rung===4&&i===2?g[4]:'🧢',types:[type],hp,max:hp,weak:[TYPE_WEAK[type]].filter(Boolean),resist:[],atk:[{name:mv[0],dmg:Math.max(10,Math.round(caps[1]*m*k*.4)),cost:[type],fx:{}},{name:NPC_SIG[gid]||'Special',dmg:Math.max(15,Math.round(caps[1]*m*k*.7)),cost:[type,'Colorless'],fx},{name:mv[1],dmg:Math.max(20,Math.round(caps[1]*m*k*1.15)),cost:[type,type,'Colorless'],fx:{}}],energy:[type],st:null,guard:false}})}
 const NPC_TRAIT={pewter:{hp:1.05},cerulean:{heal:30},vermilion:{st:'par',p:.5},celadon:{st:'slp',p:.5},fuchsia:{st:'psn'},saffron:{st:'cnf',p:.5},cinnabar:{st:'brn',p:.5},viridian:{st:'mix',p:.6}};
 const NPC_SIG={pewter:'Rock Tomb',cerulean:'Recover',vermilion:'Thunder Wave',celadon:'Sleep Powder',fuchsia:'Poison Gas',saffron:'Confuse Ray',cinnabar:'Fire Spin',viridian:'Fissure'};
-async function pickTeam(g,rules,caps){const team=[],list=game.owned.filter(c=>!c.grading&&!(c.fainted>Date.now()));
- while(team.length<3){const pool=list.filter(c=>!team.some(t=>t.c===c));
-  const sub=`<p class="muted" style="font-size:12px">Pick ${team.length+1} of 3. HP up to ${caps[0]}, attacks up to ${caps[1]}. Attacks need the right energy. Lose and your whole team rests 6 hours.<br><b style="color:var(--gold)">${esc(ruleText(rules,caps))}</b>${team.length?`<br>Team so far: ${team.map(t=>esc(t.c.name)).join(', ')}`:''}</p>`;
-  const c=await pickCard(`${g[1]} Gym team`,pool,sub);if(!c)return null;
-  toast('Reading that card…',1000);const st=await cardStats2(c);
-  if(st.failed){toast("Couldn't read that card's stats. Check your connection.",3500);continue}
-  if(st.supertype&&st.supertype!=='Pokémon'){toast("That's not a Pokémon. Doug tried to send a Potion into battle once too.",3000);continue}
-  const bad=ruleBad(rules,caps,team,c,st);if(bad){toast(`Not allowed here: ${bad}.`,3200);continue}
-  team.push({c,s:st})}
- return team}
+async function pickTeamCards(title,pool,sub,sel){let q='';
+ const draw=()=>pool.filter(c=>!q||c.name.toLowerCase().includes(q)||(c.setName||'').toLowerCase().includes(q)).sort((a,b)=>b.value-a.value).slice(0,90).map(c=>`<button class="pk${sel.includes(c.uid)?' on':''}" data-pk="${esc(c.uid)}">${tcardHTML(c,false,'')}</button>`).join('')||'<div class="empty">Nothing matches.</div>';
+ const cnt=()=>`<b>${sel.length} of 3 picked</b>${sel.length?' · '+sel.map(u=>esc((pool.find(c=>c.uid===u)||{}).name||'')).join(', '):''}`;
+ const p=modal({icon:'🃏',title,html:`${sub}<div id="pkcnt" style="margin:8px 0;font-size:13px;color:var(--gold)">${cnt()}</div><input class="inp" id="pkq" placeholder="Search by name or set" autocomplete="off"><div class="pkgrid" id="pkgrid">${draw()}</div>`,buttons:[{label:'Cancel',value:null},{label:'Use these 3',value:'ok',primary:true}]});
+ setTimeout(()=>{const i=$('#pkq');if(i)i.addEventListener('input',()=>{q=i.value.trim().toLowerCase();$('#pkgrid').innerHTML=draw()})},30);
+ const h=e=>{const b=e.target.closest('#pkgrid [data-pk]');if(!b)return;e.stopPropagation();e.preventDefault();const u=b.dataset.pk,k=sel.indexOf(u);if(k>=0)sel.splice(k,1);else if(sel.length<3)sel.push(u);else toast('3 is the limit. Tap one to remove it.',1500);const g=$('#pkgrid'),t=$('#pkcnt');if(g)g.innerHTML=draw();if(t)t.innerHTML=cnt()};
+ document.addEventListener('click',h,true);
+ const v=await p;document.removeEventListener('click',h,true);return v==='ok'}
+async function pickTeam(g,rules,caps){const list=game.owned.filter(c=>!c.grading&&!(c.fainted>Date.now())),sel=[];
+ while(true){
+  const sub=`<p class="muted" style="font-size:12px">Tap 3 Pokémon. HP up to ${caps[0]}, attacks up to ${caps[1]}. Attacks need the right energy. Lose and your whole team rests 6 hours.<br><b style="color:var(--gold)">${esc(ruleText(rules,caps))}</b></p>`;
+  if(!(await pickTeamCards(`${g[1]} Gym team`,list,sub,sel)))return null;
+  if(sel.length<3){toast('Pick 3 Pokémon.',1800);continue}
+  toast('Reading your cards…',1200);const team=[];let bad=false;
+  for(const u of sel.slice()){const c=list.find(x=>x.uid===u);if(!c){sel.splice(sel.indexOf(u),1);bad=true;break}
+   const st=await cardStats2(c);
+   if(st.failed){toast("Couldn't read a card's stats. Check your connection and try again.",3500);bad=true;break}
+   if(st.supertype&&st.supertype!=='Pokémon'){toast(`${c.name} isn't a Pokémon. Doug tried to send a Potion into battle once too.`,3200);sel.splice(sel.indexOf(u),1);bad=true;break}
+   const why=ruleBad(rules,caps,team,c,st);if(why){toast(`${c.name}: ${why}.`,3500);sel.splice(sel.indexOf(u),1);bad=true;break}
+   team.push({c,s:st})}
+  if(!bad)return team}}
 async function ladderFight(gid,mode='normal'){const g=gymById(gid),i=GYMS.indexOf(g),L=ladderOf(gid),lock=ladderLock(i);if(lock){toast(lock,2500);return}if(BT)return;
  const M=LMODES[mode]||LMODES.normal;if(mode==='hard2'&&!(L.h>=1)){toast('Beat Hard I first.',2500);return}
  const rung=L.done?4:L.r,caps=GYM_CAPS[gid],tr=GYM_TRAINERS[gid][rung],rules=M.rules||RUNG_RULES[rung];
@@ -3730,6 +3744,13 @@ async function runDevPrize(){try{if(devBusy||!game||!Cloud.s||!window.__booted||
  await modal({icon:'🛠️',title:'Developer Prize',html:`<p><b>One free Leviathan Pack</b> for the guy who keeps building this thing.</p><p>It is waiting in your Rewards on the Shop tab.</p>`,buttons:[{label:'🌊 Nice',primary:true}]});
  devBusy=false}catch(e){devBusy=false;console.warn('dev-prize',e)}}
 setTimeout(runDevPrize,12000);setInterval(runDevPrize,15000);
+const TAXADJ={id:'tax-adjust-2026-11',user:'yonnydepp'};var taxBusy=false;
+async function runTaxAdj(){try{if(taxBusy||!game||!Cloud.s||!window.__booted||!Cloud.ready||!Cloud.pulled||game.owner!==Cloud.user)return;if((Cloud.name||'').toLowerCase()!==TAXADJ.user)return;game.audits=game.audits||{};if(game.audits[TAXADJ.id])return;
+ if(document.getElementById('saw')||sawBusy||rip||spinning||document.querySelector('#modal:not([hidden])'))return;
+ taxBusy=true;game.audits[TAXADJ.id]=Date.now();game.vouchers.myth=(game.vouchers.myth||0)+3;save();try{Cloud.push()}catch(e){}render();
+ await modal({icon:'🏛️',title:'Tax Adjustment',html:`<p><b>Tax adjustment, you've paid your share (you socialist), here is a reward.</b></p><p>3 free <b>Mythic spins</b> are waiting in your Rewards.</p>`,buttons:[{label:'🏛️ Thanks, comrade',primary:true}]});
+ taxBusy=false}catch(e){taxBusy=false;console.warn('tax-adj',e)}}
+setTimeout(runTaxAdj,20000);setInterval(runTaxAdj,15000);
 
 /* ---------- Diagnostics (kginth only): where does the time go? ---------- */
 const PERF={save:[],draw:[],sets:[],api:[],apiN:0,t0:Date.now()};
@@ -3788,18 +3809,18 @@ function moodShift(w,mood){const shift=p=>{if(p>=0){const m=(w[0]+w[1])*p;w[0]*=
  if(mood==='happy')shift(.06);else if(mood==='grumpy')shift(-.06);else if(mood==='hungover'){const t=sum(w);for(let i=0;i<4;i++)w[i]=w[i]*.5+t*.125}return w}
 
 /* ---------- Doug's Retirement Fund (paid by Kyle's Luxury Tax) ---------- */
-function payTax(cost){const m=wealthMult();if(m>1&&cost>0)game.taxPaid=r2((game.taxPaid||0)+cost*(1-1/m))}
+function payTax(cost,mm){const m=mm||wealthMult();if(m>1&&cost>0)game.taxPaid=r2((game.taxPaid||0)+cost*(1-1/m))}
 const FUND=[[5e5,'coat2','A Second Trench Coat','Doug can grade two cards at once. +1 grading slot for everyone.','doug_pack'],
  [2.5e6,'ferrari',"Doug's Ferrari",'Doug parks it out front. Purely for Doug.','doug_ferrari'],
  [5e6,'lab',"Doug's Grading Lab",'Grading takes 5 minutes instead of 10 for everyone.','doug_lab'],
  [1.25e7,'mansion',"Doug's Mansion",'Everyone gets one free Sketchy Pack from Doug every day.','doug_mansion'],
- [7.5e6,'acct',"Doug's Accountant","Kyle's Luxury Tax is 10% lighter for everyone.",'doug_acct','🧮'],
- [2e7,'care',"Doug's Care Packages",'Every Monday each of you can claim a care package: a Whale Pack and 10 tickets.','doug_care','📦'],
- [4e7,'lawyer',"Doug's Tax Lawyers",'The Luxury Tax drops by another 15%.','doug_law','⚖️'],
+ [7.5e6,'acct',"Doug's Accountant","Kyle's Luxury Tax is 15% lighter for everyone.",'doug_acct','🧮'],
+ [2e7,'care',"Doug's Care Packages",'Every Monday each of you can claim a care package that grows with your level: tickets early on, then a Whale Pack, then a Mega Whale Pack.','doug_care','📦'],
+ [4e7,'lawyer',"Doug's Tax Lawyers",'The Luxury Tax drops by another 20%.','doug_law','⚖️'],
  [8e7,'fleet',"Doug's Raid Fleet",'Doug funds the weekly raid boss. Raid rewards are 50% bigger.','doug_fleet','🚁'],
- [1.6e8,'island',"Doug's Private Island",'Care packages upgrade to a Leviathan Pack and 25 tickets. The tax drops another 15%.','doug_island','🏝️']];
-const fundCut=()=>(fundHas('acct')?.10:0)+(fundHas('lawyer')?.15:0)+(fundHas('island')?.15:0);
-const careReward=()=>fundHas('island')?{leviathan:1,tickets:25}:{whale:1,tickets:10};
+ [1.6e8,'island',"Doug's Private Island",'Care packages upgrade and still scale with your level, up to a Leviathan, a Mega Whale and 25 tickets. The tax drops another 25%.','doug_island','🏝️']];
+const fundCut=()=>(fundHas('acct')?.15:0)+(fundHas('lawyer')?.20:0)+(fundHas('island')?.25:0);
+const careReward=()=>{const l=game.level||1;if(fundHas('island'))return l<14?{tickets:25}:l<25?{megawhale:1,tickets:25}:l<40?{leviathan:1,tickets:25}:{leviathan:1,megawhale:1,tickets:25};return l<14?{tickets:10}:l<25?{whale:1,tickets:10}:{megawhale:1,tickets:10}};
 const careReady=()=>fundHas('care')&&(game.careWk||'')!==weekId();
 function careClaim(){if(!careReady())return;game.careWk=weekId();const r=careReward();grant(r);save();render();toast(`📦 Doug's care package: ${rewardText(r)}`,3500);fundModal()}
 var fundRows=null,fundAt=0;
