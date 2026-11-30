@@ -447,7 +447,7 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
 .vstar{position:fixed;top:calc(var(--st) + 10px);left:12px;z-index:2;height:44px;padding:0 14px;border-radius:22px;background:#172235;border:1px solid var(--line);font-weight:900;font-size:14px;color:var(--text)}
 .vstar.on{color:#140f05;background:var(--gold);border-color:var(--gold)}
 .tile.vaulted{border-color:#f5c45199}
-.tile.vaulted .tile-cnt{color:var(--gold);right:auto;left:6px;top:auto;bottom:6px}
+.shgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:46vh;overflow:auto}.shcell img{width:100%;aspect-ratio:63/88;object-fit:cover;border-radius:6px;display:block;filter:brightness(0) opacity(.3)}.shcell.on img{filter:none;box-shadow:0 0 10px #f5c45166}.shmsr{display:flex;gap:6px;flex-wrap:wrap}.shms{font-size:12px;font-weight:800;padding:4px 8px;border-radius:8px;background:#ffffff10;border:1px solid #fff2}.shms small{display:block;font-weight:600;font-size:10px;opacity:.7}.shms.on{border-color:var(--gold);color:var(--gold)}.tile-keep{position:absolute;bottom:6px;right:6px;z-index:2;color:#ff6b8f;font-size:15px;line-height:1;text-shadow:0 1px 4px #000}.heartbtn{background:none;border:0;color:#ff6b8f;font-size:20px;padding:0 4px;vertical-align:middle;cursor:pointer}.tile.vaulted .tile-cnt{color:var(--gold);right:auto;left:6px;top:auto;bottom:6px}
 .vaultrow{margin-bottom:16px}
 .vcard{flex:0 0 auto;width:96px;display:grid;gap:3px;text-align:left}
 .vcard .tile-img{display:block;border-radius:8px;overflow:hidden;border:1px solid #f5c45166}
@@ -935,7 +935,7 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
   <div class="seg" id="binderFilter"><button data-action="filter" data-f="all" class="on">All</button><button data-action="filter" data-f="hits">Hits</button><button data-action="filter" data-f="raw">Raw</button><button data-action="filter" data-f="slabs">Slabs</button><button data-action="filter" data-f="vintage">Vintage</button><button data-action="filter" data-f="vault">★</button></div>
   <div class="toolbar-r"><select class="sel" id="binderSort" aria-label="Sort cards"><option value="new">Newest first</option><option value="value">Highest value</option><option value="name">Name A to Z</option><option value="dex">Pokédex #</option><option value="mine">My order</option></select><button class="smallbtn" id="selBtn" data-action="sel-mode">Select</button><button class="smallbtn" id="arrBtn" data-action="arrange-toggle" hidden>Arrange</button><button class="smallbtn" data-action="sell-bulk">Sell under $1</button><button class="smallbtn" data-action="sell-bulk" data-lim="100">Sell under $100</button><button class="smallbtn" data-action="sell-dupes">Sell dupes</button></div>
  </div>
- <div class="arrbar" id="selBar" hidden><span id="selCount">0 selected</span><span style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"><button class="smallbtn" data-action="sel-page">Page</button><button class="smallbtn" data-action="sel-all">All</button><button class="smallbtn" data-action="sel-clear">Clear</button><button class="smallbtn" id="selRemove" data-action="sel-remove" hidden>Remove</button><button class="primary smallbtn" data-action="sel-add">📒 Add to binder</button></span></div>
+ <div class="arrbar" id="selBar" hidden><span id="selCount">0 selected</span><span style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"><button class="smallbtn" data-action="sel-page">Page</button><button class="smallbtn" data-action="sel-all">All matching</button><button class="smallbtn" data-action="sel-under">Under $…</button><button class="smallbtn" data-action="sel-clear">Clear</button><button class="smallbtn" data-action="sel-keep">♥ Keep</button><button class="smallbtn" id="selRemove" data-action="sel-remove" hidden>Remove</button><button class="smallbtn" id="selSell" data-action="sel-sell">💸 Sell</button><button class="primary smallbtn" data-action="sel-add">📒 Add to binder</button></span></div>
  <div class="arrbar" id="arrBar" hidden><span>Tap a card, then tap the slot where it goes. Empty slots work too.</span><span><button class="smallbtn" data-action="arr-addpage">+ Page</button> <button class="smallbtn" data-action="arrange-toggle">Done</button></span></div>
  <div class="gridcards g3" id="binderGrid"></div>
  <div id="binderPager"></div>
@@ -1071,7 +1071,7 @@ const LUCK=4;
 const luckW=bands=>{const w=bands.map(b=>b[2]);const cl=typeof charmLuck==='function'?charmLuck():0;if(w.length<2||(!LUCK&&!cl))return w;const take=Math.min(LUCK+w[0]*cl,w[0]*.6),rest=sum(w.slice(1));w[0]-=take;for(let i=1;i<w.length;i++)w[i]+=take*w[i]/rest;return w};
 const SLOTS={RARE:RARE_BANDS,BONUS:BONUS_BANDS,HIT:HIT_BANDS,VRARE:VRARE_BANDS,FRARE:FRARE_BANDS};
 const GRADE_MULT={modern:{1:.2,2:.3,7:.75,8:1.15,9:1.4,10:2.5},vintage:{1:.3,2:.45,7:1.1,8:1.8,9:3.5,10:8}};
-const GRADE_FEE=25, GRADE_MS=6e5, GRADE_SLOTS=5, SUBMIT_GRADES=[[7,25],[8,40],[9,24],[10,11]];
+const GRADE_FEE=25, GRADE_MS=6e5, GRADE_SLOTS=5, SUBMIT_GRADES=[[7,20],[8,38],[9,28],[10,14]];
 const PACK_GRADES=[[9,66],[10,34]], GRAB_GRADES=[[8,26],[9,51],[10,23]], VINT_GRADES=[[8,46],[9,42],[10,12]];
 const GRADE_NAME={1:'POOR (CURSED)',2:'GOOD (REPORTED)',7:'NEAR MINT',8:'NM-MT',9:'MINT',10:'GEM MINT'};
 const gradeFee=c=>c.value<500?25:c.value<5000?150:c.value<50000?1000:r2(c.value*.05); // grading costs more for valuable cards, like the real thing
@@ -1735,7 +1735,7 @@ const histEntry=(tier,cost,cards)=>({id:uid(),tier,cost,value:r2(sum(cards.map(c
 const ownSet=()=>new Set(game.owned.map(c=>c.id));
 const inDex=id=>!!game.dex[id];
 function collect(cards){for(const c of cards){if(c.id==='kyle-1')game.kyleOnce=1;game.dex[c.id]=1;game.seen[c.id]=(game.seen[c.id]||0)+1;if(game.grail&&c.id===game.grail.id&&(!game.grail.first||c.first))grailNatural(c);if(!game.best||c.value>game.best.value)game.best={value:c.value,name:fullName(c)}}}
-function sellCard(u){const i=game.owned.findIndex(c=>c.uid===u);if(i<0||game.owned[i].vault||game.owned[i].grading||game.owned[i].fav||game.owned[i].mg)return null;const c=game.owned.splice(i,1)[0];game.cash=r2(game.cash+c.value);game.sold=r2((game.sold||0)+c.value);const ticket=earnsTicket(c);if(ticket)game.tickets++;return{card:c,value:c.value,ticket}}
+function sellCard(u){const i=game.owned.findIndex(c=>c.uid===u);if(i<0||game.owned[i].vault||game.owned[i].grading||game.owned[i].fav||game.owned[i].mg||game.owned[i].keep)return null;const c=game.owned.splice(i,1)[0];game.cash=r2(game.cash+c.value);game.sold=r2((game.sold||0)+c.value);const ticket=earnsTicket(c);if(ticket)game.tickets++;return{card:c,value:c.value,ticket}}
 const NO_TICKET=new Set(['Slab Grab','Daily Spin','God Tier','Market','Trophy Dealer','Collector Cabinet','Doug']);
 const earnsTicket=c=>c.value>=TICKET_AT&&!NO_TICKET.has(c.from)&&!/^(Slab Pack|Whale|Mega Whale|Leviathan|Evolution|Ascended)/.test(c.from||'');
 const spend=n=>{game.cash=r2(game.cash-n);game.xp=r2(game.xp+n)};
@@ -1785,7 +1785,7 @@ const gradesReady=()=>gradingCards().filter(c=>c.grading<=Date.now());
 async function submitGrading(c){if(!c||c.slab||c.grading)return;if(gradingCards().length>=gradeSlots()){toast(`The grader only takes ${gradeSlots()} at a time. Wait for one to come back.`);return}
  const fee=r2(gradeFee(c)*(1-garyDiscount())*wealthMult()*dougFeeMult());if(game.cash+1e-9<fee){toast(`Grading this one costs ${money(fee)}.`);return}
  const ev=c.value*(isVintage(c.setId)?2.73:1.18)-fee,ins=r2(Math.max(1,c.value*.1)),risk=Math.round(DISASTER_ODDS(networth())*100);
- const v=await modal({icon:'🔬',title:`Grade ${esc(c.name)}?`,stack:true,html:`<div class="dougsay">${moodImg(130)}<div><b>Doug</b> <small>${esc(garyName())} · ${DOUG_MOODS[dougMood()].name}</small><p>${esc(dougMood()==='normal'?pick(GARY_SUBMIT):DOUG_MOODS[dougMood()].line)} <i class="muted">${DOUG_MOODS[dougMood()].fx}</i>${bribeOpen()?' <i>He leans in. "Doug is... open to an arrangement today."</i>':''}</p></div></div><p style="font-size:13.5px">${money(fee)} to grade${garyDiscount()?` (${Math.round(garyDiscount()*100)}% loyalty discount)`:''}, back in 10 min. Usually a 7 or 8. About 1 in 5 is a 9, 9% are 10s.</p><p style="font-size:13.5px">Raw ${money(c.value)}. ${c.value<20?'Grading this is a terrible idea. Kyle loves it.':ev>0?'Worth grading on average.':'Loses money on average. Do it for the story.'}</p><small class="muted">${risk}% never come back. Insurance pays the raw value.</small>`,buttons:[{label:`Send + insure · ${moneyS(fee+ins)}`,primary:true,value:'ins'},{label:`Send it uninsured · ${moneyS(fee)}`,value:'raw'},...(bribeOpen()?[{label:`💵 Insure + bribe Doug · ${moneyS(fee+ins+bribeCost(fee))}`,value:'bribe'}]:[]),...(steveReady()?[{label:`🐱 Send to Steve instead · ${moneyS(fee)} (1/week)`,value:'steve'}]:[]),{label:'Never mind',value:null}]});
+ const v=await modal({icon:'🔬',title:`Grade ${esc(c.name)}?`,stack:true,html:`<div class="dougsay">${moodImg(130)}<div><b>Doug</b> <small>${esc(garyName())} · ${DOUG_MOODS[dougMood()].name}</small><p>${esc(dougMood()==='normal'?pick(GARY_SUBMIT):DOUG_MOODS[dougMood()].line)} <i class="muted">${DOUG_MOODS[dougMood()].fx}</i>${bribeOpen()?' <i>He leans in. "Doug is... open to an arrangement today."</i>':''}</p></div></div><p style="font-size:13.5px">${money(fee)} to grade${garyDiscount()?` (${Math.round(garyDiscount()*100)}% loyalty discount)`:''}, back in 10 min. Usually an 8 or 9. About 1 in 7 comes back a 10.</p><p style="font-size:13.5px">Raw ${money(c.value)}. ${c.value<20?'Grading this is a terrible idea. Kyle loves it.':ev>0?'Worth grading on average.':'Loses money on average. Do it for the story.'}</p><small class="muted">${risk}% never come back. Insurance pays the raw value.</small>`,buttons:[{label:`Send + insure · ${moneyS(fee+ins)}`,primary:true,value:'ins'},{label:`Send it uninsured · ${moneyS(fee)}`,value:'raw'},...(bribeOpen()?[{label:`💵 Insure + bribe Doug · ${moneyS(fee+ins+bribeCost(fee))}`,value:'bribe'}]:[]),...(steveReady()?[{label:`🐱 Send to Steve instead · ${moneyS(fee)} (1/week)`,value:'steve'}]:[]),{label:'Never mind',value:null}]});
  if(!v||!game.owned.includes(c)||c.grading)return;const cost=fee+(v!=='raw'&&v!=='steve'?ins:0)+(v==='bribe'?bribeCost(fee):0);if(game.cash+1e-9<cost){toast(`You need ${money(cost)} for that.`);return}
  spend(cost);game.grabSpent=r2((game.grabSpent||0)+cost);payTax(cost);c.mood=dougMood();c.grading=Date.now()+gradeMs();c.insured=v!=='raw'&&v!=='steve';if(v==='steve'){c.steve=true;game.steveWeek=weekId();setTimeout(()=>toast('🐱 Steve took it. Steve seems nervous.',3000),3300)}if(game.goodwill>0){c.goodwill=game.goodwill;game.goodwill=0;setTimeout(()=>toast(`💝 Doug's goodwill applied: +${c.goodwill.toFixed(1)}% toward a 10.`,3200),3300)}if(v!=='steve')gary().subs++;if(v==='bribe'){gary().bribes++;const lv=garyLevel(),r=Math.random();c.bribe=r<.03?'caught':r<.7+lv*.03?'yes':'pocket'}if(charmOn()&&game.charm.grade){c.charmed=true;game.charm.grade=false;setTimeout(()=>toast('🍀 Lucky Charm used on this one. +20% toward a 9 or 10.',3000),3300)}save();toast(pick([`${c.name} is off to the grader. Pray.`,`Submitted. The grader has been bribed with snacks.`,`Off it goes. Kyle is holding his breath.`])+(c.insured?' Insured, thankfully.':' Uninsured. Bold.'),3200)}
 async function revealGrades(){const ready=gradesReady();if(!ready.length||rip||spinning)return;
@@ -1893,12 +1893,14 @@ async function chaseLoad(n,force){if(chaseBusy.has(n))return false;chaseBusy.add
   catalog.chase[n]=cards;chaseGot()[n]=chaseGot()[n]||Date.now();invalidatePool();return true}
  finally{chaseBusy.delete(n)}}
 async function chaseDownload(n){if(!game||game.level<n){toast(`Chase set ${n}+ unlocks at level ${n}.`);return}if(chaseBusy.has(n))return;
+ if(chaseGot()[n]&&catalog.chase[n]&&catalog.chase[n].length){toast(`🎯 Chase set ${n}+ is already downloaded!`,3200);return}
  toast(`Downloading the ${n}+ chase set...`,4000);
  try{await chaseLoad(n,true);save();render();toast(`🎯 Chase set ${n}+ added: ${catalog.chase[n].length} high-value cards in play.`,4500)}catch(e){toast(`Couldn't download that one (${e.message}). Try again in a bit.`,4500)}}
 async function chaseTick(){try{if(!game||!catalog.ready||catalog.offline||!Cloud.pulled&&Cloud.on)return;
   for(const b of CHASE){const n=b[0];if(chaseGot()[n]&&!catalog.chase[n]&&!chaseBusy.has(n)){try{await chaseLoad(n,false)}catch(e){}}}
   if(document.querySelector('#modal:not([hidden])')||rip||spinning||document.getElementById('saw'))return;
   const ask=game.chaseAsk||(game.chaseAsk={});
+  if(!game.chaseFix2){game.chaseFix2=1;let had=0;for(const b of CHASE){const n=b[0];if(game.level>=n){if(chaseGot()[n]&&catalog.chase[n])had++;else delete ask[n]}}save();if(had)toast('🎯 Your chase sets are already downloaded!',3500)}
   for(const b of CHASE){const n=b[0];if(game.level>=n&&!chaseGot()[n]&&!ask[n]){ask[n]=Date.now();save();
    const v=await modal({icon:'🎯',title:`Level ${n}!`,html:`<p><b>Way to hit level ${n}!</b> Download the <b>${n}+ Chase Set</b> to widen your available cards. It adds cards priced ${moneyS(b[1])}${b[2]>=1e12?'+':' to '+moneyS(b[2])} raw (much more graded) to the pool for Whale Packs and up.</p><p class="muted" style="font-size:12px">It's a small download. You can also grab it later from Goals, Chase sets.</p>`,buttons:[{label:'Later',value:false},{label:'Download',primary:true,value:true}]});
    if(v)chaseDownload(n);return}}
@@ -2125,7 +2127,7 @@ function renderRotation(){const pool=activePool(),nl=[...selected].filter(id=>ca
 var binderQ='';
 function binderList(){const cb=binderById(openBinder);let a=cb?binderCards(cb):game.owned.slice();if(binderFilter==='hits')a=a.filter(c=>c.value>=10);if(binderFilter==='slabs')a=a.filter(c=>c.slab);if(binderFilter==='raw')a=a.filter(c=>!c.slab);if(binderFilter==='vintage')a=a.filter(c=>isVintage(c.setId));if(binderFilter==='vault')a=a.filter(c=>c.vault);if(binderQ){const ws=binderQ.split(/\s+/).filter(Boolean);a=a.filter(c=>{const h=`${c.name} ${c.setName||''} ${c.rarity||''} ${c.num||''} ${c.dex?'#'+c.dex:''} ${c.slab?'psa '+c.grade+' graded slab':''} ${c.black?'black label':''}`.toLowerCase();return ws.every(w=>h.includes(w))})}let s=$('#binderSort').value;if(s==='mine'&&!cb)s='new';if(s==='mine'){const sl=slotsOf(cb),ix=new Map(sl.map((u,i)=>[u,i]));a.sort((x,y)=>ix.get(x.uid)-ix.get(y.uid))}else if(s==='dex')a.sort(dexSort);else if(s==='value')a.sort((x,y)=>y.value-x.value);else if(s==='name')a.sort((x,y)=>x.name.localeCompare(y.name)||(x.setName||'').localeCompare(y.setName||'')||numKey(x.num)[0].localeCompare(numKey(y.num)[0])||numKey(x.num)[1]-numKey(y.num)[1]||String(x.num).localeCompare(String(y.num))||(y.value||0)-(x.value||0));else a.sort((x,y)=>(y.at||0)-(x.at||0));return a}
 function tile(c,i,action='view-card'){if(selMode&&currentView==='binder'&&action==='view-card')action='sel-toggle';const lvl=vt(c.value),tag=c.black?'BLACK LABEL':c.slab?`${c.first?'1ST ED · ':''}GRADED ${c.grade}`:c.first?'1ST EDITION':lvl>=3?'HIT':'';
- return `<button class="tile lvl${lvl}${c.vault?' vaulted':''}${selMode&&selSet.has(c.uid)?' picked':''}" data-action="${action}" data-i="${i}" style="--glow:${GLOW[lvl]}">${action==='sel-toggle'?`<span class="selmark">${selSet.has(c.uid)?'✓':''}</span>`:''}<div class="tile-img${c.slab?' is-slab':''}">${c.vault?'<span class="tile-cnt">★</span>':''}${tag?`<span class="tile-tag">${tag}</span>`:''}${imgTag(c)}</div><div class="tile-name">${esc(c.name)}</div><div class="tile-foot"><span>${esc(c.setName||'')}</span><b>${money(c.value)}</b></div></button>`}
+ return `<button class="tile lvl${lvl}${c.vault?' vaulted':''}${selMode&&selSet.has(c.uid)?' picked':''}" data-action="${action}" data-i="${i}" style="--glow:${GLOW[lvl]}">${action==='sel-toggle'?`<span class="selmark">${selSet.has(c.uid)?'✓':''}</span>`:''}<div class="tile-img${c.slab?' is-slab':''}">${c.vault?'<span class="tile-cnt">★</span>':''}${c.keep?'<span class="tile-keep">♥</span>':''}${tag?`<span class="tile-tag">${tag}</span>`:''}${imgTag(c)}</div><div class="tile-name">${esc(c.name)}</div><div class="tile-foot"><span>${esc(c.setName||'')}</span><b>${money(c.value)}</b></div></button>`}
 const pagerHTML=(act,p,n)=>`<div class="pager"><button class="smallbtn" data-action="${act}" data-d="-1" ${p?'':'disabled'}>‹ Prev</button><span>Page ${p+1} / ${n}</span><button class="smallbtn" data-action="${act}" data-d="1" ${p<n-1?'':'disabled'}>Next ›</button></div>`;
 function renderBinder(){renderShelf();renderShared();const cb=binderById(openBinder);if(!cb){arrange=false;arrPick=null}{const sel=$('#binderSort'),op=sel.querySelector('option[value=mine]');if(op)op.hidden=op.disabled=!cb;if(!cb&&sel.value==='mine')sel.value='new';if(arrange)sel.value='mine';$('#arrBtn').hidden=!cb;$('#arrBtn').textContent='Arrange';$('#arrBar').hidden=!arrange;$$('.toolbar-r .smallbtn[data-action^=sell]').forEach(b=>b.hidden=arrange);$('#binderFilter').hidden=arrange;if(arrange)binderFilter='all'}
  const o=cb?binderCards(cb):game.owned,hits=o.filter(c=>c.value>=10).length,top=o.reduce((m,c)=>c.value>m.value?c:m,{value:0,name:'None yet'});
@@ -2243,7 +2245,7 @@ const lock=()=>{lockCount++;document.body.classList.add('locked')}, unlock=()=>{
 function showOverlay(id){const el=$('#'+id);if(el.hidden){el.hidden=false;lock()}}
 function hideOverlay(id){const el=$('#'+id);if(!el.hidden){el.hidden=true;unlock()}}
 var dougReturn=false;
-const DOUG_ACTS=new Set(['doug-pawn','doug-files','doug-coop','doug-linda','doug-slots','doug-sketchy','doug-sketchy-free']);
+const DOUG_ACTS=new Set(['doug-pawn','doug-files','doug-coop','doug-linda','doug-regrade','doug-slots','doug-sketchy','doug-sketchy-free']);
 function dougBackCheck(){if(!dougReturn)return;if(!$('#modal').hidden)return;if(rip||spinning||document.getElementById('saw')){dougReturn=false;return}dougReturn=false;garyModal()}
 let modalClose=null;
 function modal({icon='',title,html='',buttons=[{label:'OK',primary:true}],stack=false}){if(modalClose)modalClose(null);return new Promise(res=>{const m=$('#modal');
@@ -2265,7 +2267,7 @@ function startRip(id,o={}){if(rip||spinning)return;const t=tierById(id);if(!t)re
  pullGid=gid;try{for(let i=0;i<qty;i++){const cards=generate(t,pool);try{const x=mgDrop(t.id);if(x){cards.push(x);mgNew.push(x)}}catch(e){}if(cards.god)gods++;if(cards.pity)pits++;if(sum(cards.map(c=>c.value))>=cost/qty){game.hot++;game.cold=0}else{game.cold++;game.hot=0}cards.forEach(c=>{c.uid=uid();c.at=now;c.from=cards.god?'GOD PACK':from});all.push(...cards);game.history.unshift(histEntry(t.id,voucher||free?0:t.price,cards))}}finally{pullGid=null}
  game.godPacks=(game.godPacks||0)+gods;const stoneDrops=t.kind==='eevee'?Array.from({length:qty},dropStone).filter(Boolean):[];
  if(voucher)game.vouchers[id]-=qty;else if(!free){spend(cost);payTax(cost,packMult(t));game.spent=r2(game.spent+cost);grailFill(t.kind==='whale'?cost*.25:cost)}
- game.opened+=qty;game.owned.push(...all);coopAdd('packs',qty);coopAdd('big',all.filter(c=>c.value>=10000).length);
+ game.opened+=qty;game.owned.push(...all);try{showRip(all)}catch(e){}coopAdd('packs',qty);coopAdd('big',all.filter(c=>c.value>=10000).length);
  const bulk=qty>1;rip={tier:t,qty,cost,voucher:voucher||free,gid,bulk,cards:[...all].sort((a,b)=>bulk?b.value-a.value:a.value-b.value),i:-1,sell:new Set(),fresh:new Set(all.filter(c=>!inDex(c.id)).map(c=>c.uid)),god:gods,stones:stoneDrops,phase:'sealed',pity:pits,mg:mgNew};collect(all);bountyCheck(all);
  lastRip={id,qty,gid,voucher:voucher||free,free};lastCards=rip.cards;checkProgress(all);save();Feed.post(all);preload(bulk?rip.cards.slice(0,3):all);showOverlay('rip');ripSealed()}
 function ripSealed(){const t=rip.tier;$('#rip').style.setProperty('--accent',t.color);$('#rip').classList.toggle('eeveerip',t.kind==='eevee');eeBuddy(t.kind==='eevee');if(t.kind==='eevee'){eeHugIntro();setTimeout(()=>pawBurst(10),200)}
@@ -2319,8 +2321,8 @@ function ripEndActions(){const L=lastRip,t=tierById(L.id);let again='';
  else if(L.voucher){const n=game.vouchers[L.id]||0;if(n)again=`<button class="primary" data-action="rip-again">Open ${Math.min(n,L.qty)} more</button>`}
  else{const cost=packPrice(t,L.gid,true)*L.qty,pending=rip?sum(rip.cards.filter(c=>rip.sell.has(c.uid)).map(c=>c.value)):0;again=`<button class="primary" data-action="rip-again" ${game.cash+pending+1e-9>=cost?'':'disabled'}>Rip again · ${money(cost)}</button>`}
  $('#ripActions').innerHTML=`<button class="secondary" data-action="rip-done">Done</button>${again}`}
-function quickSell(test){if(!rip)return;rip.cards.forEach(c=>{if(test(c)&&!c.grading&&!safeCard(c))rip.sell.add(c.uid)});ripSummary()}
-function finalizeRip(){if(!rip)return;let n=0,cash=0,tix=0;for(const c of rip.cards)if(c.grading||safeCard(c))rip.sell.delete(c.uid);for(const u of rip.sell){const r=sellCard(u);if(r){n++;cash+=r.value;if(r.ticket)tix++}}const all=n>1&&n===rip.cards.length&&Math.max(...rip.cards.map(c=>c.value))>=10;rip=null;save();if(n)toast(`Sold ${n} card${n>1?'s':''} for ${money(cash)}${tix?` · 🎟 +${tix} Slab Grab ticket${tix>1?'s':''}!`:''}${all?' Paper hands 🧻':''}`)}
+function quickSell(test){if(!rip)return;rip.cards.forEach(c=>{if(test(c)&&!c.grading&&!safeCard(c)&&!c.keep)rip.sell.add(c.uid)});ripSummary()}
+function finalizeRip(){if(!rip)return;let n=0,cash=0,tix=0;for(const c of rip.cards)if(c.grading||safeCard(c)||c.keep)rip.sell.delete(c.uid);for(const u of rip.sell){const r=sellCard(u);if(r){n++;cash+=r.value;if(r.ticket)tix++}}const all=n>1&&n===rip.cards.length&&Math.max(...rip.cards.map(c=>c.value))>=10;rip=null;save();if(n)toast(`Sold ${n} card${n>1?'s':''} for ${money(cash)}${tix?` · 🎟 +${tix} Slab Grab ticket${tix>1?'s':''}!`:''}${all?' Paper hands 🧻':''}`)}
 function singleChoose(sell){if(!rip||rip.phase!=='revealed')return;const c=rip.cards[0];if(sell)rip.sell.add(c.uid);finalizeRip();
  $('#ripInfo').insertAdjacentHTML('beforeend',`<div class="ri-done">${sell?`Sold for ${money(c.value)}`:'Added to your binder'}</div>`);ripEndActions()}
 let nudged=false;
@@ -2349,7 +2351,7 @@ function renderViewer(){const c=V.list[V.i];if(!c){closeViewer();return}const lv
  <div class="v-stage"><button class="v-nav" data-action="v-prev" ${V.i===0?'disabled':''} aria-label="Previous card">‹</button>
  <div class="v-card" id="vCard" style="--glow:${GLOW[lvl]}"><div class="v-tilt" id="vTilt">${c.slab?slabHTML(c,true):`<div class="v-face">${imgTag(c,true,true)}</div>`}<div class="shine${lvl>=3?' holo':''}"></div></div></div>
  <button class="v-nav" data-action="v-next" ${V.i>=V.list.length-1?'disabled':''} aria-label="Next card">›</button></div>
- <div class="v-info"><h2>${c.first?'<span class="gtag">1ST ED</span> ':''}${esc(c.name)}${c.slab?` <span class="gtag">GRADED ${c.grade} · ${GRADE_NAME[c.grade]||''}</span>`:''}</h2><div class="v-meta">${metaLine(c)}</div>
+ <div class="v-info"><h2>${owned&&!inRip?`<button class="heartbtn" data-action="v-keep" aria-label="Keepsake">${c.keep?'♥':'♡'}</button>`:''}${c.first?'<span class="gtag">1ST ED</span> ':''}${esc(c.name)}${c.slab?` <span class="gtag">GRADED ${c.grade} · ${GRADE_NAME[c.grade]||''}</span>`:''}</h2><div class="v-meta">${metaLine(c)}</div>
  <div class="v-val lvl${lvl}">${money(c.value)}</div><div class="v-src">${c.est?'Estimated value':'TCGplayer market price'}${c.slab&&c.raw?` · ${money(c.raw)} raw plus grade bonus`:''}</div>
  ${c.at&&V.mode!=='set'?`<div class="v-src">Pulled ${ago(c.at)}${c.from?` from ${esc(c.from)}`:''}</div>`:''}${owned&&gbtn?'<button class="linkbtn" data-action="v-share">Share ↗</button>':''}${owned?'<button class="linkbtn" data-action="v-addbinder">📒 Add to binder</button>':''}${owned&&Cloud.on&&tradeable(c)?'<button class="linkbtn" data-action="v-ptrade">🔁 Trade with a player</button>':''}${owned&&canEvolve(game.owned.find(x=>x.uid===c.uid))?`<button class="linkbtn" data-action="v-evolve" style="color:#ff9ecf">💎 Evolve with a stone</button>`:''}${owned&&game.shared&&Shared.b&&!c.vault&&!c.grading?`<button class="linkbtn" data-action="v-share-binder">🤝 Send to ${esc(sharedName())}</button>`:''}${c.value>=20&&!c.slab&&(!game.grail||game.grail.id!==c.id)?'<button class="linkbtn" data-action="v-grail">⭐ Make this my Grail</button>':game.grail&&game.grail.id===c.id?'<div class="v-src" style="color:var(--gold)">⭐ Your current Grail</div>':''}${V.mode==='set'&&!have?'<div class="v-src">Market buys cost 3x value. Pulling it is way cheaper</div>':''}</div>
  <div class="v-actions">${acts}</div>`;
@@ -2360,6 +2362,7 @@ function renderViewer(){const c=V.list[V.i];if(!c){closeViewer();return}const lv
  card.addEventListener('pointermove',move);card.addEventListener('pointerdown',move);['pointerleave','pointerup','pointercancel'].forEach(ev=>card.addEventListener(ev,reset))}
 function viewerStep(d){if(!V)return;const n=V.i+d;if(n<0||n>=V.list.length)return;V.i=n;renderViewer()}
 async function okToLose(c,verb){
+ if(c.keep){toast('That one is a keepsake. Tap the heart to un-keep it first.',2800);return false}
  if(c.value>=100){const ok=await modal({icon:'💸',title:`${verb} ${esc(c.name)}?`,html:verb==='Sell'?`You'll get ${money(c.value)} in cash${earnsTicket(c)?' plus a Slab Grab ticket':''}.`:`It's worth ${money(c.value)}.`,buttons:[{label:'Cancel',value:false},{label:`${verb} it`,primary:true,value:true}]});return!!ok}return true}
 async function viewerSell(){if(!V)return;const c=V.list[V.i];if(!await okToLose(c,'Sell')||!V)return;
  const r=sellCard(c.uid);if(!r)return;save();toast(r.value<.25?`Sold for ${money(r.value)}. Don't spend it all in one place.`:`${c.name} sold for ${money(r.value)}${r.ticket?' · 🎟 +1 Slab Grab ticket!':''}`);if(r.ticket){Sound.hit(3);FX.burst(60,GOLDS)}
@@ -2392,9 +2395,9 @@ function spin(){if(spinning)return;const mode=grabMode,m=MODES[mode];if(activePo
  if(mode==='std'){if(game.tickets<1)return;if(game.cash+1e-9<grabCost(m)){toast(`A spin costs ${money(grabCost(m))} plus a ticket.`);return}}
  const big=mode==='god'||mode==='asc'||mode==='myth',free=big&&godSpins(mode)>0;
  if(big&&!free){if(game.level<m.lvl){toast(`${m.name} unlocks at level ${m.lvl}.`);return}if(game.cash+1e-9<grabCost(m)){toast(`A ${m.name} spin costs ${money(grabCost(m))}.`);return}}
- Sound.init();const prize=prizeFor(mode);prize.uid=uid();prize.at=Date.now();prize.from=m.name;
- if(mode==='daily')game.lastSpin=today();else if(mode==='std'){game.tickets--;spend(grabCost(m));payTax(grabCost(m));game.grabSpent=r2((game.grabSpent||0)+grabCost(m));grailFill(grabCost(m))}else if(free)game.vouchers[mode]--;else{spend(grabCost(m));payTax(grabCost(m));game.grabSpent=r2((game.grabSpent||0)+grabCost(m));grailFill(grabCost(m))}
- const tier=mode==='std'?'grab':mode;if(mode==='myth'){tv('myth');if(prize.black)tv('mythblack')}coopAdd('spins',1);if(prize.value>=10000)coopAdd('big',1);game.slabsWon=(game.slabsWon||0)+1;game.owned.push(prize);collect([prize]);bountyCheck([prize]);game.history.unshift(histEntry(tier,mode==='daily'||free?0:grabCost(m),[prize]));spinning=true;checkProgress([prize]);save();Feed.post([prize]);
+ Sound.init();let prize=prizeFor(mode);if(mode==='asc'||mode==='myth'){try{const x=mgDrop(mode);if(x&&x.mg)prize=x}catch(e){}}prize.uid=uid();prize.at=Date.now();prize.from=m.name;
+ if(mode==='daily')game.lastSpin=today();else if(mode==='std'){game.tickets--;spend(grabCost(m));payTax(grabCost(m),grabMult(m));game.grabSpent=r2((game.grabSpent||0)+grabCost(m));grailFill(grabCost(m))}else if(free)game.vouchers[mode]--;else{spend(grabCost(m));payTax(grabCost(m),grabMult(m));game.grabSpent=r2((game.grabSpent||0)+grabCost(m));grailFill(grabCost(m))}
+ const tier=mode==='std'?'grab':mode;if(mode==='myth'){tv('myth');if(prize.black)tv('mythblack')}coopAdd('spins',1);if(prize.value>=10000)coopAdd('big',1);game.slabsWon=(game.slabsWon||0)+1;game.owned.push(prize);try{showRip([prize])}catch(e){}collect([prize]);bountyCheck([prize]);game.history.unshift(histEntry(tier,mode==='daily'||free?0:grabCost(m),[prize]));spinning=true;checkProgress([prize]);save();Feed.post([prize]);
  const N=48,P=41,items=Array.from({length:N},(_,i)=>i===P?prize:decoyFor(mode)),track=$('#reelTrack'),reel=$('#reel');
  track.style.transform='translate3d(0,0,0)';track.dataset.mode=mode;track.innerHTML=items.map(reelItem).join('');
  const cs=getComputedStyle(track),gap=parseFloat(cs.columnGap)||10,pad=parseFloat(cs.paddingLeft)||0,iw=track.children[0].getBoundingClientRect().width,w=iw+gap,view=reel.clientWidth;
@@ -2402,6 +2405,7 @@ function spin(){if(spinning)return;const mode=grabMode,m=MODES[mode];if(activePo
  const step=now=>{const p=Math.min(1,(now-t0)/dur),x=target*ease(p);track.style.transform=`translate3d(${-x}px,0,0)`;const idx=Math.floor((x+view/2-pad)/w);if(idx!==last){last=idx;Sound.tick();if(p<.8)buzz(3)}if(p<1)requestAnimationFrame(step);else land()};
  requestAnimationFrame(step);
  function land(){spinning=false;const el=track.children[P];el&&el.classList.add('won');const lvl=vt(prize.value);celebrate(Math.max(3,lvl));render();
+  if(prize.mg){setTimeout(()=>mgReveal(prize).then(()=>{try{mgMilestones()}catch(e){}checkBroke();lifeEvent()}),650);return}
   setTimeout(()=>modal({icon:'🏆',title:`You grabbed a ${prize.first?'1st Edition ':''}Graded ${prize.grade}!`,html:`<div class="m-card">${slabHTML(prize,true)}</div><b style="color:var(--text)">${esc(prize.name)}</b><br>${esc(prize.setName)} · worth <b class="${lvl>=4?'':'pos'}" style="${lvl>=4?'color:var(--gold)':''}">${money(prize.value)}</b>`,buttons:[{label:`Sell · ${moneyS(prize.value)}${earnsTicket(prize)?' + 🎟':''}`,value:2},{label:'Keep it',primary:true,value:0}]}).then(v=>{if(v===2){sellCard(prize.uid);save();Sound.cash&&Sound.cash();toast(`Sold for ${money(prize.value)}.`)}checkBroke();lifeEvent()}),650)}}
 
 /* ---------- share a pull ---------- */
@@ -2500,12 +2504,12 @@ async function checkBroke(){if(rip||brokeOpen||spinning)return;const cheapest=Ma
  brokeOpen=true;await modal({icon:'😅',title:'O no, you have a gambling problem!',html:'Time to alert Kyle you have a problem :)',buttons:[{label:'Fine, alert him',primary:true,value:1}]});
  game.cash=r2(game.cash+START);game.given=r2(game.given+START);game.kyle=(game.kyle||0)+1;save();
  await modal({icon:'😏',title:pick(['He already knows ;)','Kyle has been notified.','Kyle sighed audibly.']),html:`Kyle has been alerted${game.kyle>1?` (that's ${game.kyle} times now)`:''}. Your virtual bankroll got topped up by $100.${game.kyle>=3?'<br>Your family has been cc\'d.':''}`,buttons:[{label:'Back to the packs',primary:true,value:1}]});brokeOpen=false}
-async function sellBulk(lim=1){const bulk=game.owned.filter(c=>!c.slab&&!safeCard(c)&&!c.grading&&c.value<lim&&!(game.grail&&game.grail.uid===c.uid));if(!bulk.length){toast(`No raw cards under $${lim} to sell.`);return}const tot=sum(bulk.map(c=>c.value));
+async function sellBulk(lim=1){const bulk=game.owned.filter(c=>!c.slab&&!safeCard(c)&&!c.keep&&!c.grading&&c.value<lim&&!(game.grail&&game.grail.uid===c.uid));if(!bulk.length){toast(`No raw cards under $${lim} to sell.`);return}const tot=sum(bulk.map(c=>c.value));
  const ok=await modal({icon:'🧹',title:lim>1?`Sell everything under $${lim}?`:'Sell all your bulk?',html:`Sell ${bulk.length} raw card${bulk.length>1?'s':''} under $${lim} for ${money(tot)}. Slabs and Vault cards are safe. They still count toward your sets.`,buttons:[{label:'Cancel',value:false},{label:`Sell ${bulk.length}`,primary:true,value:true}]});if(!ok)return;
  bulk.forEach(c=>sellCard(c.uid));save();toast(`Sold ${bulk.length} bulk cards for ${money(tot)}`)}
 async function sellDupes(){const keepIds=new Set(game.owned.filter(c=>c.slab||c.vault||c.grading).map(c=>c.id)),best=new Map();
  for(const c of game.owned){if(c.slab||c.vault||c.grading)continue;const k=c.id,b=best.get(k);if(!b||c.value>b.value)best.set(k,c)}
- const dupes=game.owned.filter(c=>!c.slab&&!safeCard(c)&&!c.grading&&(keepIds.has(c.id)||best.get(c.id)!==c));if(!dupes.length){toast('No duplicates to sell.');return}const tot=sum(dupes.map(c=>c.value)),tix=dupes.filter(earnsTicket).length;
+ const dupes=game.owned.filter(c=>!c.slab&&!safeCard(c)&&!c.keep&&!c.grading&&(keepIds.has(c.id)||best.get(c.id)!==c));if(!dupes.length){toast('No duplicates to sell.');return}const tot=sum(dupes.map(c=>c.value)),tix=dupes.filter(earnsTicket).length;
  const ok=await modal({icon:'🧹',title:'Sell your duplicates?',html:`Sell ${dupes.length} extra cop${dupes.length>1?'ies':'y'} for ${money(tot)}${tix?` (+${tix} 🎟)`:''}. You keep one of every card. Slabs and vault cards are never sold.`,buttons:[{label:'Cancel',value:false},{label:'Sell dupes',primary:true,value:true}]});if(!ok)return;
  let t=0;dupes.forEach(c=>{const r=sellCard(c.uid);if(r&&r.ticket)t++});save();toast(`Sold ${dupes.length} duplicates for ${money(tot)}${t?` · 🎟 +${t}`:''}`)}
 function newRun(prestige){const keep={owner:game.owner,prestige,kyleOnce:kyleLocked()?1:0},bank=START*(1+prestige);game=fresh();Object.assign(game,keep);game.cash=game.given=bank;$('#reelTrack').innerHTML='';save()}
@@ -2886,7 +2890,7 @@ const Trade={list:[],at:0,busy:false,friends:null,
  async friendsList(){if(this.friends&&Date.now()-this.fAt<120000)return this.friends;const rows=await Cloud.req(`/rest/v1/saves?select=user_id,username&order=updated_at.desc&limit=100`,{},false)||[];this.fAt=Date.now();return this.friends=rows.filter(r=>r.user_id&&r.user_id!==Cloud.user)},
  incoming(){return this.list.filter(t=>(t.to_user===Cloud.user&&t.status==='open')||(t.from_user===Cloud.user&&t.kind==='offer'&&t.status==='offered'))}};
 const cleanCard=c=>{const{fv,fest,grading,vault,insured,charmed,...x}=c;return x};
-const tradeable=c=>!c.vault&&!c.grading&&!c.mg&&!c.fav;
+const tradeable=c=>!c.vault&&!c.grading&&!c.mg&&!c.fav&&!c.keep;
 function renderTradeBadge(){const n=Trade.incoming().length,b=$('#tpBadge');if(b){b.textContent=n;b.hidden=!n}}
 function tradePortalHTML(){if(!Cloud.on)return '';return `<button class="tp-portal" data-action="tp-open"><span class="tp-ic">🔁</span><span><b>Trading Post</b><small>${Cloud.s?'Fair trades, lopsided trades, gifts and Mystery Swaps':'Log in to trade with friends'}</small></span><span class="tp-badge" id="tpBadge" hidden>0</span><span class="chev">›</span></button>`}
 var tpOpen=false;
@@ -3047,7 +3051,7 @@ function graderWeights(c){const w=charmGradeWeights(c),lv=garyLevel();if(c.goodw
 function garyModal(){dougReturn=false;const g=gary(),lv=garyLevel(),next=GARY_LV[lv+1],pw=game.pawn||[],soon=pw.slice().sort((a,b)=>a.due-b.due)[0],M=DOUG_MOODS[dougMood()];
  modal({icon:'🥸',title:'Doug the Grader',html:`<div class="dougpic">${moodImg(190)}</div><p class="garyline"><b>Today: ${M.name}.</b> ${esc(M.line)} ${M.fx}</p>
  <button class="dg-hero" data-action="doug-pawn"><span class="dg-hi">🧾</span><span class="dg-ht"><b>Pawn Counter</b><small>${pw.length?`${pw.length} open ticket${pw.length>1?'s':''} · next due in ${pawnLeft(soon)}`:"Need cash? Borrow 75% of a card's value. Pay it back in a week."}</small></span><span class="chev">›</span></button>
- <div class="dg-grid"><button class="dg-tile" data-action="doug-files"><span>📁</span><b>Doug's Files</b><small>${filesUnlocked()} / 8 unlocked</small></button><button class="dg-tile" data-action="doug-coop"><span>🤝</span><b>Weekly Co-op</b><small>${(()=>{const n=coopClaimable();return n?n+' to claim':'goals reset Monday'})()}</small></button><button class="dg-tile" data-action="doug-linda"><span>🚬</span><b>Linda</b><small>2nd opinions</small></button><button class="dg-tile" data-action="doug-slots"><span>🎰</span><b>Doug's Slots</b><small>${moneyS(slotBet())} a pull</small></button><button class="dg-tile" data-action="doug-sketchy"><span>🧥</span><b>Sketchy Pack</b><small>${moneyS(sketchyPrice())} · pick guaranteed</small></button>${freeSketchyReady()?'<button class="dg-tile gold" data-action="doug-sketchy-free"><span>🎁</span><b>Free pack</b><small>Daily Sketchy</small></button>':''}</div>
+ <div class="dg-grid"><button class="dg-tile" data-action="doug-files"><span>📁</span><b>Doug's Files</b><small>${filesUnlocked()} / 8 unlocked</small></button><button class="dg-tile" data-action="doug-coop"><span>🤝</span><b>Weekly Co-op</b><small>${(()=>{const n=coopClaimable();return n?n+' to claim':'goals reset Monday'})()}</small></button><button class="dg-tile" data-action="doug-linda"><span>🚬</span><b>Linda</b><small>2nd opinions</small></button><button class="dg-tile" data-action="doug-regrade"><span>🔁</span><b>Regrade</b><small>chase the 10</small></button><button class="dg-tile" data-action="doug-slots"><span>🎰</span><b>Doug's Slots</b><small>${moneyS(slotBet())} a pull</small></button><button class="dg-tile" data-action="doug-sketchy"><span>🧥</span><b>Sketchy Pack</b><small>${moneyS(sketchyPrice())} · pick guaranteed</small></button>${freeSketchyReady()?'<button class="dg-tile gold" data-action="doug-sketchy-free"><span>🎁</span><b>Free pack</b><small>Daily Sketchy</small></button>':''}</div>
  <div class="garybox"><b>${esc(garyName())}</b> · ${g.subs} cards graded${next?`<span class="prog" style="margin:6px 0"><i style="width:${Math.min(100,g.subs/next[0]*100)}%"></i></span><small>${next[0]-g.subs} more to reach ${esc(next[1])}</small>`:'<small>Max loyalty. Doug would take a bullet for you. Probably.</small>'}</div>
  <div class="dg-stats"><div><b>${Math.round(garyDiscount()*100)}%</b><small>off fees</small></div><div><b>+${lv*3}%</b><small>luck on 9s and 10s</small></div><div><b>${g.best10||0}</b><small>best run of 10s</small></div><div><b>${g.bribes}</b><small>bribes sent</small></div></div>
  <details class="dg-more"><summary>How bribes work</summary><p>Doug only takes a bribe every 5th card. Most of the time he takes it and the card looks great. Sometimes he just keeps your money. Very rarely he reports you and it comes back a 2. So far: ${g.pocketed} pocketed, ${g.caught} reported.</p></details>
@@ -3117,7 +3121,7 @@ TROPHIES2.push(
 function goalsHTML(){const done=Object.keys(game.sets||{}).filter(g=>game.sets[g].done).length,pr=Object.keys(game.prestiged||{}).length,s=game.streak||{n:0};
  const artDone=Object.keys(game.artistTiers||{}).length,bl=(wallData||[]).length||game.owned.filter(c=>c.black).length;
  const tile=(a,ic,t,sub)=>`<button class="goal" data-action="${a}"><span>${ic}</span><b>${t}</b><small>${sub}</small></button>`;
- return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-sets','📚','Sets complete',setsSub())}${tile('goal-chase','🎯','Chase sets',`${chaseCount()} / ${CHASE.length}`)}${tile('goal-bv','🗳️','Binder of the Week',bvEntered()?'Entered':'Vote now')}${isKyle()?tile('goal-diag','🛠️','Diagnostics','Speed check'):''}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${tile('goal-mg','🏆','Master Grails',`${mgHeld()} / 151`)}${tile('goal-ash','🧢',"Ash's Collection",`${favHeld('a')} / 151${(game.ashPages||0)?` · 📜 ${game.ashPages}`:''}`)}${tile('goal-fav','🏷️',"Collector's Cabinet",`${favHeld('t')+favHeld('a')} / ${FAVS.length} owned`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
+ return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-sets','📚','Sets complete',setsSub())}${tile('goal-chase','🎯','Chase sets',`${chaseCount()} / ${CHASE.length}`)}${tile('goal-bv','🗳️','Binder of the Week',bvEntered()?'Entered':'Vote now')}${isKyle()?tile('goal-diag','🛠️','Diagnostics','Speed check'):''}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-income','💰','Collection Income',incSub())}${tile('goal-show','🧩','Single Binder',showSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${tile('goal-mg','🏆','Master Grails',`${mgHeld()} / 151`)}${tile('goal-ash','🧢',"Ash's Collection",`${favHeld('a')} / 151${(game.ashPages||0)?` · 📜 ${game.ashPages}`:''}`)}${tile('goal-fav','🏷️',"Collector's Cabinet",`${favHeld('t')+favHeld('a')} / ${FAVS.length} owned`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
 function refreshGoals(){const el=$('#prestigeBox');if(el&&currentView==='collect'&&!collectSet)el.innerHTML=goalsHTML()}
 function prestigeModal(){const h=prestigeHTML();modal({icon:'⭐',title:'Prestige',html:h?`<div class="goalscroll">${h.replace(/<div class="section-head">.*?<\/div>/,'')}</div>`:'<p>Finish a master set first. Then come back and own every card in it as a 9 or 10 slab.</p>',buttons:[{label:'Close',primary:true}]})}
 function wallModal(){const box=document.createElement('div');box.id='wallBox';document.body.appendChild(box);renderWall();const html=box.innerHTML.replace(/<div class="section-head">.*?<\/div>/,'');box.remove();modal({icon:'🖤',title:'Black Label Wall',html:`<div class="goalscroll">${html}</div>`,buttons:[{label:'Close',primary:true}]});if(Cloud.on)loadWall().then(()=>{})}
@@ -3218,7 +3222,8 @@ async function runAudit2(){try{if(!Cloud.s||(Cloud.name||'').toLowerCase()!==AUD
 }catch(e){console.warn('audit2',e)}}
 
 const EXTRA_ACTIONS4={'goal-charity':()=>charityModal(),'goal-sealed':()=>sealedModal()};
-const grabCost=m=>r2((m.cost||0)*wealthMult());
+const grabMult=m=>{const w=wealthMult();return(m&&m.cost>=1000&&w>1)?Math.min(1.1,1+(w-1)*.05):w};
+const grabCost=m=>r2((m.cost||0)*grabMult(m));
 
 /* ================= Chunk 8: Legends 150, Sealed raffle, Kanto Gyms ================= */
 
@@ -3595,7 +3600,7 @@ async function etbOpen(f){const e=etbById(f),h=etbList().find(x=>x.id===f);if(!e
  const ok=await modal({icon:'🎁',title:`Open the ${esc(e[1])} ETB?`,html:`<div style="display:flex;justify-content:center">${etbImg(e)}</div><p>9 graded pulls and a promo. Small chance of a <b>Black Label</b> worth $50,000 or more. Most boxes return less than you paid. <b>The box is gone, and it stops counting toward your collection.</b></p>`,buttons:[{label:'Keep it closed',value:false},{label:'Open it',primary:true,value:true}]});if(!ok)return;
  if(!etbList().includes(h))return;const r=etbOpenRoll(e);if(!r){toast('Cards are still loading. Try again in a moment.');return}
  game.etb=etbList().filter(x=>x!==h);game.etbOpened=(game.etbOpened||0)+1;const now=Date.now(),cards=r.cards.map(c=>({...c,uid:uid(),at:now,from:`${e[1]} ETB`}));let xc=null;try{xc=mgDrop('etb',h.price);if(xc){xc.uid=uid();xc.at=now;xc.from=`${e[1]} ETB`;cards.push(xc)}}catch(_){}
- game.owned.push(...cards);collect(cards);bountyCheck(cards);coopAdd('big',cards.filter(c=>c.value>=10000).length);game.history.unshift(histEntry('box',h.price,cards));checkProgress(cards);save();Feed.post(cards.filter(c=>c.value>=h.price*.1||c.black));render();
+ game.owned.push(...cards);try{showRip(cards)}catch(e){};collect(cards);bountyCheck(cards);coopAdd('big',cards.filter(c=>c.value>=10000).length);game.history.unshift(histEntry('box',h.price,cards));checkProgress(cards);save();Feed.post(cards.filter(c=>c.value>=h.price*.1||c.black));render();
  await etbShow(e,cards,r.jack,h.price);if(xc)await mgReveal(xc)}
 
 async function etbView(f){const e=etbById(f),h=etbList().find(x=>x.id===f);if(!e||!h)return;
@@ -3692,7 +3697,7 @@ const mgHas=d=>game.owned.some(c=>c.id==='mg-'+d);
 const mgHeld=()=>{const s=new Set();for(const c of game.owned)if(c.mg)s.add(c.dex);return s.size};
 const MG_MILES=[[25,150000],[50,500000],[100,1500000],[151,5000000]];
 function mgMilestones(){if(!window.__booted)return;const C=game.mgClaims||(game.mgClaims={}),n=mgHeld();for(const[m,r]of MG_MILES){const k='m'+m;if(n>=m&&!C[k]){C[k]=Date.now();game.cash=r2(game.cash+r);note({icon:'🏆',fx:m===151?5:3,title:m===151?'THE MASTER GRAIL SET':`${m} Master Grails`,html:`${m===151?'All 151. Every one with a story. ':'The collection grows. '}<b style="color:var(--gold)">+${money(r)}</b>`,buttons:[{label:'Nice',primary:true}]})}}}
-const MG_BASE={whale:.01,megawhale:.025,leviathan:.06,cthulhu:.12};
+const MG_BASE={whale:.01,megawhale:.025,leviathan:.06,cthulhu:.12,asc:.006,myth:.02};
 function mgDrop(src,boxPrice){let p=0;if(src==='etb')p=boxPrice>=1e6?.1:boxPrice>=300000?.06:.03;else p=MG_BASE[src]||0;if(!p)return null;
  const pit=game.mgPity||(game.mgPity=0);const chance=Math.min(.3,p*(1+Math.min(3,pit/60)));if(src!=='etb')game.mgPity=pit+1;if(Math.random()>=chance)return null;
  const missG=[];for(let d=1;d<=151;d++)if(!mgHas(d))missG.push(d);const missF=FAVS.filter(f=>!favHas(f.id)&&!(f.kind==='a'&&ASH_CHAMP.includes(f.dex)));
@@ -3831,6 +3836,17 @@ const perfPush=(a,v,n=12)=>{a.push(v);if(a.length>n)a.shift()};
  loadSet=async function(id){const a=performance.now(),n0=PERF.apiN;try{return await _load.apply(this,arguments)}finally{perfPush(PERF.sets,{id,ms:Math.round(performance.now()-a),net:PERF.apiN>n0},10)}}})();
 const isKyle=()=>(Cloud.name||'').toLowerCase()==='kginth';
 const _avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+// Diagnostics: return on cost by tier + top-end card pool depth
+async function retTest(){const N=220,rows=[];toast('Running return test…',2500);simMode=true;
+ try{
+  const tiers=TIERS.filter(t=>['whale','pack','single'].includes(t.kind)&&t.price>=1000);
+  for(const t of tiers){await new Promise(r=>setTimeout(r,20));let avg=0;try{avg=simEV(t,null,N)}catch(e){continue}const cost=packPrice(t,null,true);rows.push([t.name,cost,avg])}
+  for(const id of ['god','asc','myth']){await new Promise(r=>setTimeout(r,20));let v=0;for(let i=0;i<N;i++){try{v+=prizeFor(id).value}catch(e){}}rows.push([MODES[id].name+' spin',grabCost(MODES[id]),v/N])}
+ }finally{simMode=false}
+ const gp=gradedPool('all'),wp=whalePool(),cnt=(a,x)=>a.filter(c=>c.value>=x).length,lg=LEGENDS.cards.length;
+ const th=[1500,10000,50000,100000,500000];
+ const pool=`<p style="margin:10px 0 2px"><b>Top-end card pool</b> (cards that can come from big packs and wheels)</p><p class="muted" style="margin:0">${th.map(x=>`${moneyS(x)}+: ${cnt(gp,x)} graded, ${cnt(wp,x)} in whale pool`).join('<br>')}<br>Curated legends: ${lg}. Sets loaded: ${Object.keys(catalog.data).length}, chase sets: ${Object.keys(catalog.chase||{}).length}. Master Grails held: ${mgHeld()} / 151.</p>`;
+ modal({icon:'📊',title:'Return on cost',html:`<p class="muted" style="font-size:12px">Average value back per ${N} simulated opens, at your current prices. 100% is break-even. Send me a screenshot.</p><div class="goalscroll" style="font-size:12px">${rows.map(([n,c,a])=>`<div class="prow"><span><b>${esc(n)}</b><small>cost ${money(c)} · avg back ${money(a)} · <b style="color:${a/c>=.85?'var(--green)':a/c>=.6?'var(--gold)':'var(--red)'}">${Math.round(a/c*100)}%</b></small></span></div>`).join('')}${pool}</div>`,buttons:[{label:'Close',primary:true}]})}
 async function diagModal(){let bytes=0,idb='?';try{bytes=JSON.stringify(game).length}catch(e){}
  try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();idb=`${Math.round((e.usage||0)/1048576)} MB used of ${Math.round((e.quota||0)/1048576)} MB`}}catch(e){}
  let ls=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls+=k.length+(localStorage.getItem(k)||'').length}}catch(e){}
@@ -3839,7 +3855,7 @@ async function diagModal(){let bytes=0,idb='?';try{bytes=JSON.stringify(game).le
   ['save() incl. redraw (ms)',`last ${S[S.length-1]||0} · avg ${_avg(S)} · max ${mx(S)}`],['Screen redraw (ms)',`last ${D[D.length-1]||0} · avg ${_avg(D)} · max ${mx(D)}`],['API calls this session',PERF.apiN],['Device',(navigator.userAgent.match(/(iPhone OS [\d_]+|Android [\d.]+|Chrome\/[\d.]+)/)||['?'])[0]]];
  const sets=PERF.sets.map(x=>`${esc(x.id)}: ${x.ms} ms ${x.net?'(downloaded)':'(cache)'}`).join('<br>')||'none yet. Open a few sets, then check back.';
  const api=PERF.api.map(x=>`${x.ms} ms ${x.ok?'':'FAILED '}${esc(x.u)}`).join('<br>')||'none yet';
- modal({icon:'🛠️',title:'Diagnostics',html:`<div class="goalscroll" style="font-size:12px">${rows.map(([k,v])=>`<div class="prow"><span><b>${k}</b><small>${v}</small></span></div>`).join('')}<p style="margin:10px 0 2px"><b>Last set opens</b></p><p class="muted" style="margin:0">${sets}</p><p style="margin:10px 0 2px"><b>Last API calls</b></p><p class="muted" style="margin:0">${api}</p></div>`,buttons:[{label:'Close',primary:true}]})}
+ modal({icon:'🛠️',title:'Diagnostics',html:`<div class="goalscroll" style="font-size:12px">${rows.map(([k,v])=>`<div class="prow"><span><b>${k}</b><small>${v}</small></span></div>`).join('')}<p style="margin:10px 0 2px"><b>Last set opens</b></p><p class="muted" style="margin:0">${sets}</p><p style="margin:10px 0 2px"><b>Last API calls</b></p><p class="muted" style="margin:0">${api}</p></div>`,buttons:[{label:'📊 Return test',value:'ret'},{label:'Close',primary:true}]}).then(v=>{if(v==='ret')retTest()})}
 const bvEntered=()=>!!(game.bvEntries||{})[bvWeek()];
 const EXTRA_ACTIONS14={'goal-chase':()=>chaseModal(),'goal-diag':()=>diagModal(),'goal-sets':()=>setsModal(),'gen-slot':el=>genSlot(+el.dataset.d),'gen-page':el=>{genPage=Math.max(0,genPage+ +el.dataset.d);renderGenDex()},'gen-filter':el=>{genFilter=el.dataset.f;genPage=0;renderGenDex()},
  'shelf-tab':el=>{const t=el.dataset.t;shelfTab=t;arrange=false;arrPick=null;if(t==='dex'){if(!isGenId(openBinder))openBinder='gen'+genLast}else if(tabOf(openBinder)!==t||isGenId(openBinder))openBinder='all';LS.set('pokerip-openbinder',openBinder);binderPage=0;genPage=0;render()}};
@@ -4111,6 +4127,26 @@ async function lindaAsk(u){const c=game.owned.find(x=>x.uid===u);if(!c||!lindaEl
  save();if(kind==='up'){celebrate(ng===10?5:3);Sound.init()}
  await modal({icon:kind==='up'?'💎':kind==='down'?'🚬':'💤',title:kind==='up'?`Linda says ${c.grade}!`:kind==='down'?(c.burned?'Linda burned it.':`Linda drops it to a ${c.grade}.`):'Linda has no opinion.',html:`<div class="dougsay">${dimg('linda',130,'🩷')}<div><p>${esc(pick(kind==='up'?LINDA_UP:kind==='down'?LINDA_DOWN:LINDA_NONE))}</p></div></div><div class="m-card">${slabHTML(c,false)}</div><p>${kind==='none'?`Still a ${c.grade}.`:`Grade ${g} → <b style="color:${kind==='up'?'var(--green)':'var(--red)'}">${c.grade}</b>`} · ${money(c.value)}</p>`,buttons:[{label:kind==='up'?'Thanks Linda':kind==='down'?'😤 Linda...':'Okay',primary:true}]});render()}
 
+/* ---------- Regrade: pay Doug for another shot at a 10 (8s and 9s only, one try per slab) ---------- */
+var RG={p:{8:.10,9:.28},drop:.08,share:.55,min:100};
+function rgEligible(){return game.owned.filter(c=>c.slab&&(c.grade===8||c.grade===9)&&!c.black&&!c.rg&&!c.vault&&!c.grading&&!c.fav&&!c.mg&&c.id!=='kyle-1').sort((a,b)=>b.value-a.value)}
+function rgVal10(c){const e=GRADE_MULT[eraOf(c)];return r2(c.value*e[10]/e[c.grade])}
+function rgFee(c){return r2(Math.max(RG.min,(rgVal10(c)-c.value)*RG.share))}
+function rgModal(){const l=rgEligible();
+ modal({icon:'🔁',title:'Regrade',html:`<div class="dougsay">${dougImg(110)}<div><b>Doug</b><p>"A nine is just a ten that had a bad day. For a fee, I'll look again."</p></div></div><p style="font-size:13px">Pay for another shot at a 10. One try per slab, 8s and 9s only. A 9 has about a ${Math.round(RG.p[9]*100)}% shot, an 8 about ${Math.round(RG.p[8]*100)}%. If it misses, there is a small chance it drops a grade. The fee is about half of what the jump to a 10 is worth, so it is a collector's move, not a money machine.</p>${l.length?`<div class="goalscroll">${l.slice(0,40).map(c=>`<button class="lrow" data-action="rg-pick" data-uid="${esc(c.uid)}"><b>${esc(c.name)}</b><span>Grade ${c.grade} · ${money(c.value)} · fee ${money(rgFee(c))}</span></button>`).join('')}</div>`:'<p class="muted">No eligible slabs. You need a 8 or 9 that has not been regraded.</p>'}`,buttons:[{label:'Close',primary:true}]})}
+async function rgAsk(u){const c=game.owned.find(x=>x.uid===u);if(!c||!rgEligible().includes(c))return;const fee=rgFee(c),p=RG.p[c.grade];
+ if(game.cash+1e-9<fee){toast(`Doug wants ${money(fee)} first.`);return}
+ const v=await modal({icon:'🔁',title:`Regrade ${esc(c.name)}?`,html:`<div class="m-card">${slabHTML(c,false)}</div><p style="font-size:13.5px">Grade ${c.grade} · ${money(c.value)}. A 10 would be worth <b style="color:var(--gold)">${money(rgVal10(c))}</b>.</p><p style="font-size:13px" class="muted">${Math.round(p*100)}% it comes back a 10. ${Math.round(RG.drop*100)}% it drops a grade. Otherwise it stays put. One try per slab. Fee ${money(fee)}.</p>`,buttons:[{label:`Regrade · ${moneyS(fee)}`,primary:true,value:'go'},{label:'Never mind',value:null}]});
+ if(v!=='go'||!game.owned.includes(c)||c.rg||game.cash+1e-9<fee||c.grading)return;
+ spend(fee);game.grabSpent=r2((game.grabSpent||0)+fee);payTax(fee,1);
+ const g=c.grade,e=GRADE_MULT[eraOf(c)],r=Math.random();let kind='none';
+ if(r<p)kind='up';else if(r<p+RG.drop)kind='down';
+ c.rg=1;game.regrades=(game.regrades||0)+1;
+ if(kind==='up'){c.value=r2(c.value*e[10]/e[g]);c.grade=10;game.gradeLog[10]=(game.gradeLog[10]||0)+1}
+ else if(kind==='down'){c.value=r2(c.value*e[g-1]/e[g]);c.grade=g-1}
+ save();if(kind==='up'){celebrate(5);Sound.init();try{checkProgress([c])}catch(_){}try{Feed.post([c])}catch(_){}}
+ await modal({icon:kind==='up'?'💎':kind==='down'?'😬':'🤷',title:kind==='up'?'IT CAME BACK A 10!':kind==='down'?`It dropped to a ${c.grade}.`:'Same grade.',html:`<div class="m-card">${slabHTML(c,true)}</div><p>${kind==='none'?`Still a ${c.grade}. Doug shrugs and keeps the fee.`:`Grade ${g} → <b style="color:${kind==='up'?'var(--green)':'var(--red)'}">${c.grade}</b>`} · ${money(c.value)}</p>`,buttons:[{label:'Next',primary:true}]});render()}
+
 /* ---------- Doug's Pawn Counter: 75% up front, pay it back in a week, or Linda comes calling ---------- */
 var PAWN={ltv:.75,rate:.12,days:7,max:3,min:50,fineFlat:5000,finePct:.01};
 function pawnList(){return game.pawn||(game.pawn=[])}
@@ -4139,7 +4175,7 @@ async function pawnCheck(){try{if(!game||!window.__booted||!$('#modal').hidden||
   await modal({icon:'🚬',title:'Linda is at your door.',html:`<div class="dougsay">${dimg('linda',140,'🩷')}<div><p>She did not knock. She let herself in, took <b>${money(fine)}</b> for "emotional damages," and left with a cigarette from your counter.</p></div></div><p>Doug is keeping your <b>${esc(p.card.name)}</b> (${money(p.card.value)}) in the Evidence Locker. The ticket was ${money(p.owed)}. Doug sends his regards.</p><p class="roast bad">Pay your tickets on time. Linda is not a morning person.</p>`,buttons:[{label:'😬 Noted',primary:true}]});render();break}
 }catch(e){console.warn('pawn',e)}}
 
-var EXTRA_ACTIONS7={'doug-linda':()=>lindaModal(),'linda-pick':el=>lindaAsk(el.dataset.uid),'doug-pawn':()=>pawnModal(),'pawn-pick':el=>pawnPick(el.dataset.uid),'pawn-redeem':el=>pawnRedeem(el.dataset.id)};
+var EXTRA_ACTIONS7={'doug-regrade':()=>rgModal(),'rg-pick':el=>rgAsk(el.dataset.uid),'doug-linda':()=>lindaModal(),'linda-pick':el=>lindaAsk(el.dataset.uid),'doug-pawn':()=>pawnModal(),'pawn-pick':el=>pawnPick(el.dataset.uid),'pawn-redeem':el=>pawnRedeem(el.dataset.id)};
 
 
 /* ---------- chunk 11: Daily Trivia, Sketchy retool, tv counters ---------- */
@@ -4370,7 +4406,7 @@ var selMode=false;const selSet=new Set();
 function selUI(){if(selMode&&(currentView!=='binder'||arrange)){selMode=false;selSet.clear()}
  const btn=$('#selBtn'),bar=$('#selBar');if(!btn||!bar)return;const mineSort=$('#binderSort').value==='mine';
  btn.hidden=arrange||mineSort||isGenId(openBinder)||openBinder==='shared'||openBinder==='eevee';btn.textContent=selMode?'Cancel select':'Select';bar.hidden=!selMode;
- if(selMode){$('#selCount').textContent=`${selSet.size} selected`;$('#selRemove').hidden=!binderById(openBinder);$$('.toolbar-r .smallbtn[data-action^=sell]').forEach(b=>{b.hidden=true})}}
+ if(selMode){$('#selCount').textContent=`${selSet.size} selected`;$('#selRemove').hidden=!binderById(openBinder);$('#selSell').hidden=!!binderById(openBinder);$$('.toolbar-r .smallbtn[data-action^=sell]').forEach(b=>{b.hidden=true})}}
 (function(){const _rb=renderBinder;renderBinder=function(){_rb.apply(this,arguments);selUI()};const _rt=route;route=function(){selMode=false;selSet.clear();return _rt.apply(this,arguments)}})();
 $('#binderSort').addEventListener('change',()=>{if($('#binderSort').value==='mine'&&selMode){selMode=false;selSet.clear();renderBinder()}});
 async function selAdd(){const ids=[...selSet].filter(u=>game.owned.some(c=>c.uid===u));if(!ids.length){toast('Tap some cards first.');return}
@@ -4421,11 +4457,81 @@ let bvBusy=false;
 async function runBvWin(){try{if(bvBusy||!game||!Cloud.s||!window.__booted||!Cloud.ready||!Cloud.pulled||game.owner!==Cloud.user)return;const prev=bvPrev();if(!bvE()[prev]||(game.bvClaims||{})[prev])return;if(document.querySelector('#modal:not([hidden])')||rip||spinning)return;
  bvBusy=true;const rows=await bvLoad(),w=bvClaim(rows);if(w){render();await modal({icon:'🏆',title:'Binder of the Week',html:`<p><b>Your binder won last week's vote.</b></p><p>Reward: <b style="color:var(--gold)">${rewardText(BV_PAY)}</b></p>`,buttons:[{label:'🏆 Nice',primary:true}]})}else{(game.bvClaims||(game.bvClaims={}))[prev]=0}bvBusy=false}catch(e){bvBusy=false}}
 setTimeout(runBvWin,16000);
+/* ---------- Collection income: binder cards pay a little every day ---------- */
+var INC={rate:.002,perLevel:2500,days:3};
+function incValue(){const s=new Set();for(const b of game.binders||[])for(const u of b.uids||[])s.add(u);const gb=game.genB||{};for(const k in gb){const sl=gb[k];for(const d in sl)s.add(sl[d])}let v=0;for(const c of game.owned)if(s.has(c.uid)||c.fav||c.mg)v+=c.value;return v}
+const incCap=()=>(game.level||1)*INC.perLevel;
+function incSync(){const I=game.inc||(game.inc={t:Date.now(),b:0,d:0,v:0}),now=Date.now(),dt=Math.max(0,now-I.t);
+ I.b=r2(Math.min((I.d||0)*INC.days,(I.b||0)+(I.d||0)*dt/864e5));I.t=now;const v=incValue();I.v=v;I.d=r2(Math.min(v*INC.rate,incCap()));return I}
+var _incAt=0,_incSub='';
+function incSub(){if(Date.now()-_incAt>30000){try{const I=incSync();_incSub=I.b>=1?`${moneyS(I.b)} ready`:`${moneyS(I.d)} / day`}catch(e){_incSub='0.2% a day'}_incAt=Date.now()}return _incSub}
+function incModal(){const I=incSync(),cap=incCap();_incAt=0;
+ modal({icon:'💰',title:'Collection Income',html:`<p style="font-size:13.5px">Cards in your binders and Pokédex earn <b>0.2% of their value every day</b>. Cash, sealed boxes and loose cards earn nothing. This game is about the collection.</p><div class="garybox"><b>Binder cards: ${money(I.v)}</b><small>Earning ${money(I.d)} a day (max ${money(cap)} a day at level ${game.level||1})</small></div><p style="font-size:13px" class="muted">It banks up to ${INC.days} days, so check in at least that often. The daily cap grows with your level. Total collected so far: ${money(game.incTotal||0)}.</p>`,
+  buttons:[...(I.b>=1?[{label:`Claim ${moneyS(I.b)}`,primary:true,value:'claim'}]:[]),{label:'Close',value:null}]}).then(v=>{if(v==='claim')incClaim()})}
+function incClaim(){const I=incSync(),b=I.b;if(b<1){toast('Nothing banked yet.',2000);return}game.cash=r2(game.cash+b);game.incTotal=r2((game.incTotal||0)+b);I.b=0;_incAt=0;save();render();toast(`💰 Collected ${money(b)} from your collection.`,3000)}
+setInterval(()=>{try{if(window.__booted&&game)incSync()}catch(e){}},60000);
+
+/* ---------- Single Binder showcase: rip every printing of one Pokémon ---------- */
+var SHOW_SP=[25,6,133,150,151,94,143,149,130,9,3,131,196,197,134,135,136,249,250,384,448,282,658,445,245,59,65];
+var SHOW_MS={10:{cash:5000,tickets:5},25:{cash:20000,tickets:10},50:{cash:60000,tickets:20},100:{cash:200000,tickets:40},master:{cash:500000,tickets:100,whale:1}};
+var showMem={},showCards={};
+const showKey=d=>'pokerip-v4-show-'+d,showName=d=>DEX_NAMES[d-1]||('#'+d);
+async function showLoad(d){const k=showKey(d);let c=await cacheGet(k);if(c&&c.cards&&c.cards.length&&Date.now()-c.at<SET_TTL)return c.cards;
+ try{let all=[];for(let page=1;page<=3;page++){const u=new URLSearchParams({q:`nationalPokedexNumbers:${d}`,pageSize:'250',page:String(page),select:'id,name,number,rarity,images,tcgplayer,set'});const r=await getJSON(`${API}/cards?${u}`,60000,true),dd=r.data||[];all.push(...dd);if(dd.length<250||all.length>=(r.totalCount||0))break}
+  if(!all.length)throw new Error('no cards');
+  const cards=all.map(r=>{const o=compact(r,r.set.id,r.set.name);return{id:o.id,n:o.name,s:o.setId,sn:o.setName,num:o.num,v:o.value,img:o.img}}).sort((a,b)=>b.v-a.v);
+  await cachePut(k,{at:Date.now(),cards});return cards}catch(e){if(c&&c.cards&&c.cards.length)return c.cards;throw e}}
+async function showEnsure(d){if(showMem[d])return showCards[d];const cards=await showLoad(d);showCards[d]=cards;showMem[d]=new Set(cards.map(x=>x.id));return cards}
+function showObtain(d){const ss=new Set((catalog.sets||[]).map(s=>s.id));return(showCards[d]||[]).filter(x=>!ss.size||ss.has(x.s))}
+function showScale(d){const cs=showCards[d]||[];if(!cs.length)return 1;const avg=sum(cs.map(x=>x.v))/cs.length;return Math.max(.35,Math.min(3,Math.sqrt(avg/8)))}
+function showReward(d,k){const b=SHOW_MS[k],s=showScale(d),r={};for(const x in b){if(x==='cash')r.cash=Math.max(1000,Math.round(b.cash*s/1000)*1000);else if(x==='tickets')r.tickets=Math.max(2,Math.round(b.tickets*Math.max(.6,Math.min(1.5,s))));else r[x]=b[x]}if(k==='master'&&s<.8)delete r.whale;return r}
+function showCheck(d,silent){const S=(game.show||{})[d];if(!S)return;const n=S.ids.length,ob=showObtain(d),have=new Set(S.ids),master=ob.length>=10&&ob.every(x=>have.has(x.id));
+ for(const k of [10,25,50,100,'master']){if(S.paid[k]!=null)continue;const hit=k==='master'?master:n>=k;if(!hit)continue;
+  if(silent){S.paid[k]=0;continue}
+  const r=showReward(d,k);S.paid[k]=Date.now();grant(r);game.showPaid=(game.showPaid||0)+1;
+  note({icon:k==='master'?'🏅':'🧩',fx:k==='master'?5:3,title:k==='master'?`MASTER ${showName(d).toUpperCase()} BINDER`:`${showName(d)}: ${k} ripped`,html:k==='master'?`Every ${esc(showName(d))} printing you can currently pull, ripped and lit up. <b style="color:var(--gold)">${rewardText(r)}</b>`:`${k} different ${esc(showName(d))} cards ripped from packs. <b style="color:var(--gold)">${rewardText(r)}</b>`,buttons:[{label:'🧩 Nice',primary:true}]})}}
+function showRip(cards){const S=game.show;if(!S||!cards||!cards.length)return;
+ for(const d in S){const mem=showMem[d];let hit=false;for(const c of cards){if(c.fav||c.mg||!c.id)continue;const ok=mem?mem.has(c.id):dexOf(c)===+d;if(ok&&!S[d].ids.includes(c.id)){S[d].ids.push(c.id);hit=true}}if(hit)showCheck(d,false)}}
+async function showWarm(){for(const d of Object.keys(game.show||{})){try{await showEnsure(+d)}catch(e){}}}
+setTimeout(()=>{try{showWarm()}catch(e){}},9000);
+const showSub=()=>{const n=Object.keys(game.show||{}).length;return n?`${n} started`:'Pick a Pokémon'};
+var showCur=0;
+async function showPick(d){showCur=d;const box=$('#showBody');if(!box)return;box.innerHTML='<p class="muted">Loading every printing…</p>';
+ try{await showEnsure(d)}catch(e){if(showCur===d&&$('#showBody'))$('#showBody').innerHTML=`<p class="muted">Couldn't load that one (${esc(e.message)}). Try again in a bit.</p>`;return}
+ if(showCur!==d||!$('#showBody'))return;
+ const S=game.show||(game.show={});if(!S[d]){const mem=showMem[d];S[d]={t:Date.now(),ids:[...new Set(game.owned.filter(c=>!c.fav&&!c.mg&&mem.has(c.id)).map(c=>c.id))],paid:{}};showCheck(d,true);save()}
+ showRender(d)}
+function showRender(d){const box=$('#showBody');if(!box)return;const cs=showCards[d]||[],S=game.show[d],have=new Set(S.ids),ob=showObtain(d),lit=cs.filter(x=>have.has(x.id)).length;
+ const ms=[10,25,50,100,'master'].map(k=>{const done=S.paid[k]!=null,r=showReward(d,k);return`<span class="shms${done?' on':''}">${done?'✓ ':''}${k==='master'?'Master':k}<small>${done?(S.paid[k]?'claimed':'had it'):moneyS(r.cash||0)}</small></span>`}).join('');
+ box.innerHTML=`<p style="font-size:13px;margin:6px 0"><b>${lit} / ${cs.length}</b> lit up · ${ob.length} can be pulled right now</p><div class="shmsr">${ms}</div><p class="muted" style="font-size:11.5px;margin:6px 0">Only ripping counts (packs, spins, boxes). Buying and trading don't. Cards you already owned when you started count as a head start, with no payout for those.</p><div class="shgrid">${cs.map((x,i)=>`<div class="shcell${have.has(x.id)?' on':''}" data-sh="${i}"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(x.img)}" alt=""></div>`).join('')}</div>`;
+ box.onclick=e=>{const el=e.target.closest('.shcell');if(!el)return;const x=cs[+el.dataset.sh];if(!x)return;const got=have.has(x.id),dl=!!catalog.data[x.s];toast(got?`✅ ${x.n} · ${x.sn} #${x.num} (${moneyS(x.v)})`:`${x.n} · ${x.sn} #${x.num}. ${dl?'Rip packs of this set to light it up.':'You have not downloaded this set yet. Add it in Sets, then rip it.'}`,4200)}}
+function showModal(){const S=game.show||{};
+ modal({icon:'🧩',title:'Build Your Single Binder',html:`<p style="font-size:13px">Pick a Pokémon. Every printing shows as a silhouette and lights up when you rip it. Milestones at 10, 25, 50, 100 and a Master badge for every card you can currently pull. Cheaper Pokémon pay smaller rewards.</p><select class="sel" id="showSel" onchange="showPick(+this.value)" style="width:100%;margin:6px 0"><option value="">Choose a Pokémon…</option>${SHOW_SP.map(d=>`<option value="${d}">${showName(d)}${S[d]?' ✓':''}</option>`).join('')}</select><div id="showBody"></div>`,buttons:[{label:'Close',primary:true}]})}
+
+// ---- Keepsakes, multi-select sell ----
+function lockedFor(c){return !!(safeCard(c)||c.keep||c.grading||c.vault||c.fav||c.mg||c.id==='kyle-1'||(game.grail&&game.grail.uid===c.uid))}
+function selCards(){const vis=new Set(binderCache.map(c=>c.uid));return game.owned.filter(c=>selSet.has(c.uid)&&vis.has(c.uid))}
+async function selSell(){const all=selCards();if(!all.length){toast('Tap some cards first.');return}
+ const ok=all.filter(c=>!lockedFor(c)),skip=all.length-ok.length;
+ if(!ok.length){toast('Nothing there can be sold. Keepsakes, binder, vault and graded-out cards are skipped.',3400);return}
+ const tot=r2(sum(ok.map(c=>c.value))),tix=ok.filter(earnsTicket).length,big=ok.filter(c=>c.value>=1000).length;
+ const v=await modal({icon:'💸',title:`Sell ${ok.length} card${ok.length>1?'s':''}?`,html:`<p>You'll get <b style="color:var(--green)">${money(tot)}</b>${tix?` and ${tix} Slab Grab ticket${tix>1?'s':''}`:''}.</p>${big?`<p style="color:var(--gold);font-size:13px">Includes ${big} card${big>1?'s':''} worth $1,000 or more.</p>`:''}${skip?`<p class="muted" style="font-size:12px">${skip} skipped (keepsakes, binder, vault or at the grader).</p>`:''}<p class="muted" style="font-size:12px">Cards still count toward your sets.</p>`,buttons:[{label:'Cancel',value:false},{label:`Sell ${ok.length} · ${moneyS(tot)}`,primary:true,value:true}]});
+ if(!v)return;
+ let n=0,cash=0,t=0;const had=game.tickets;
+ for(const c of ok){if(!game.owned.includes(c)||lockedFor(c))continue;const r=sellCard(c.uid);if(r){n++;cash+=r.value}}
+ t=game.tickets-had;selMode=false;selSet.clear();save();render();toast(`Sold ${n} card${n===1?'':'s'} for ${money(cash)}${t?` + ${t} 🎟`:''}`,3500)}
+async function selUnder(){const v=await modal({icon:'🧹',title:'Select cards under…',html:`<p class="muted" style="font-size:12px">Picks matching cards worth less than this. Keepsakes, binder, vault and graded-out cards are skipped. You can still untick any before selling.</p><div class="tshops">${[100,250,500,1000,2500].map(x=>`<button class="tshop" data-m-value="${x}"><b>Under ${moneyS(x)}</b><span>&nbsp;</span></button>`).join('')}</div>`,buttons:[{label:'Cancel',value:null}]});
+ if(!v)return;const lim=+v;let n=0;for(const c of binderCache)if(c.value<lim&&!lockedFor(c)){selSet.add(c.uid);n++}
+ renderBinder();toast(n?`Selected ${n} card${n===1?'':'s'} under ${moneyS(lim)}.`:`No sellable cards under ${moneyS(lim)} here.`,2800)}
+function selKeep(){const cs=selCards();if(!cs.length){toast('Tap some cards first.');return}
+ const allKept=cs.every(c=>c.keep);cs.forEach(c=>{if(allKept)delete c.keep;else c.keep=1});
+ save();renderBinder();toast(allKept?`Removed ${cs.length} keepsake${cs.length>1?'s':''}.`:`♥ Kept ${cs.length} card${cs.length>1?'s':''}. They are protected from selling.`,2800)}
+const EXTRA_ACTIONS16={'goal-income':()=>incModal(),'goal-show':()=>showModal(),'sel-sell':()=>selSell(),'sel-under':()=>selUnder(),'sel-keep':()=>selKeep(),'v-keep':()=>{if(!V)return;const c=V.list[V.i];if(!c||!game.owned.some(x=>x.uid===c.uid))return;if(c.keep)delete c.keep;else c.keep=1;save();renderViewer();toast(c.keep?'♥ Keepsake. Protected from selling.':'Keepsake removed.',2000)}};
 const EXTRA_ACTIONS15={'sel-mode':()=>{selMode=!selMode;selSet.clear();renderBinder()},'sel-toggle':el=>{const c=binderCache[+el.dataset.i];if(!c)return;selSet.has(c.uid)?selSet.delete(c.uid):selSet.add(c.uid);renderBinder()},
  'sel-page':()=>{const st=binderPage*9;binderCache.slice(st,st+9).forEach(c=>selSet.add(c.uid));renderBinder()},'sel-all':()=>{binderCache.forEach(c=>selSet.add(c.uid));renderBinder()},'sel-clear':()=>{selSet.clear();renderBinder()},'sel-add':()=>selAdd(),'sel-remove':()=>selRemove(),
  'v-ptrade':()=>viewerPlayerTrade(),'goal-bv':()=>bvModal(),'bv-enter-this':()=>{if(bvEnter(openBinder))bvModal()}};
 
-const ACTIONS={...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACTIONS4,...EXTRA_ACTIONS5,...EXTRA_ACTIONS6,...EXTRA_ACTIONS7,...EXTRA_ACTIONS8,...EXTRA_ACTIONS9,...EXTRA_ACTIONS10,...EXTRA_ACTIONS11,...EXTRA_ACTIONS12,...EXTRA_ACTIONS13,...EXTRA_ACTIONS14,...EXTRA_ACTIONS15,
+const ACTIONS={...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACTIONS4,...EXTRA_ACTIONS5,...EXTRA_ACTIONS6,...EXTRA_ACTIONS7,...EXTRA_ACTIONS8,...EXTRA_ACTIONS9,...EXTRA_ACTIONS10,...EXTRA_ACTIONS11,...EXTRA_ACTIONS12,...EXTRA_ACTIONS13,...EXTRA_ACTIONS14,...EXTRA_ACTIONS15,...EXTRA_ACTIONS16,
  nav:el=>go(el.dataset.view),
  buy:el=>startRip(el.dataset.tier,{qty:ripQty,group:el.dataset.g||null}),
  odds:el=>showOdds(el.dataset.tier),
