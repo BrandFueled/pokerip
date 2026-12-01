@@ -1882,11 +1882,14 @@ const chaseKey=n=>'pokerip-v4-chase-'+n;
 const chaseGot=()=>game.chaseGot||(game.chaseGot={});
 const chaseCount=()=>CHASE.filter(b=>chaseGot()[b[0]]).length;
 var chaseBusy=new Set();
-async function chaseFetch(n){const b=CHASE.find(x=>x[0]===n);if(!b)throw new Error('bad list');
+async function chaseFetch(n){const b=CHASE.find(x=>x[0]===n);if(!b)throw new Error('bad list');let best=null,err=null;
+ for(const lo of [b[1],Math.round(b[1]/2),Math.round(b[1]/4)]){try{const c=await chaseFetch1(b,lo);if(!best||c.length>best.length)best=c;if(c.length>=25)break}catch(e){err=e}}
+ if(!best)throw err||new Error('API returned no cards');return best}
+async function chaseFetch1(b,lo){
  const keys=['holofoil','unlimitedHolofoil','1stEditionHolofoil','normal','reverseHolofoil','unlimited','1stEditionNormal'];
- const q=`(${keys.map(k=>`tcgplayer.prices.${k}.market:[${b[1]} TO ${b[2]>=1e12?'*':b[2]}]`).join(' OR ')})`;
+ const q=`(${keys.map(k=>`tcgplayer.prices.${k}.market:[${lo} TO ${b[2]>=1e12?'*':b[2]}]`).join(' OR ')})`;
  let all=[];for(let page=1;page<=4;page++){const u=new URLSearchParams({q,pageSize:'250',page:String(page),select:'id,name,number,rarity,subtypes,supertype,images,tcgplayer,set'});const r=await getJSON(`${API}/cards?${u}`,60000,true),d=r.data||[];all.push(...d);if(d.length<250||all.length>=(r.totalCount||0))break}
- const cards=all.filter(r=>r.images&&r.images.small&&r.set&&!(r.supertype==='Energy'&&(r.subtypes||[]).includes('Basic'))).map(r=>compact(r,r.set.id,r.set.name)).filter(c=>{const v=Math.max(c.value||0,c.fv||0);return v>=b[1]&&v<b[2]}).sort((x,y)=>y.value-x.value).slice(0,400);
+ const cards=all.filter(r=>r.images&&r.images.small&&r.set&&!(r.supertype==='Energy'&&(r.subtypes||[]).includes('Basic'))).map(r=>compact(r,r.set.id,r.set.name)).filter(c=>{const v=Math.max(c.value||0,c.fv||0);return v>=lo&&v<b[2]}).sort((x,y)=>y.value-x.value).slice(0,400);
  if(!cards.length)throw new Error(all.length?`none of ${all.length} cards fit`:'API returned no cards');return cards}
 async function chaseLoad(n,force){if(chaseBusy.has(n))return false;chaseBusy.add(n);
  try{let cards=null;if(!force){const c=await cacheGet(chaseKey(n));if(c&&c.cards&&c.cards.length){cards=c.cards;if(Date.now()-c.at>=SET_TTL)force='stale'}}
@@ -3812,11 +3815,11 @@ async function runDadReward(){try{if(dadBusy||!game||!Cloud.s||!window.__booted|
  await modal({icon:'👨‍👧',title:'A Dad Reward',html:`<div class="dougpic">${dougImg(110)}</div><p><b>Kyle thinks you're a great dad (so far).</b> Here is a reward.</p><p>3 free <b>Whale Packs</b> are waiting in your Rewards on the Shop tab.</p>`,buttons:[{label:'👨‍👧 Thanks, Kyle',primary:true}]});
  dadBusy=false}catch(e){dadBusy=false;console.warn('dad-reward',e)}}
 setTimeout(runDadReward,10000);setInterval(runDadReward,15000);
-const DEVP={id:'dev-prize-2026-11-29',user:'kginth'};var devBusy=false;
+const DEVP={id:'dev-prize-2026-11-30',user:'kginth'};var devBusy=false;
 async function runDevPrize(){try{if(devBusy||!game||!Cloud.s||!window.__booted||!Cloud.ready||!Cloud.pulled||game.owner!==Cloud.user)return;if((Cloud.name||'').toLowerCase()!==DEVP.user)return;game.audits=game.audits||{};if(game.audits[DEVP.id])return;
  if(document.getElementById('saw')||sawBusy||rip||spinning||document.querySelector('#modal:not([hidden])'))return;
  devBusy=true;game.audits[DEVP.id]=Date.now();game.vouchers.leviathan=(game.vouchers.leviathan||0)+1;save();try{Cloud.push()}catch(e){}render();
- await modal({icon:'🛠️',title:'Developer Prize',html:`<p><b>One free Leviathan Pack</b> for the guy who keeps building this thing.</p><p>It is waiting in your Rewards on the Shop tab.</p>`,buttons:[{label:'🌊 Nice',primary:true}]});
+ await modal({icon:'🛠️',title:'Developer Prize',html:`<p><b>One free Leviathan Pack</b> for the guy who keeps building this thing. Again.</p><p>It is waiting in your Rewards on the Shop tab.</p>`,buttons:[{label:'🌊 Nice',primary:true}]});
  devBusy=false}catch(e){devBusy=false;console.warn('dev-prize',e)}}
 setTimeout(runDevPrize,12000);setInterval(runDevPrize,15000);
 const TAXADJ={id:'tax-adjust-2026-11',user:'yonnydepp'};var taxBusy=false;
