@@ -1212,8 +1212,9 @@ function compact(r,setId,sn){const p=(r.tcgplayer&&r.tcgplayer.prices)||{},v=isV
  const o={id:r.id,name:r.name,setId,setName:sn,num:String(r.number),rarity:r.rarity||'Promo',value:val!=null?Math.max(.05,r2(val)):estimate(r.rarity),est:val==null,img:r.images.small};
  if(v){o.fv=fv!=null?Math.max(.1,r2(fv)):r2(o.value*firstMult(setId,o.rarity));o.fest=fv==null||o.est}
  return o}
-async function loadSetList(){const c=LS.get('pokerip-v3-setlist');if(c&&c.sets&&c.sets.length){catalog.sets=c.sets;if(Date.now()-c.at<LIST_TTL)return}
- try{const q=new URLSearchParams({pageSize:'250',orderBy:'-releaseDate',select:'id,name,series,releaseDate,total'});const b=await getJSON(`${API}/sets?${q}`);if(b.data&&b.data.length){catalog.sets=b.data;LS.set('pokerip-v3-setlist',{at:Date.now(),sets:b.data})}}catch(e){if(!catalog.sets.length)throw e}}
+const okSet=x=>!(x&&(x.id==='sve'||/Scarlet & Violet Energies/i.test(x.name||'')));
+async function loadSetList(){const c=LS.get('pokerip-v3-setlist');if(c&&c.sets&&c.sets.length){catalog.sets=c.sets.filter(okSet);if(Date.now()-c.at<LIST_TTL)return}
+ try{const q=new URLSearchParams({pageSize:'250',orderBy:'-releaseDate',select:'id,name,series,releaseDate,total'});const b=await getJSON(`${API}/sets?${q}`);if(b.data&&b.data.length){catalog.sets=b.data.filter(okSet);LS.set('pokerip-v3-setlist',{at:Date.now(),sets:b.data})}}catch(e){if(!catalog.sets.length)throw e}}
 /* Downloaded sets live in IndexedDB (lots of room) instead of localStorage (about 5MB, shared with your save). */
 const IDB={db:null,open(){if(this.db)return this.db;return this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('pokerip',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
  async get(k){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}},
@@ -1227,7 +1228,7 @@ async function loadSet(id,pri=false){const key=cacheKey(id),cached=await cacheGe
  if(cached&&cached.cards&&cached.cards.length){catalog.data[id]=cached.cards;invalidatePool();if(Date.now()-cached.at>=SET_TTL)bgRefreshSet(id);return}
  if(catalog.loading.has(id)){while(catalog.loading.has(id))await sleep(300);if(catalog.data[id])return;throw new Error(catalog.failReason[id]||'load failed')}catalog.loading.add(id);render();
  try{const sn=setName(id);let page=1,all=[];
-  for(;;){const q=new URLSearchParams({q:`set.id:${id}`,pageSize:'250',page:String(page),select:'id,name,number,rarity,subtypes,supertype,images,tcgplayer'});const b=await getJSON(`${API}/cards?${q}`,60000,pri);const d=b.data||[];all.push(...d);if(d.length<250||all.length>=(b.totalCount||0)||page>=4)break;page++}
+  for(;;){const q=new URLSearchParams({q:`set.id:${id}`,pageSize:'100',page:String(page),select:'id,name,number,rarity,subtypes,supertype,images,tcgplayer'});const b=await getJSON(`${API}/cards?${q}`,60000,pri);const d=b.data||[];all.push(...d);if(d.length<100||all.length>=(b.totalCount||0)||page>=10)break;page++}
   const cards=all.filter(r=>r.images&&r.images.small&&!(r.supertype==='Energy'&&(r.subtypes||[]).includes('Basic'))).map(r=>compact(r,id,sn));
   if(!cards.length)throw new Error('No cards in set');
   catalog.data[id]=cards;catalog.failed.delete(id);invalidatePool();
@@ -2660,7 +2661,7 @@ function shelfHTML(){if(openBinder!=='all'&&openBinder!=='shared'&&openBinder!==
  else if(shelfTab==='gym')covers=all+lost.map(bc).join('')+(lost.length?'':'<div class="muted" style="align-self:center;font-size:12px;padding:0 10px;min-width:180px">Clear a gym on the Ladder to find its Lost Binder. It will show up here.</div>');
  else covers=all+mine.map(bc).join('')+(game.shared?cov('shared','🤝',Shared.b?Shared.b.name:'Shared','with a buddy','#57d6d0'):'')+(eeveeReady()?cov('eevee','🐾','Eevee Dex',`${eeveeDexHave()} / ${eeveePool().length}`,'#ff9ecf'):'')+'<button class="bcover add" data-action="binder-new"><span class="bicon">＋</span><b>New binder</b><small>&nbsp;</small></button>';
  return `${tabs}<div class="shelf">${covers}</div>`}
-function renderShelf(){$('#shelf').innerHTML=shelfHTML();
+function renderShelf(){const _o=document.querySelector('#shelf .shelf'),_l=_o?_o.scrollLeft:null,_t=renderShelf._t;$('#shelf').innerHTML=shelfHTML();{const nw=document.querySelector('#shelf .shelf');if(nw){if(_l!=null&&_t===shelfTab)nw.scrollLeft=_l;else{const on=nw.querySelector('.bcover.on');if(on)nw.scrollLeft=Math.max(0,on.offsetLeft-20)}}renderShelf._t=shelfTab}
  const gen=isGenId(openBinder),alt=openBinder==='shared'||openBinder==='eevee'||gen,custom=binderById(openBinder);
  $('#binderMain').hidden=alt;$('#sharedWrap').hidden=openBinder!=='shared';$('#eeveeDex').hidden=openBinder!=='eevee';$('#genDex').hidden=!gen;
  $('#vaultStrip').hidden=!!custom;$('#customHead').innerHTML=custom?`<div class="section-head" style="margin-top:4px"><h2>${custom.icon||'📒'} ${esc(custom.name)}</h2><span class="boxbtns"><button class="smallbtn" data-action="bv-enter-this">🗳️ Weekly vote</button><button class="smallbtn" data-action="binder-edit">✏️ Edit</button></span></div>`:'';
