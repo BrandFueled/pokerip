@@ -2457,7 +2457,7 @@ const Cloud={on:!!(SUPA_URL&&SUPA_KEY),s:LS.get(SESSION_KEY),timer:null,busy:fal
  out(){this.s=null;LS.del(SESSION_KEY);clearTimeout(this.timer)},
  async pull(){const r=await this.req(`/rest/v1/saves?user_id=eq.${this.user}&select=data,updated_at`);return(r&&r[0])||null},
  queue(){if(!this.on||!this.s||!this.ready||game.owner!==this.user)return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1500)},
- async push(){if(!this.s||!this.pulled)return;if(this.busy){this.again=true;return}this.busy=true;clearTimeout(this.timer);const was=this.err;
+ async push(){if(!this.s||!this.pulled||game.owner!==this.user)return;if(this.busy){this.again=true;return}this.busy=true;clearTimeout(this.timer);const was=this.err;
   const row={user_id:this.user,username:this.name,data:game,networth:r2(networth()),level:game.level,trophies:trophyCount(),prestige:game.prestige||0,updated_at:new Date().toISOString()};
   if(!this.lite)Object.assign(row,{best_value:r2(game.best?.value||0),best_name:game.best?.name||'',shame:(game.kyle||0)+(game.bailouts||0)});
   const send=()=>this.req('/rest/v1/saves?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)});
@@ -2479,7 +2479,12 @@ function renderFeed(){const w=$('#feedWrap');if(!w)return;Feed.load();const it=F
  $('#kingLine').textContent=Feed.kingPull?`👑 Week's best: ${Feed.kingPull.username} · ${moneyS(Feed.kingPull.value)}`:'';
  $('#feed').innerHTML=it.map(p=>`<div class="fitem${p.value>=1000?' big':''}"><span class="hthumb">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><span><b>${esc(p.username)}${p.username===Feed.king?' 👑':''} · <i>${moneyS(p.value)}</i></b><small>${esc(p.name)}${p.source==='GOD PACK'?' · 🌈 GOD PACK':''} · ${ago(Date.parse(p.created_at)||Date.now())}</small></span></div>`).join('')}
 async function cloudRefresh(){if(!Cloud.on||!Cloud.s){Cloud.ready=true;return}if(rip||spinning)return;
- try{const r=await Cloud.pull();Cloud.pulled=true;if(r&&r.data&&r.data.v&&(r.data.savedAt||0)>(game.savedAt||0)+1000&&!rip&&!spinning){game=normalize(r.data);game.owner=Cloud.user;LS.set(SAVE_KEY,game);render()}}catch(e){console.warn('Cloud pull failed',e)}
+ try{const r=await Cloud.pull();Cloud.pulled=true;Cloud.pullErr='';
+  if(r&&r.data&&r.data.v&&!rip&&!spinning){const cd=r.data,newer=(cd.savedAt||0)>(game.savedAt||0)+1000,wiped=(cd.opened||0)>(game.opened||0)*2+50;
+   if(newer||wiped){game=normalize(cd);game.owner=Cloud.user;LS.set(SAVE_KEY,game);render();if(wiped&&!newer)toast('Loaded your saved run from the cloud.',4000)}}}
+ catch(e){console.warn('Cloud pull failed',e);Cloud.pullErr=String(e&&e.message||e);
+  if(!cloudRefresh._r){cloudRefresh._r=1;setTimeout(cloudRefresh,4000)}
+  else if(!cloudRefresh._t){cloudRefresh._t=1;toast('Could not load your cloud save ('+Cloud.pullErr.slice(0,60)+'). Saving is paused so nothing gets overwritten.',6000)}}
  Cloud.ready=true}
 async function accountModal(err='',user=''){if(!Cloud.on)return;
  if(Cloud.s){const v=await modal({icon:'👤',title:esc(Cloud.name),html:`Your run is saved to the cloud${Cloud.err?', but the last sync failed. It will retry.':'.'}<br>Log in with the same username on any device.`,buttons:[{label:'Log out',value:'out'},{label:'Close',primary:true,value:0}]});
@@ -2491,12 +2496,14 @@ async function accountModal(err='',user=''){if(!Cloud.on)return;
  try{if(v==='up')await Cloud.signUp(u,p);else await Cloud.signIn(u,p)}
  catch(e){const m=String(e.message||e);return accountModal(/invalid login/i.test(m)?'Wrong username or password.':/already registered|already exists/i.test(m)?'That username is taken. Try logging in.':/signups? (are )?(not allowed|disabled)|logins? (are )?disabled/i.test(m)?`Supabase says: "${m}". Turn the Email provider on in Supabase (Authentication → Sign In / Providers → Email).`:`Supabase says: "${m}"`,u)}
  await afterLogin(v==='up')}
-async function afterLogin(isNew){let cloud=null;try{cloud=await Cloud.pull()}catch(e){}
+async function afterLogin(isNew){let cloud=null,fail=null;for(let i=0;i<3&&(i===0||fail);i++){try{cloud=await Cloud.pull();fail=null}catch(e){fail=e;await new Promise(r=>setTimeout(r,1200))}}
+ if(fail){Cloud.out();await modal({icon:'⚠️',title:'Could not load your run',html:`<p>Your cloud save could not be loaded (${esc(String(fail.message||fail).slice(0,80))}). Nothing was changed or overwritten. Check your connection and try logging in again.</p>`,buttons:[{label:'OK',primary:true,value:1}]});return}
  if(cloud&&cloud.data&&cloud.data.v){const c=normalize(cloud.data);
   if(game.opened>0&&game.owner!==Cloud.user){const v=await modal({icon:'☁️',title:'Which run do you want?',html:`<p><b style="color:var(--text)">Cloud:</b> LV ${c.level} · ${moneyS(networthOf(c))} net worth · ${c.owned.length} cards</p><p><b style="color:var(--text)">This device:</b> LV ${game.level} · ${moneyS(networth())} net worth · ${game.owned.length} cards</p><p>The one you don't pick gets replaced.</p>`,buttons:[{label:'This device',value:'local'},{label:'Cloud run',primary:true,value:'cloud'}]});
    if(v==='local'){game.owner=Cloud.user;Cloud.ready=true;Cloud.pulled=true;save();await Cloud.push();toast(`Saved this run to ${Cloud.name}.`);return}}
   game=c;game.owner=Cloud.user;LS.set(SAVE_KEY,game);Cloud.ready=true;Cloud.pulled=true;$('#reelTrack').innerHTML='';render();toast(`Welcome back, ${Cloud.name}!`)}
- else{game.owner=Cloud.user;Cloud.ready=true;Cloud.pulled=true;save();await Cloud.push();toast(isNew?`Account made. Your run now saves to the cloud.`:`Logged in. Your run now saves to the cloud.`,3500)}
+ else{if(!isNew){const ok=await modal({icon:'❓',title:'No saved run found',html:`<p>There is no saved run on the server for ${esc(Cloud.name)}. If you expected one, do not continue. Tell Kyle first.</p><p>Continuing saves this device's run to the account.</p>`,buttons:[{label:'Cancel',value:0},{label:'Save this run',primary:true,value:1}]});if(!ok){Cloud.out();return}}
+  game.owner=Cloud.user;Cloud.ready=true;Cloud.pulled=true;save();await Cloud.push();toast(isNew?`Account made. Your run now saves to the cloud.`:`Logged in. Your run now saves to the cloud.`,3500)}
  if(currentView==='stats')loadBoard(true)}
 
 /* ---------- money trouble, reset, prestige ---------- */
