@@ -389,6 +389,7 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
 .xpbar .nx{white-space:nowrap}
 .pack.locked .mini-pack{filter:grayscale(.85) brightness(.7)}
 .pack.locked h3,.pack.locked .pack-price{opacity:.6}
+.smrow{display:flex;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid #ffffff10;cursor:pointer}.smrow input,.small input{width:22px;height:22px;flex:none;accent-color:var(--gold)}.smrow span{display:flex;flex-direction:column;min-width:0}.smrow small{color:var(--muted);font-size:11px}.smtools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.smtools .smallbtn.on{color:var(--gold);border-color:var(--gold)}#smList{max-height:44vh;overflow:auto;-webkit-overflow-scrolling:touch}#smSearch{width:100%;margin:6px 0}
 .qtyrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 4px;font-size:13px}
 .rewards{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border:1px solid #f5c45155;background:linear-gradient(90deg,#2a2210,#0f1724 70%);border-radius:14px;margin-bottom:12px}
 .rewards>b{font-size:14px;margin-right:4px}
@@ -958,7 +959,7 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
   <div id="featSets"></div>
   <div class="section-head"><h2>Vintage sets</h2></div>
   <div class="panel rows" id="vintSets"></div>
-  <div class="section-head"><h2>Your rotation</h2></div>
+  <div class="section-head"><h2>Your rotation</h2><button class="smallbtn" data-action="sets-manage">☑ Manage sets</button></div>
   <div class="panel rows" id="rotSets"></div>
   <details class="rotation" id="doneSets" hidden>
    <summary><div><b>Completed sets</b><span id="doneSummary"></span></div><span class="chev">▾</span></summary>
@@ -969,7 +970,7 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
   <div class="rot-body">
    <select class="sel" id="setPicker" aria-label="Add a set to the rotation"><option value="">Add a Pokémon set…</option></select>
    <div class="chips" id="setChips"></div>
-   <div class="rot-foot"><span id="rotRange"></span><button class="linkbtn" data-action="set-reset">Reset to defaults</button></div>
+   <div class="rot-foot"><span id="rotRange"></span><span><button class="linkbtn" data-action="sets-manage">Manage sets</button> · <button class="linkbtn" data-action="set-reset">Reset to defaults</button></span></div>
   </div>
  </details>
  </div>
@@ -1087,7 +1088,7 @@ const TIERS=[
  {id:'first',name:'1st Edition Pack',tag:'1ST EDITION',price:150,color:'#ff6f74',kind:'pack',vintage:true,first:true,bulk:6,slots:['FRARE'],slabRare:.08,lvl:7,blurb:'7 cards · every one is 1st Edition',desc:'Every card is a 1st Edition WOTC print. 6 commons and uncommons plus a rare slot. 8% chance the rare comes graded. This is where trophy Charizards live.'}
 ];
 TIERS.splice(5,0,{id:'mystery',name:'Mystery Pack',tag:'MYSTERY PACK',price:110,color:'#c86bff',kind:'mystery',lvl:4,blurb:'1 card · only the cool stuff',desc:'One card, and it is always something good: a graded Crown Zenith pull, a vintage holo, a 1st Edition hit, a graded vintage slab, or a 3% JACKPOT shot at a trophy card.'});
-TIERS.push({id:'whale',name:'Whale Pack',tag:'WHALE PACK',price:10000,color:'#f5c451',kind:'whale',n:3,lvl:14,bands:[[1500,4000,22],[4000,9000,46],[9000,25000,28],[25000,250000,4]],blurb:'3 slabs · top of the market',desc:'Three graded slabs pulled only from the most expensive cards in the game, vintage and modern. For people with too much fake money.'},
+TIERS.push({id:'whale',name:'Whale Pack',tag:'WHALE PACK',price:10000,color:'#f5c451',kind:'whale',n:3,lvl:14,bands:[[800,4000,22],[4000,9000,46],[9000,25000,28],[25000,250000,4]],blurb:'3 slabs · top of the market',desc:'Three graded slabs pulled only from the most expensive cards in the game, vintage and modern. For people with too much fake money.'},
  {id:'megawhale',name:'Mega Whale',tag:'MEGA WHALE',price:50000,color:'#ff5fd2',kind:'whale',n:3,lvl:17,bands:[[7000,18000,22],[18000,40000,46],[40000,90000,28],[90000,600000,4]],blurb:'3 slabs · the 0.1%',desc:'Three slabs from the very top of the market. Kyle cannot believe he built this.'});
 const MYSTERY=[{w:29,label:'Crown Zenith slab',src:'cz'},{w:27,label:'Vintage holo',src:'vh'},{w:20,label:'1st Edition hit',src:'fh'},{w:20,label:'Graded vintage',src:'vg'},{w:4,label:'JACKPOT',src:'jp'}];
 const ART={pack:{src:'pack.webp',ar:'480/706',seam:.085},single:{src:'single.webp',ar:'420/612',seam:.115}};
@@ -1179,7 +1180,7 @@ function countUp(el,to,ms){if(!el)return;const t0=performance.now();const f=t=>{
 /* ---------- card catalog ---------- */
 const catalog={sets:[],data:{},loading:new Set(),failed:new Set(),failReason:{},offline:false,ready:false};
 let selected=new Set(), caches={};
-const invalidatePool=()=>{caches={}};
+const invalidatePool=()=>{caches={};if(typeof PERF!=='undefined')PERF.inv++};
 const cached=(k,fn)=>k in caches?caches[k]:(caches[k]=fn());
 const activePool=()=>cached('rot',()=>{const m=new Map();for(const id of selected)for(const c of catalog.data[id]||[])m.set(c.id,c);return[...m.values()]});
 const vintagePool=()=>cached('vin',()=>VINTAGE_SETS.flatMap(id=>catalog.data[id]||[]));
@@ -1228,8 +1229,9 @@ async function loadSet(id,pri=false){const key=cacheKey(id),cached=await cacheGe
  if(cached&&cached.cards&&cached.cards.length){catalog.data[id]=cached.cards;invalidatePool();if(Date.now()-cached.at>=SET_TTL)bgRefreshSet(id);return}
  if(catalog.loading.has(id)){while(catalog.loading.has(id))await sleep(300);if(catalog.data[id])return;throw new Error(catalog.failReason[id]||'load failed')}catalog.loading.add(id);render();
  try{const sn=setName(id);let page=1,all=[];
-  for(;;){const q=new URLSearchParams({q:`set.id:${id}`,pageSize:'100',page:String(page),select:'id,name,number,rarity,subtypes,supertype,images,tcgplayer'});const b=await getJSON(`${API}/cards?${q}`,60000,pri);const d=b.data||[];all.push(...d);if(d.length<100||all.length>=(b.totalCount||0)||page>=10)break;page++}
-  const cards=all.filter(r=>r.images&&r.images.small&&!(r.supertype==='Energy'&&(r.subtypes||[]).includes('Basic'))).map(r=>compact(r,id,sn));
+  let ps=250;for(;;){const q=new URLSearchParams({q:`set.id:${id}`,pageSize:String(ps),page:String(page),select:'id,name,number,rarity,subtypes,supertype,images,tcgplayer'});let b;try{b=await getJSON(`${API}/cards?${q}`,60000,pri)}catch(e){if(ps>100){ps=100;page=1;all=[];continue}throw e}const d=b.data||[];all.push(...d);if(d.length<ps||all.length>=(b.totalCount||0)||page>=12)break;page++}
+  {const seen=new Set();all=all.filter(r=>r&&r.id&&!seen.has(r.id)&&seen.add(r.id))}
+  const cards=all.filter(r=>r.images&&r.images.small&&!(r.supertype==='Energy'&&(r.subtypes||[]).includes('Basic'))).map(r=>{try{return compact(r,id,sn)}catch(e){return null}}).filter(Boolean);
   if(!cards.length)throw new Error('No cards in set');
   catalog.data[id]=cards;catalog.failed.delete(id);invalidatePool();
   cachePut(key,{at:Date.now(),cards})
@@ -1240,7 +1242,7 @@ const bgTried=new Set(),bgQueue=[];let bgRunning=false;
 function bgRefreshSet(id){if(bgTried.has(id)||catalog.offline)return;bgTried.add(id);bgQueue.push(id);if(!bgRunning)bgRun()}
 async function bgRun(){bgRunning=true;try{while(bgQueue.length){const id=bgQueue.shift();try{await sleep(1200);if(catalog.loading.has(id))continue;const sn=setName(id);let page=1,all=[];
   for(;;){const q=new URLSearchParams({q:`set.id:${id}`,pageSize:'250',page:String(page),select:'id,name,number,rarity,subtypes,supertype,images,tcgplayer'});const b=await getJSON(`${API}/cards?${q}`,60000,false);const d=b.data||[];all.push(...d);if(d.length<250||all.length>=(b.totalCount||0)||page>=4)break;page++}
-  const cards=all.filter(r=>r.images&&r.images.small&&!(r.supertype==='Energy'&&(r.subtypes||[]).includes('Basic'))).map(r=>compact(r,id,sn));
+  const cards=all.filter(r=>r.images&&r.images.small&&!(r.supertype==='Energy'&&(r.subtypes||[]).includes('Basic'))).map(r=>{try{return compact(r,id,sn)}catch(e){return null}}).filter(Boolean);
   if(cards.length){catalog.data[id]=cards;invalidatePool();cachePut(cacheKey(id),{at:Date.now(),cards})}}catch(e){}}}finally{bgRunning=false}}
 const extraSets=()=>[...new Set([...MASTER.flatMap(m=>m.sets),...VINTAGE_SETS,...TROPHIES.filter(t=>t.set).map(t=>t.set)])];
 function pruneSetCache(){try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('pokerip-v3-set-'))localStorage.removeItem(k)}}catch(e){}migrateSetCache()}
@@ -1735,7 +1737,7 @@ function untilMidnight(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);c
 const histEntry=(tier,cost,cards)=>({id:uid(),tier,cost,value:r2(sum(cards.map(c=>c.value))),at:Date.now(),cards:cards.map(slim)});
 const ownSet=()=>new Set(game.owned.map(c=>c.id));
 const inDex=id=>!!game.dex[id];
-function collect(cards){for(const c of cards){if(c.id==='kyle-1')game.kyleOnce=1;game.dex[c.id]=1;game.seen[c.id]=(game.seen[c.id]||0)+1;if(game.grail&&c.id===game.grail.id&&(!game.grail.first||c.first))grailNatural(c);if(!game.best||c.value>game.best.value)game.best={value:c.value,name:fullName(c)}}}
+function collect(cards){for(const c of cards){noteGrade(c);if(c.id==='kyle-1')game.kyleOnce=1;game.dex[c.id]=1;game.seen[c.id]=(game.seen[c.id]||0)+1;if(game.grail&&c.id===game.grail.id&&(!game.grail.first||c.first))grailNatural(c);if(!game.best||c.value>game.best.value)game.best={value:c.value,name:fullName(c)}}}
 function sellCard(u){const i=game.owned.findIndex(c=>c.uid===u);if(i<0||game.owned[i].vault||game.owned[i].grading||game.owned[i].fav||game.owned[i].mg||game.owned[i].keep)return null;const c=game.owned.splice(i,1)[0];game.cash=r2(game.cash+c.value);game.sold=r2((game.sold||0)+c.value);const ticket=earnsTicket(c);if(ticket)game.tickets++;return{card:c,value:c.value,ticket}}
 const NO_TICKET=new Set(['Slab Grab','Daily Spin','God Tier','Market','Trophy Dealer','Collector Cabinet','Doug']);
 const earnsTicket=c=>c.value>=TICKET_AT&&!NO_TICKET.has(c.from)&&!/^(Slab Pack|Whale|Mega Whale|Leviathan|Evolution|Ascended)/.test(c.from||'');
@@ -1771,7 +1773,7 @@ function checkSet(gid){if(game.sets[gid]&&game.sets[gid].done)return;if(!groupLo
  const t=TROPHIES.find(x=>x.master===gid);if(t&&!game.trophies[t.id])earnTrophy(t)}
 function earnTrophy(t){game.trophies[t.id]=Date.now();
  note({icon:'🏆',fx:5,title:'Trophy unlocked!',html:`<b style="color:var(--text)">${esc(t.name)}</b> · ${esc(t.label)}<br>${trophyCount()} of ${TROPHIES.length} in your Trophy Case.`,buttons:[{label:'Nice',value:0},{label:'Trophy Case',primary:true,value:1}],then:v=>{if(v)go('collect')}});
- if(trophyCount()===TROPHIES.length&&!game.beat){game.beat=true;note({icon:'👑',fx:5,title:'You beat POKÉ RIP!',html:'All 10 trophies. Kyle is impressed and a little worried. You can prestige from the Stats tab: a fresh run with a ⭐ and a bigger bankroll.',buttons:[{label:'Legend',primary:true}]})}}
+ if(trophyCount()===TROPHIES.length&&!game.beat){game.beat=true;note({icon:'👑',fx:5,title:'You beat POKÉ RIP!',html:'All 10 trophies. Kyle is impressed and a little worried. Real prestige is in the Collect tab now: grade a whole set.',buttons:[{label:'Legend',primary:true}]})}}
 /* ---------- Trophy Case II ---------- */
 function trophy2Check(){if(!game.trophies2)game.trophies2={};for(const t of TROPHIES2){if(game.trophies2[t.id])continue;let ok=false;try{ok=t.test(game)}catch(e){}if(!ok)continue;game.trophies2[t.id]=Date.now();grant(t.reward);
  note({icon:t.icon,fx:5,title:'Trophy Case II!',html:`<b style="color:var(--text)">${esc(t.name)}</b><br>${esc(t.desc)}${rewardText(t.reward)?`<br>Reward: <b style="color:var(--gold)">${rewardText(t.reward)}</b>`:''}`,buttons:[{label:'Legendary',primary:true}]})}}
@@ -1797,7 +1799,7 @@ async function revealGrades(){const ready=gradesReady();if(!ready.length||rip||s
    Sound.init();Sound.tone(196,.9,'sine',.06,0,98);Sound.tone(147,1.2,'sine',.05,.35,73);buzz([200,100,300]);
    await modal({icon:'🕯️',title:pick(DISASTER_TITLES),html:`${animHTML('chomp')}<b style="color:var(--text)">${esc(c.name)}</b><br><span class="muted">${money(raw)} · gone</span><p style="margin-top:10px">${esc(pick(DISASTERS))}</p>${insured?`<p style="color:var(--green)">Insurance paid out <b>${money(raw)}</b>. Smart.</p>`:'<p class="roast bad">It was not insured. Sucks to suck.</p>'}`,buttons:[{label:insured?'Thank god for insurance':'🕯️ Pay respects',primary:true}]});continue}
   let g=SUBMIT_GRADES[wIndex(graderWeights(c))][0];delete c.charmed;delete c.goodwill;const bribe=c.bribe;delete c.bribe;if(bribe==='caught'){g=2;gary().caught++}else if(bribe==='pocket')gary().pocketed++;if(c.cursed&&Math.random()<.5){g=1;setTimeout(()=>toast('💀 The curse got it. Kyle warned you.',3500),3500)}else if(c.cursed&&g>=9)ts().curseBroken=(ts().curseBroken||0)+1;
-  {const G=gary();G.run10=g===10?(G.run10||0)+1:0;G.best10=Math.max(G.best10||0,G.run10)}c.slab=true;c.grade=g;c.raw=raw;c.value=r2(raw*GRADE_MULT[eraOf(c)][g]);if(g===10&&Math.random()<BLACK_FROM_GRADING)blackify(c);c.graded=Date.now();game.gradeLog[g]=(game.gradeLog[g]||0)+1;if(c.black)game.gradeLog.black=(game.gradeLog.black||0)+1;
+  {const G=gary();G.run10=g===10?(G.run10||0)+1:0;G.best10=Math.max(G.best10||0,G.run10)}c.slab=true;c.grade=g;c.raw=raw;c.value=r2(raw*GRADE_MULT[eraOf(c)][g]);if(g===10&&Math.random()<BLACK_FROM_GRADING*etbBlackMult())blackify(c);c.graded=Date.now();noteGrade(c);game.gradeLog[g]=(game.gradeLog[g]||0)+1;if(c.black)game.gradeLog.black=(game.gradeLog.black||0)+1;
   collect([c]);checkProgress([c]);save();Feed.post([c]);celebrate(c.black?5:g===10?5:g===9?4:g===8?2:0);if(c.black){flash(.9);FX.burst(260,['#000000','#f5c451','#ffffff'])}if(g===7){Sound.init();Sound.tone(220,.5,'sawtooth',.05,0,90)}
   await modal({icon:c.black?'🖤':g===10?'💎':g===9?'🔥':g===8?'👍':'🤦',title:c.black?'BLACK LABEL!!':`It came back a ${g}!`,html:`<div class="m-card">${slabHTML(c,true)}</div><b style="color:var(--text)">${esc(c.name)}</b><br>${money(raw)} raw → <b style="color:${c.value>=raw?'var(--green)':'var(--red)'}">${money(c.value)}</b>${steveOk?`<p class="garyline">${dimg('steve',36,'🐱')} ${esc(pick(STEVE_FINE))}</p>`:''}${bribe?`<p class="garyline">🥸 ${esc(pick(GARY_BACK[bribe]))}</p>`:''}<div class="roast${g<=7?' bad':''}">${esc(c.black?pick(['BLACK LABEL. Kyle has never seen one. Kyle is shaking.','Black Label. The grader called his mom.','This slab needs its own bodyguard.']):pick(ROAST.grade[g]))}</div>`,buttons:[{label:'Next',primary:true}]})}
  render()}
@@ -1930,7 +1932,7 @@ function makeBounties(){const pool=activePool();if(pool.length<MIN_POOL)return n
  const isMon=n=>{try{return dexOfName(n)>0}catch(e){return false}},names0=Object.entries(counts).filter(([,k])=>k>=4).map(([n])=>n),names=names0.filter(isMon).length?names0.filter(isMon):names0,nm=pick(names.length?names:['Pikachu']);
  list.push({id:'theme',type:'name',match:nm,need:3,have:0,reward:{hit:3,tickets:1,...(cash?{cash}:{})},title:`Pull 3 ${nm} cards`,sub:`Any version, any pack. Kyle is building a ${nm} deck and won't explain why.`});
  const r50=Math.max(50,Math.round(50*f/50)*50),r100=Math.max(100,Math.round(100*f/100)*100),ok=m=>pool.some(c=>c.value>=m),m50=ok(r50)?r50:50,m100=ok(r100)?r100:100;
- const boost=L>=45?{megawhale:1}:L>=30?{whale:1}:{};
+ const boost=L>=60?{leviathan:1,megawhale:1}:L>=50?{leviathan:1}:L>=40?{megawhale:1,whale:1}:L>=30?{whale:1}:{};
  const third=pick([{type:'value',min:m50,title:`Pull a ${moneyS(m50)}+ card`,sub:m50>50?'One card. Kyle has raised his standards.':'One card. Fifty bucks. Make Kyle proud for once.',reward:{chase:2,tickets:1}},{type:'value',min:m100,title:`Pull a ${moneyS(m100)}+ card`,sub:"Go big or go to Wendy's.",reward:{god:1}},{type:'slab10',title:'Pull a Gem Mint 10',sub:'Packs or Slab Grab. Any 10 counts. No 9s, coward.',reward:{slab:2,tickets:1}}]);
  third.reward={...third.reward,...boost,...(cash?{cash}:{})};
  list.push({id:'big',need:1,have:0,...third});return{week:today(),list}}
@@ -1941,7 +1943,7 @@ function bountyCheck(cards){try{ensureBounties()}catch(e){}const B=game.bounty;i
   else if(b.type==='value')b.have=cards.some(c=>c.value>=b.min)?1:b.have;
   else if(b.type==='slab10')b.have=cards.some(c=>c.slab&&c.grade===10)?1:b.have;
   if(b.have>=b.need){b.done=Date.now();grant(b.reward);note({icon:'🎯',fx:4,title:'Bounty complete!',html:`<b style="color:var(--text)">${esc(b.title)}</b><br>${pick(['Kyle is pleased. Rare.','Kyle nodded approvingly.','Kyle would like to know your secret.','Kyle says "about time."'])}<br>Reward: <b style="color:var(--gold)">${rewardText(b.reward)}</b>`,buttons:[{label:'Collect',primary:true}]})}}
- if(B.list.every(b=>b.done)&&!B.allDone){B.allDone=1;grant({god:1});note({icon:'🤠',fx:5,title:'Bounty hunter!',html:`All 3 bounties done today. Kyle throws in a bonus <b style="color:var(--gold)">God Tier spin</b>.`,buttons:[{label:'Yeehaw',primary:true}]})}}
+ if(B.list.every(b=>b.done)&&!B.allDone){B.allDone=1;const bb=game.level>=50?{myth:1}:game.level>=40?{asc:1}:{god:1};grant(bb);note({icon:'🤠',fx:5,title:'Bounty hunter!',html:`All 3 bounties done today. Kyle throws in a bonus <b style="color:var(--gold)">${rewardText(bb)}</b>.`,buttons:[{label:'Yeehaw',primary:true}]})}}
 
 /* ---------- pull generation ---------- */
 // Hot set of the day: one rotation set, picked by date, whose cards show up about twice as often.
@@ -1974,7 +1976,7 @@ function slabOf(c,g,raw,first){const x=inst(c);x.slab=true;x.grade=g;x.raw=r2(ra
 function generate(t,pool){const used=new Set(),out=[],take=c=>{used.add(c.name);const x=inst(c);out.push(x);return x};
  if(t.kind==='eevee')return generateEevee(t,pool);
  if(t.kind==='mystery'){out.push(kyleRoll()?KYLE_CARD():mysteryPull());return out}
- if(t.kind==='whale'){const gp=whalePool();whaleMode=true;try{for(let i=0;i<t.n;i++){const x={...bandPick(gp,t.bands,used)};used.add(x.name);if(t.black&&Math.random()<t.black)blackify(x);out.push(x)}if(!simMode)whaleAssist(t,out)}finally{whaleMode=false}if(!simMode)noteWhale(out);return out}
+ if(t.kind==='whale'){const gp=whalePool();whaleMode=true;try{for(let i=0;i<t.n;i++){const x={...bandPick(gp,t.bands,used)};used.add(x.name);if(t.black&&Math.random()<t.black*etbBlackMult())blackify(x);out.push(x)}if(!simMode||retSim)whaleAssist(t,out)}finally{whaleMode=false}if(!simMode)noteWhale(out);return out}
  if(t.kind==='evo'){const L=pick(evoLines());for(const st of L.stages)out.push(slabOf(pick(st),10,0,false));out.forEach((x,i)=>{const src=L.stages[i].find(c=>c.id===x.id)||x;x.raw=src.value;x.value=r2(src.value*GRADE_MULT[eraOf(x)][10])});return out}
  if(t.id==='booster'&&Math.random()<GOD_ODDS){for(let i=0;i<5;i++)take(bandPick(pool,GOD_BANDS,used));out.god=true;return out}
  if(t.kind==='pack'){const cap=t.first?8:t.vintage?3:1.5;for(let i=0;i<t.bulk;i++)take(kyleRoll()?KYLE_CARD():pickBulk(pool,used,cap));for(const s of t.slots){const x=take(bandPick(pool,SLOTS[s],used));if(t.slabRare&&Math.random()<t.slabRare)gradeIt(x,t.vintage?VINT_GRADES:PACK_GRADES)}}
@@ -1997,7 +1999,8 @@ function trophyCard(t){const c=cardById(t.card),base=c||{id:t.card,name:t.name,s
 const RETURN_WHALE=1, RETURN_ASC=.9;
 // Whale, Mega Whale and Leviathan: every pack is worth at least half of its base value, and 3 weak packs in a row guarantee the next one pays back in full.
 // Both are baked into the price, so this smooths luck without making packs richer. Measured against the pre-tax value, never the Luxury Tax price.
-const WT=new Set(['whale','megawhale','leviathan']),FLOOR_F=.5,PITY_N=3,PITY_WEAK=.8,PITY_G=1;
+const WT=new Set(['whale','megawhale','leviathan','cthulhu']),FLOOR_F=.5,PITY_N=3,PITY_WEAK=.8,PITY_G=1,WHALE_FLOOR=800;
+var retSim=false;
 const pityGet=id=>(game&&game.pity&&game.pity[id])||0;
 function truncBands(bands,min){const b=bands.filter(x=>x[1]>min).map(x=>[Math.max(x[0],min),x[1],x[2]]);return b.length?b:[bands[bands.length-1]]}
 function bandSampler(pool,bands,blackP){const w=luckW(bands),B=bands.map(([mn,mx])=>{const a=pool.filter(x=>x.value>=mn&&x.value<mx).map(x=>({v:x.value,bv:(x.raw||x.value)*GRADE_MULT[eraOf(x)][10]*BLACK_MULT})).sort((p,q)=>p.v-q.v),top=mx>=1e9,cum=[];let t=0;for(const c of a){t+=top?mn/c.v:1;cum.push(t)}return{mn,mx,a,cum}});
@@ -2005,13 +2008,13 @@ function bandSampler(pool,bands,blackP){const w=luckW(bands),B=bands.map(([mn,mx
  return{draw(min){let tot=0;for(let k=0;k<B.length;k++)if(B[k].mx>min)tot+=w[k];if(tot<=0)return 0;let r=Math.random()*tot,k0=0;for(let k=0;k<B.length;k++)if(B[k].mx>min){k0=k;r-=w[k];if(r<=0)break}
   let c=pickIn(B[k0],Math.max(B[k0].mn,min));for(let d=1;!c&&d<B.length;d++)for(const j of[k0-d,k0+d])if(!c&&j>=0&&j<B.length&&B[j].mx>min)c=pickIn(B[j],Math.max(B[j].mn,min));if(!c)return 0;return blackP&&Math.random()<blackP?c.bv:c.v}}}
 function chainMean(gp,t,ref,N=5000){const S=bandSampler(gp,t.bands,t.black),fl=ref*FLOOR_F;let streak=0,tot=0;const lo=a=>a.reduce((m,v,i)=>v<a[m]?i:m,0);
- for(let i=0;i<N;i++){const cs=[];for(let k=0;k<t.n;k++)cs.push(S.draw(0));const lift=g=>{for(let k=0;k<t.n;k++){const sm=sum(cs);if(sm>=g)break;const j=lo(cs),v=S.draw(Math.max(g-(sm-cs[j]),cs[j]));if(v>cs[j])cs[j]=v;else break}};
+ for(let i=0;i<N;i++){const cs=[];for(let k=0;k<t.n;k++)cs.push(S.draw(0));const lift=g=>{for(let k=0;k<t.n;k++){const sm=sum(cs);if(sm>=g)break;const j=lo(cs),v=S.draw(cs[j]+(g-sm)/(t.n-k));if(v>cs[j])cs[j]=v;else break}};
   const pity=streak>=PITY_N;lift(fl);if(pity)lift(ref*PITY_G);
   const sm=sum(cs);tot+=sm;streak=pity?0:(sm<ref*PITY_WEAK?streak+1:0)}
  return tot/N}
-function whaleAssist(t,out){if(!WT.has(t.id)||!t.ref||!out.length)return;const gp=whalePool(),ref=t.ref,fl=ref*FLOOR_F,st=pityGet(t.id),lo=()=>out.reduce((m,c,i)=>c.value<out[m].value?i:m,0);
- const rep=(j,min)=>{const x={...bandPick(gp,truncBands(t.bands,min),new Set(out.map(c=>c.name)))};if(t.black&&Math.random()<t.black)blackify(x);if(x.value>out[j].value)out[j]=x;return x.value>0};
- const lift=g=>{for(let k=0;k<out.length;k++){const sm=sum(out.map(c=>c.value));if(sm>=g)break;const j=lo();rep(j,Math.max(g-(sm-out[j].value),out[j].value))}};
+function whaleAssist(t,out){if(!WT.has(t.id)||!t.ref||!out.length)return;const gp=whalePool(),ref=t.ref,fl=ref*(t.id==='cthulhu'?.2:FLOOR_F),st=t.id==='cthulhu'?0:pityGet(t.id),lo=()=>out.reduce((m,c,i)=>c.value<out[m].value?i:m,0);
+ const rep=(j,min)=>{const x={...bandPick(gp,truncBands(t.bands,min),new Set(out.map(c=>c.name)))};if(t.black&&Math.random()<t.black*etbBlackMult())blackify(x);if(x.value>out[j].value)out[j]=x;return x.value>0};
+ const lift=g=>{for(let k=0;k<out.length;k++){const sm=sum(out.map(c=>c.value));if(sm>=g)break;const j=lo();rep(j,out[j].value+(g-sm)/(out.length-k))}};
  const pity=st>=PITY_N;lift(fl);if(pity){const b4=sum(out.map(c=>c.value));lift(ref*PITY_G);if(sum(out.map(c=>c.value))>b4)out.pity=true}
  const sm=sum(out.map(c=>c.value));(game.pity||(game.pity={}))[t.id]=pity?0:(sm<ref*PITY_WEAK?st+1:0)}
 function bandEV(pool,bands,f=x=>x.value){const bk=bands.map(([mn,mx])=>pool.filter(x=>x.value>=mn&&x.value<mx)),w=luckW(bands),tot=sum(w);
@@ -2019,14 +2022,23 @@ function bandEV(pool,bands,f=x=>x.value){const bk=bands.map(([mn,mx])=>pool.filt
  let ev=0;bands.forEach((_,k)=>{let m=null;for(let d=0;d<bands.length&&m==null;d++)for(const j of d?[k-d,k+d]:[k])if(m==null&&j>=0&&j<bands.length)m=mean(bk[j],bands[j][0],bands[j][1]);ev+=w[k]/tot*(m||0)});return ev}
 function evoLines(){return cached('evo',()=>{const out=[];for(const sid in catalog.data){const cards=catalog.data[sid];for(const line of EVO_LINES){const stages=line.map(n=>cards.filter(c=>c.name===n||c.name.startsWith(n+' ')||c.name.startsWith(n+'-')).sort((a,b)=>b.value-a.value).slice(0,3));if(stages.every(s=>s.length))out.push({setId:sid,line,stages})}}return out})}
 const nice=(v,step,floor)=>Math.max(floor,Math.round(v/step)*step);
-function calibrate(){simMode=true;try{return calibrate0()}finally{simMode=false}}
+const SPIN_FLOOR={asc:.2,myth:.25};
+// Lift the bottom of a band list to a floor. Weight from bands that fall under it moves up, so the odds stay balanced.
+function floorBands(bands,fl){const out=[];let carry=0;for(const[mn,mx,w]of bands){if(mx<=fl){carry+=w;continue}if(mn<fl){const keep=(mx-fl)/(mx-mn);out.push([Math.round(fl/100)*100,mx,w*keep+carry]);carry=w*(1-keep)}else{out.push([mn,mx,w+carry]);carry=0}}
+ if(carry&&out.length)out[out.length-1][2]+=carry;return out.length?out:[bands[bands.length-1]]}
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function calibrate(){simMode=true;const R=Math.random,pity0=typeof game!=='undefined'&&game?game.pity:null;Math.random=mulberry(20261205);try{if(typeof game!=='undefined'&&game)game.pity={};return calibrate0()}finally{Math.random=R;if(typeof game!=='undefined'&&game)game.pity=pity0;simMode=false}}
+// Prices a one-pick tier by actually rolling it (picks, thin-band mixing, Black Label, floor and pity), so the price matches what it really pays.
+function exactMean(t,gp,N){let tot=0;for(let i=0;i<N;i++)tot+=sum(generate(t,[]).map(c=>c.value));return tot/N}
 function calibrate0(){if(!catalog.ready)return;cached('cal',()=>{const gp=whalePool();if(gp.length<50)return 0;
- for(const t of TIERS)if(t.kind==='whale'){let ev;if(t.black>=1)ev=bandEV(gp,t.bands,x=>(x.raw||x.value)*GRADE_MULT[eraOf(x)][10]*BLACK_MULT);else if(t.black){let v=0;const N=240;for(let i=0;i<N;i++){const used=new Set();for(let k=0;k<t.n;k++){const x={...bandPick(gp,t.bands,used)};used.add(x.name);if(Math.random()<t.black)blackify(x);v+=x.value}}ev=v/N/t.n}else ev=bandEV(gp,t.bands);{const ref=ev*t.n;let pr=ref;if(WT.has(t.id)){t.ref=ref;try{const m=chainMean(gp,t,ref);if(m>0)pr=m}catch(e){console.warn('chain',e)}}t.price=nice(pr/RETURN_WHALE,t.id==='cthulhu'?50000:t.id==='leviathan'?10000:t.id==='megawhale'?2500:500,t.id==='cthulhu'?1000000:t.id==='leviathan'?100000:t.id==='megawhale'?15000:3000)}}
+ for(const t of TIERS)if(t.kind==='whale'){let ev;if(t.id==='cthulhu'){retSim=false;t.ref=0;ev=exactMean(t,gp,700)/t.n;const ref=ev*t.n;t.ref=ref;retSim=true;let m=0;try{m=exactMean(t,gp,900)}finally{retSim=false}t.price=nice((m>0?m:ref)/RETURN_WHALE,50000,1000000);continue}if(t.black>=1)ev=bandEV(gp,t.bands,x=>(x.raw||x.value)*GRADE_MULT[eraOf(x)][10]*BLACK_MULT);else if(t.black){let v=0;const N=240;for(let i=0;i<N;i++){const used=new Set();for(let k=0;k<t.n;k++){const x={...bandPick(gp,t.bands,used)};used.add(x.name);if(Math.random()<t.black)blackify(x);v+=x.value}}ev=v/N/t.n}else ev=bandEV(gp,t.bands);{const ref=ev*t.n;let pr=ref;if(WT.has(t.id)){t.ref=ref;try{const m=chainMean(gp,t,ref);if(m>0)pr=m}catch(e){console.warn('chain',e)}}t.price=nice(pr/RETURN_WHALE,t.id==='cthulhu'?50000:t.id==='leviathan'?10000:t.id==='megawhale'?2500:500,t.id==='cthulhu'?1000000:t.id==='leviathan'?100000:t.id==='megawhale'?15000:3000)}}
  {const L=evoLines(),et=tierById('evo');if(L.length&&et){const ev=sum(L.map(l=>sum(l.stages.map(st=>sum(st.map(c=>c.value*GRADE_MULT[eraOf(c)][10]))/st.length))))/L.length;et.price=nice(ev/.92,50,100)}}
  const crate=SEALED.find(d=>d.id==='crate'),wt=tierById('whale');if(crate&&wt)crate.price=wt.price*9;
  const tv=TROPHIES.filter(t=>t.card).map(t=>trophyCard(t).value),avgT=tv.length?sum(tv)/tv.length:0;
- for(const id of ['asc','myth']){const m=MODES[id],base=bandEV(gp,m.bands),blk=bandEV(gp,m.bands,x=>x.raw*GRADE_MULT[eraOf(x)][10]*BLACK_MULT);
-  m.cost=nice((m.trophy*avgT+(1-m.trophy)*((1-m.black)*base+m.black*blk))/RETURN_ASC,id==='myth'?5000:1000,id==='myth'?50000:10000)}
+ for(const id of ['asc','myth']){const m=MODES[id];m.bands0=m.bands0||m.bands.map(b=>b.slice());m.bands=m.bands0.map(b=>b.slice());
+  for(let it=0;it<3;it++){const base=bandEV(gp,m.bands),blk=bandEV(gp,m.bands,x=>x.raw*GRADE_MULT[eraOf(x)][10]*BLACK_MULT);
+   m.cost=nice((m.trophy*avgT+(1-m.trophy)*((1-m.black)*base+m.black*blk))/RETURN_ASC,id==='myth'?5000:1000,id==='myth'?50000:10000);
+   m.bands=floorBands(m.bands0,m.cost*SPIN_FLOOR[id])}}
  return 1})}
 const buyPrice=c=>r2(Math.max(1,c.value*BUY_MARKUP*wealthMult()));
 
@@ -2037,11 +2049,22 @@ function simEV(t,gid,n=500){const pool=packPool(t,gid),keep=pullGid;let v=0;pull
 const packMult=t=>{const m=wealthMult();return t&&t.kind==='whale'&&m>1?Math.min(1.1,1+(m-1)*.05):m};
 function packPrice(t,gid,sync){return r2(packBase(t,gid,sync)*packMult(t))}
 // Set prices are simulated in the background so pages open instantly. Until one is ready, the base price shows.
-var pxStore=new Map(),pxQueue=[],pxBusy=false;
+var pxStore=new Map(),pxQueue=[],pxBusy=false,pxLS=LS.get('pokerip-px-v1',{}),pxIdle=0;
+document.addEventListener('pointerdown',()=>{pxIdle=Date.now()},{passive:true,capture:true});
+const selSig=()=>{let h=0;for(const ch of[...selected].sort().join(','))h=(h*31+ch.charCodeAt(0))>>>0;return h.toString(36)};
 function pxKey(t,gid){return t.id+':'+gid}
-function pxCompute(t,gid){const k=pxKey(t,gid);if(pxStore.has(k))return pxStore.get(k);const bk='base:'+t.id;let base=pxStore.get(bk);if(base==null){base=simEV(t,null,250);pxStore.set(bk,base)}const mine=simEV(t,gid,250);let v=t.price;if(base&&mine){const p=mine*t.price/base,step=p<100?5:p<1000?25:100;v=Math.max(5,Math.round(p/step)*step)}pxStore.set(k,v);return v}
-function pxPump(){if(pxBusy||!pxQueue.length)return;pxBusy=true;setTimeout(()=>{const[t,gid]=pxQueue.shift();try{pxCompute(t,gid)}catch(e){}pxBusy=false;if(pxQueue.length)pxPump();else if(currentView==='collect'&&collectSet)render()},30)}
-function packBase(t,gid,sync){if(!gid||!['pack','single'].includes(t.kind)||!poolReady(t,gid)||!poolReady(t,null))return t.price;const k=pxKey(t,gid);if(pxStore.has(k))return pxStore.get(k);if(sync)return pxCompute(t,gid);if(!pxQueue.some(([a,b])=>a===t&&b===gid)){pxQueue.push([t,gid]);pxPump()}return t.price}
+const pxPKey=(t,gid)=>(gid==null?'base:'+t.id:pxKey(t,gid))+':'+Math.round(t.price)+':'+selSig();
+function pxGetLS(t,gid){const e=pxLS[pxPKey(t,gid)];return e&&Date.now()-e[1]<3*864e5?e[0]:null}
+function pxPutLS(t,gid,v){pxLS[pxPKey(t,gid)]=[v,Date.now()];const ks=Object.keys(pxLS);if(ks.length>600)ks.sort((a,b)=>pxLS[a][1]-pxLS[b][1]).slice(0,150).forEach(k=>delete pxLS[k]);LS.set('pokerip-px-v1',pxLS)}
+function pxBaseOf(t){const bk='base:'+t.id;let b=pxStore.get(bk);if(b==null){b=pxGetLS(t,null);if(b!=null)pxStore.set(bk,b)}return b}
+function pxFinish(t,gid,base,mine){let v=t.price;if(base&&mine){const p=mine*t.price/base,step=p<100?5:p<1000?25:100;v=Math.max(5,Math.round(p/step)*step)}pxStore.set(pxKey(t,gid),v);pxPutLS(t,gid,v);return v}
+function pxCompute(t,gid){const k=pxKey(t,gid);if(pxStore.has(k))return pxStore.get(k);const c=pxGetLS(t,gid);if(c!=null){pxStore.set(k,c);return c}
+ let base=pxBaseOf(t);if(base==null){base=simEV(t,null,150);pxStore.set('base:'+t.id,base);pxPutLS(t,null,base)}return pxFinish(t,gid,base,simEV(t,gid,150))}
+async function simEVAsync(t,gid,n,slice=10){const pool=packPool(t,gid);let v=0,done=0;while(done<n){while(Date.now()-pxIdle<800)await sleep(250);const m=Math.min(slice,n-done),keep=pullGid;pullGid=gid;simMode=true;try{for(let i=0;i<m;i++)v+=sum(generate(t,pool).map(c=>c.value))}finally{pullGid=keep;simMode=false}done+=m;await sleep(20)}return v/n}
+async function pxComputeAsync(t,gid){const k=pxKey(t,gid);if(pxStore.has(k))return;const c=pxGetLS(t,gid);if(c!=null){pxStore.set(k,c);return}const t0=performance.now();
+ let base=pxBaseOf(t);if(base==null){base=await simEVAsync(t,null,200);pxStore.set('base:'+t.id,base);pxPutLS(t,null,base)}pxFinish(t,gid,base,await simEVAsync(t,gid,200));if(typeof PERF!=='undefined')perfPush(PERF.px,{k,ms:Math.round(performance.now()-t0)},8)}
+function pxPump(){if(pxBusy||!pxQueue.length)return;pxBusy=true;setTimeout(async()=>{const[t,gid]=pxQueue.shift();try{await pxComputeAsync(t,gid)}catch(e){}pxBusy=false;if(pxQueue.length)pxPump();else if(currentView==='collect'&&collectSet)render()},250)}
+function packBase(t,gid,sync){if(!gid||!['pack','single'].includes(t.kind)||!poolReady(t,gid)||!poolReady(t,null))return t.price;const k=pxKey(t,gid);if(pxStore.has(k))return pxStore.get(k);const c=pxGetLS(t,gid);if(c!=null){pxStore.set(k,c);return c}if(sync)return pxCompute(t,gid);if(!pxQueue.some(([a,b])=>a===t&&b===gid)){pxQueue.push([t,gid]);pxPump()}return t.price}
 
 /* Whale + Mega Whale: fixed prices, and the odds are tuned so you get back about 95% on average with more mid-size hits. */
 const WHALE_FIXED={whale:16500,megawhale:50000},WHALE_RETURN=.95;
@@ -2097,7 +2120,7 @@ function ripLabel(t,gid,named){const lock=!unlocked(t),ready=poolReady(t,gid),co
 const miniArt=t=>{const a=tierArt(t),st=t.stamp||tierStamp(t);return `<div class="mini-art${t.kind==='single'?' single':''}" style="--ar:${a.ar};--tint:${(t.tint||tierTint(t))}"><img src="${a.src}" alt="" draggable="false">${st?`<span class="pk-stamp${st==='?'?' q':''}">${st}</span>`:''}</div>`};
 function packCard(t){if(t.id==='eevee'&&!eeveeReady())return `<article class="pack" style="--accent:${t.color}"><div class="pack-head"><span class="tier">${t.tag}</span></div><div class="pack-art">${miniArt(t)}</div><h3>${t.name}</h3><p>Every Eevee and Eeveelution card ever made. One quick download and the pack is ready.</p><div class="pack-price">🐾</div><button class="buy" data-action="eevee-dl" ${eeveeLoading?'disabled':''}>${eeveeLoading?'Downloading…':'Download Eevee cards'}</button></article>`;const{label,dis}=ripLabel(t),lock=!unlocked(t);
  const chip=t.slab===1?'🏅 ALWAYS GRADED':t.slab?`🏅 ${Math.round(t.slab*100)}% SLAB CHANCE`:t.slabRare?`🏅 ${Math.round(t.slabRare*100)}% SLAB CHANCE`:'';
- return `<article class="pack${lock?' locked':''}" style="--accent:${t.color}"><div class="pack-head"><span class="tier">${t.tag}</span><button class="odds-btn" data-action="odds" data-tier="${t.id}">Odds</button></div><div class="pack-art">${miniArt(t)}</div><h3>${t.name}</h3><p>${t.blurb}</p>${chip?`<span class="slab-chip">${chip}</span>`:''}${WT.has(t.id)&&t.ref?`<span class="slab-chip">🛡️ PACK WORTH ${moneyS(Math.round(t.ref*FLOOR_F))}+ GUARANTEED${pityGet(t.id)?` · 🍀 LUCK ${pityGet(t.id)}/${PITY_N}`:''}</span>`:''}<div class="pack-price">${money(packPrice(t))}</div><button class="buy" data-action="buy" data-tier="${t.id}" ${dis?'disabled':''}>${label}</button></article>`}
+ return `<article class="pack${lock?' locked':''}" style="--accent:${t.color}"><div class="pack-head"><span class="tier">${t.tag}</span><button class="odds-btn" data-action="odds" data-tier="${t.id}">Odds</button></div><div class="pack-art">${miniArt(t)}</div><h3>${t.name}</h3><p>${t.blurb}${spotLine(t)}</p>${chip?`<span class="slab-chip">${chip}</span>`:''}${WT.has(t.id)&&t.ref?`<span class="slab-chip">🛡️ PACK WORTH ${moneyS(Math.round(t.ref*FLOOR_F))}+ GUARANTEED${pityGet(t.id)?` · 🍀 LUCK ${pityGet(t.id)}/${PITY_N}`:''}</span>`:''}<div class="pack-price">${money(packPrice(t))}</div><button class="buy" data-action="buy" data-tier="${t.id}" ${dis?'disabled':''}>${label}</button></article>`}
 function renderGrades(){const el=$('#gradesBack');if(!el)return;const r=gradesReady().length,out=gradingCards().length;
  el.innerHTML=r?`<div class="daily ready grades"><div><b>📬 Your grades are back! (${r})</b><span>Moment of truth. Kyle already peeked.</span></div><button class="primary" data-action="grades-reveal">Reveal</button></div>`:''}
 function grailHTML(){const g=game.grail;if(!g)return `<button class="daily grail" data-action="grail-pick"><div><b>⭐ Grail Quest</b><span>Pick a dream card. Every pack you rip fills a meter toward a shot at it.</span></div><span class="chev">›</span></button>`;
@@ -2129,7 +2152,7 @@ function renderRotation(){const pool=activePool(),nl=[...selected].filter(id=>ca
  const sel=$('#setPicker');if(document.activeElement!==sel){const groups=new Map();for(const s of catalog.sets){if(selected.has(s.id))continue;const g=s.series||'Other';if(!groups.has(g))groups.set(g,[]);groups.get(g).push(s)}
   sel.disabled=catalog.offline;sel.innerHTML='<option value="">Add a Pokémon set…</option>'+[...groups].map(([g,ss])=>`<optgroup label="${esc(g)}">${ss.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}${s.releaseDate?` (${esc(String(s.releaseDate).slice(0,4))})`:''}</option>`).join('')}</optgroup>`).join('')}}
 var binderQ='';
-function binderList(){const cb=binderById(openBinder);let a=cb?binderCards(cb):game.owned.slice();if(binderFilter==='hits')a=a.filter(c=>c.value>=10);if(binderFilter==='slabs')a=a.filter(c=>c.slab);if(binderFilter==='raw')a=a.filter(c=>!c.slab);if(binderFilter==='vintage')a=a.filter(c=>isVintage(c.setId));if(binderFilter==='vault')a=a.filter(c=>c.vault);if(binderQ){const ws=binderQ.split(/\s+/).filter(Boolean);a=a.filter(c=>{const h=`${c.name} ${c.setName||''} ${c.rarity||''} ${c.num||''} ${c.dex?'#'+c.dex:''} ${c.slab?'psa '+c.grade+' graded slab':''} ${c.black?'black label':''}`.toLowerCase();return ws.every(w=>h.includes(w))})}let s=$('#binderSort').value;if(s==='mine'&&!cb)s='new';if(s==='mine'){const sl=slotsOf(cb),ix=new Map(sl.map((u,i)=>[u,i]));a.sort((x,y)=>ix.get(x.uid)-ix.get(y.uid))}else if(s==='dex')a.sort(dexSort);else if(s==='value')a.sort((x,y)=>y.value-x.value);else if(s==='name')a.sort((x,y)=>x.name.localeCompare(y.name)||(x.setName||'').localeCompare(y.setName||'')||numKey(x.num)[0].localeCompare(numKey(y.num)[0])||numKey(x.num)[1]-numKey(y.num)[1]||String(x.num).localeCompare(String(y.num))||(y.value||0)-(x.value||0));else a.sort((x,y)=>(y.at||0)-(x.at||0));return a}
+function binderList(){const cb=binderById(openBinder);let a=cb?binderCards(cb):game.owned.filter(c=>!c.fav);if(binderFilter==='hits')a=a.filter(c=>c.value>=10);if(binderFilter==='slabs')a=a.filter(c=>c.slab);if(binderFilter==='raw')a=a.filter(c=>!c.slab);if(binderFilter==='vintage')a=a.filter(c=>isVintage(c.setId));if(binderFilter==='vault')a=a.filter(c=>c.vault);if(binderQ){const ws=binderQ.split(/\s+/).filter(Boolean);a=a.filter(c=>{const h=`${c.name} ${c.setName||''} ${c.rarity||''} ${c.num||''} ${c.dex?'#'+c.dex:''} ${c.slab?'psa '+c.grade+' graded slab':''} ${c.black?'black label':''}`.toLowerCase();return ws.every(w=>h.includes(w))})}let s=$('#binderSort').value;if(s==='mine'&&!cb)s='new';if(s==='mine'){const sl=slotsOf(cb),ix=new Map(sl.map((u,i)=>[u,i]));a.sort((x,y)=>ix.get(x.uid)-ix.get(y.uid))}else if(s==='dex')a.sort(dexSort);else if(s==='value')a.sort((x,y)=>y.value-x.value);else if(s==='name')a.sort((x,y)=>x.name.localeCompare(y.name)||(x.setName||'').localeCompare(y.setName||'')||numKey(x.num)[0].localeCompare(numKey(y.num)[0])||numKey(x.num)[1]-numKey(y.num)[1]||String(x.num).localeCompare(String(y.num))||(y.value||0)-(x.value||0));else a.sort((x,y)=>(y.at||0)-(x.at||0));return a}
 function tile(c,i,action='view-card'){if(selMode&&currentView==='binder'&&action==='view-card')action='sel-toggle';const lvl=vt(c.value),tag=c.black?'BLACK LABEL':c.slab?`${c.first?'1ST ED · ':''}GRADED ${c.grade}`:c.first?'1ST EDITION':lvl>=3?'HIT':'';
  return `<button class="tile lvl${lvl}${c.vault?' vaulted':''}${selMode&&selSet.has(c.uid)?' picked':''}" data-action="${action}" data-i="${i}" style="--glow:${GLOW[lvl]}">${action==='sel-toggle'?`<span class="selmark">${selSet.has(c.uid)?'✓':''}</span>`:''}<div class="tile-img${c.slab?' is-slab':''}">${c.vault?'<span class="tile-cnt">★</span>':''}${c.keep?'<span class="tile-keep">♥</span>':''}${tag?`<span class="tile-tag">${tag}</span>`:''}${imgTag(c)}</div><div class="tile-name">${esc(c.name)}</div><div class="tile-foot"><span>${esc(c.setName||'')}</span><b>${money(c.value)}</b></div></button>`}
 const pagerHTML=(act,p,n)=>`<div class="pager"><button class="smallbtn" data-action="${act}" data-d="-1" ${p?'':'disabled'}>‹ Prev</button><span>Page ${p+1} / ${n}</span><button class="smallbtn" data-action="${act}" data-d="1" ${p<n-1?'':'disabled'}>Next ›</button></div>`;
@@ -2179,7 +2202,7 @@ function renderSetDetail(){const gid=collectSet,d=groupDef(gid),el=$('#setDetail
  el.innerHTML=`${back}<div class="eyebrow">Master set</div><h1 class="title">${esc(d.name)}</h1><p class="sub">${esc(d.note||(vint?'Every card in this WOTC set':'Every card in the set'))}. Finish it for ${rewardText(setReward(gid))}${MASTER.some(m=>m.id===gid)?' plus a trophy':''}.${done?' ✅ Claimed.':''}</p>
  <div class="panel feat"><div class="feat-top"><b>${have} / ${cards.length}</b><span class="muted">${missing.length?`${moneyS(sum(missing.map(buyPrice)))} to buy the rest`:'Complete!'}</span></div><div class="prog"><i style="width:${cards.length?have/cards.length*100:0}%"></i></div>
  <div class="muted" style="font-size:12px">Every card you pull or buy counts forever, even if you sell it later.</div></div>
- <div class="section-head"><h2>Rip from this set</h2><span class="muted" style="font-size:12px">Cards you're missing show up 3x as often</span><div class="seg">${qtySegHTML()}</div></div>
+ <div class="section-head" style="flex-wrap:wrap;gap:8px"><h2 style="white-space:nowrap">Rip from this set</h2><div class="seg">${qtySegHTML()}</div>${missing.length?`<span class="muted" style="font-size:12px;flex-basis:100%">Cards you're missing show up 3x as often</span>`:''}</div>
  <div class="setrips">${tiers.map(t=>{const{label,dis}=ripLabel(t,gid,true);return `<button class="buy" style="--accent:${t.color};min-height:52px" data-action="buy" data-tier="${t.id}" data-g="${esc(gid)}" ${dis?'disabled':''}>${label}</button>`}).join('')}</div>
  <div class="toolbar" style="margin-top:18px"><div class="seg">${['all','missing','owned'].map(f=>`<button data-action="set-filter" data-f="${f}" class="${setFilter===f?'on':''}">${f==='owned'?'Collected':f[0].toUpperCase()+f.slice(1)}${f==='missing'?` (${missing.length})`:''}</button>`).join('')}</div></div>
  <div class="gridcards">${setCache.map((c,i)=>setTile(c,i,counts.get(c.id)||0)).join('')||`<div class="empty" style="grid-column:1/-1">${setFilter==='missing'?'Nothing missing. Nice.':'None yet.'}</div>`}</div>`}
@@ -2225,7 +2248,7 @@ function renderStats(){renderHustle();$('#luxBox').innerHTML=luxHTML();const nw=
  {const got=MILESTONES.filter(m=>game.miles[m.id]);$('#badges').innerHTML=`<button class="bstrip" data-action="badges">${got.length?got.map(m=>`<span title="${esc(m.name)}">${m.icon}</span>`).join(''):'<span style="font-size:14px;color:var(--muted)">No badges yet. Go do something embarrassing.</span>'}<small>See all ›</small></button>`}
  $('#bestPulls').innerHTML=statsBest.length?statsBest.map((c,i)=>tile(c,i,'view-best')).join(''):'<div class="empty" style="grid-column:1/-1">Your best pulls will show up here.</div>';
  $('#recentRips').innerHTML=game.history.length?game.history.slice(0,5).map(histRow).join(''):'<div class="empty">Rip a pack and your pulls will show up here.</div>';
- $('#settings').innerHTML=`${Cloud.on?`<button class="smallbtn" data-action="account">${Cloud.s?`👤 ${esc(Cloud.name)} · Account`:'👤 Log in to save'}</button>`:''}<button class="smallbtn" data-action="guide">📖 How to play</button><button class="smallbtn" data-action="sound">${Sound.on?'🔊 Sound on':'🔇 Sound off'}</button>${game.beat?'<button class="smallbtn" data-action="prestige" style="color:var(--gold)">⭐ Prestige</button>':''}<button class="smallbtn" data-action="bailout">💸 I need more money</button>`;
+ $('#settings').innerHTML=`${Cloud.on?`<button class="smallbtn" data-action="account">${Cloud.s?`👤 ${esc(Cloud.name)} · Account`:'👤 Log in to save'}</button>`:''}<button class="smallbtn" data-action="guide">📖 How to play</button><button class="smallbtn" data-action="sound">${Sound.on?'🔊 Sound on':'🔇 Sound off'}</button><button class="smallbtn" data-action="bailout">💸 I need more money</button>`;
  $('#boardWrap').hidden=!Cloud.on;if(Cloud.on){$('#boardSeg').innerHTML=[['nw','💰 Net worth'],...CS_TABS,['best','🔥 Best pull'],['shame','🤡 Shame']].map(([k,l])=>`<button data-action="board-tab" data-t="${k}" class="${boardTab===k?'on':''}">${l}</button>`).join('');loadBoard()}}
 let boardTab='nw';
 async function loadBoard(force){const el=$('#board'),t=boardTab;if(!el)return;Cloud.lb=Cloud.lb||{};Cloud.lbAt=Cloud.lbAt||{};const have=Cloud.lb[t];el.innerHTML=have?boardHTML(have,t):'<div class="empty">Loading…</div>';
@@ -2389,7 +2412,7 @@ let spinning=false;
 function prizeFor(mode){if(mode==='daily')mode=dailyWheel();const m=MODES[mode];
  if(mode==='std')return gradeIt(inst(bandPick(activePool(),GRAB_BANDS,new Set())),GRAB_GRADES);
  if(m.trophy&&Math.random()<m.trophy){const open=TROPHIES.filter(t=>t.card&&!game.trophies[t.id]);if(open.length)return trophyCard(pick(open))}
- whaleMode=true;let x;try{x={...bandPick(gradedPool(m.src),m.bands,new Set())}}finally{whaleMode=false}if(m.black&&Math.random()<m.black)blackify(x);return x}
+ whaleMode=true;let x;try{x={...bandPick(gradedPool(m.src),m.bands,new Set())}}finally{whaleMode=false}if(m.black&&Math.random()<m.black*etbBlackMult())blackify(x);return x}
 function decoyFor(mode){if(mode==='daily')mode=dailyWheel();const m=MODES[mode];if(mode==='std')return gradeIt(inst(bandPick(activePool(),DECOY_BANDS,new Set())),GRAB_GRADES);
  if((mode==='god'||mode==='asc'||mode==='myth')&&Math.random()<.05)return trophyCard(pick(TROPHIES.filter(t=>t.card)));return bandPick(gradedPool(m.src),m.decoy,new Set())}
 const reelItem=c=>{const lvl=vt(c.value);return `<div class="ritem${c.black?' bl':''}" style="--glow:${GLOW[lvl]}"><div class="ritem-label"><span>${c.black?'BLACK LABEL':c.first?'1ST ED':'GRADED'}</span><span>${c.grade}</span></div>${imgTag(c,false,true)}<div class="ritem-val">${moneyS(c.value)}</div></div>`};
@@ -2842,18 +2865,33 @@ function charmTick(){clearInterval(charmTimer);const el=()=>$('#charmPill');cons
 function charmGradeWeights(c){if(!c.charmed)return SUBMIT_GRADES.map(x=>x[1]);const w=SUBMIT_GRADES.map(x=>x[1]),move=(w[0]+w[1])*.2;w[0]*=.8;w[1]*=.8;w[2]+=move*.65;w[3]+=move*.35;return w}
 
 /* ---------- Prestige: finish a completed set again, all graded 9 or 10 ---------- */
-const PRESTIGE_REWARD={cash:50000,tickets:15};
-function bestGrades(){const m=new Map();for(const c of game.owned)if(c.slab&&!c.grading){const g=c.grade||0;if(g>(m.get(c.id)||0))m.set(c.id,g)}return m}
-function prestigeProgress(gid,bg){const cards=groupCards(gid);return{have:cards.filter(c=>(bg.get(c.id)||0)>=9).length,total:cards.length}}
+// Set prestige: every card in a finished set graded 9 or 10 at some point. Selling the slab later does not matter, like collecting.
+// 100+ card sets pay $750,000 (+$5,000 per card past 100). Smaller sets pay in proportion. Every card a 10 adds 60% on top ($1.2M on a 100-card set).
+// One payout a day, so a cheap set can't be farmed in an afternoon.
+const PRESTIGE_MIN=5,PRESTIGE_COOL=20*36e5;
+const prestigeBase=n=>Math.round(Math.max(50000,750000*Math.min(1,n/100)+5000*Math.max(0,n-100))/1000)*1000;
+const prestigeTen=n=>Math.round(prestigeBase(n)*.6/1000)*1000;
+const prestigeTix=n=>n>=100?30:n>=50?20:10;
+function noteGrade(c){if(!c||!c.slab||!c.id||c.fav||c.mg)return;const m=game.gradeBest||(game.gradeBest={}),g=c.grade||0;if(g>(m[c.id]||0))m[c.id]=g}
+function bestGrades(){const m=new Map(Object.entries(game.gradeBest||{}));for(const c of game.owned)if(c.slab&&!c.grading){const g=c.grade||0;if(g>(m.get(c.id)||0))m.set(c.id,g)}return m}
+function prestigeProgress(gid,bg){const cards=groupCards(gid);return{have:cards.filter(c=>(bg.get(c.id)||0)>=9).length,tens:cards.filter(c=>(bg.get(c.id)||0)>=10).length,total:cards.length}}
 var prestigeAt=0;
-function prestigeScan(force){if(!force&&Date.now()-prestigeAt<4000)return;prestigeAt=Date.now();const done=Object.keys(game.sets||{}).filter(g=>game.sets[g].done&&groupLoaded(g));if(!done.length)return;
- const bg=bestGrades();game.prestiged=game.prestiged||{};
- for(const g of done){if(game.prestiged[g])continue;const p=prestigeProgress(g,bg);if(p.total>=5&&p.have===p.total){game.prestiged[g]=Date.now();game.prestige=Object.keys(game.prestiged).length;game.cash=r2(game.cash+PRESTIGE_REWARD.cash);game.tickets+=PRESTIGE_REWARD.tickets;
-  const d=groupDef(g);note({icon:'⭐',fx:5,title:`${esc(d.name)} PRESTIGED`,html:`Every card in ${esc(d.name)} is graded 9 or 10. That's ${p.total} slabs. Kyle is speechless. Johnny is googling "how to grade cards."<br><br>Reward: <b style="color:var(--gold)">${money(PRESTIGE_REWARD.cash)} + ${PRESTIGE_REWARD.tickets} 🎟</b> and a ⭐ next to your name.`,buttons:[{label:'⭐ Bow',primary:true}]})}}}
-function prestigeHTML(){const done=Object.keys(game.sets||{}).filter(g=>game.sets[g].done);if(!done.length)return '';const bg=bestGrades();
- const rows=done.map(g=>{if(!groupLoaded(g))return `<div class="prow"><span><b>${esc(groupDef(g).name)}</b><small>Open this set once to load it</small></span></div>`;const p=prestigeProgress(g,bg),star=game.prestiged&&game.prestiged[g];
-  return `<div class="prow${star?' star':''}"><span><b>${star?'⭐ ':''}${esc(groupDef(g).name)}</b><small>${star?'Prestiged. Every card graded 9+.':`${p.have} / ${p.total} graded 9 or 10`}</small><span class="prog"><i style="width:${p.total?p.have/p.total*100:0}%"></i></span></span></div>`}).join('');
- return `<div class="section-head"><h2>⭐ Prestige</h2><span class="muted">${Object.keys(game.prestiged||{}).length} / ${done.length}</span></div><p class="muted" style="font-size:12px;margin:-4px 0 8px">Finished a set? Now own every card in it as a 9 or 10 slab. Reward: ${money(PRESTIGE_REWARD.cash)} + ${PRESTIGE_REWARD.tickets} 🎟.</p><div class="panel prestige">${rows}</div>`}
+function prestigeScan(force){if(!force&&Date.now()-prestigeAt<4000)return;prestigeAt=Date.now();for(const c of game.owned)noteGrade(c);
+ const done=Object.keys(game.sets||{}).filter(g=>game.sets[g].done&&groupLoaded(g));if(!done.length)return;
+ const bg=bestGrades(),P=game.prestiged=game.prestiged||{},T=game.prestigeTen||(game.prestigeTen={}),Sn=game.prestigeSeen||(game.prestigeSeen={});
+ // Sets that already prestiged under the old rules, and any set already all 10s the first time we look: no back pay for those.
+ for(const g of done){if(Sn[g])continue;Sn[g]=1;const p=prestigeProgress(g,bg);if(P[g]&&p.total>=PRESTIGE_MIN&&p.tens===p.total)T[g]=1}
+ if(Date.now()<(game.prestigeNext||0))return;
+ for(const g of done){const p=prestigeProgress(g,bg);if(p.total<PRESTIGE_MIN)continue;const d=groupDef(g),n=p.total;
+  if(!P[g]&&p.have===p.total){P[g]=Date.now();game.prestige=Object.keys(P).length;const cash=prestigeBase(n),tix=prestigeTix(n);game.cash=r2(game.cash+cash);game.tickets+=tix;game.prestigeNext=Date.now()+PRESTIGE_COOL;
+   note({icon:'⭐',fx:5,title:`${esc(d.name)} PRESTIGED`,html:`Every card in ${esc(d.name)} has been graded 9 or 10. That's ${n} slabs. Kyle is speechless. Johnny is googling "how to grade cards."<br><br>Reward: <b style="color:var(--gold)">${money(cash)} + ${tix} 🎟</b> and a ⭐ next to your name.${p.tens===p.total?'':`<br><span class="muted" style="font-size:12px">Make every one a 10 for another ${money(prestigeTen(n))}.</span>`}`,buttons:[{label:'⭐ Bow',primary:true}]});if(p.tens===p.total)T[g]=0;return}
+  if(P[g]&&!T[g]&&p.tens===p.total){T[g]=Date.now();const cash=prestigeTen(n),tix=prestigeTix(n);game.cash=r2(game.cash+cash);game.tickets+=tix;game.prestigeNext=Date.now()+PRESTIGE_COOL;
+   note({icon:'🌟',fx:5,title:`${esc(d.name)}: ALL 10s`,html:`Every card in ${esc(d.name)} has been a Gem Mint 10. Doug has questions. Kyle has a chair for you.<br><br>Reward: <b style="color:var(--gold)">${money(cash)} + ${tix} 🎟</b>`,buttons:[{label:'🌟 Bow',primary:true}]});return}}}
+function prestigeHTML(){const done=Object.keys(game.sets||{}).filter(g=>game.sets[g].done);if(!done.length)return '';const bg=bestGrades(),P=game.prestiged||{},T=game.prestigeTen||{};
+ const wait=Math.max(0,(game.prestigeNext||0)-Date.now());
+ const rows=done.map(g=>{if(!groupLoaded(g))return `<div class="prow"><span><b>${esc(groupDef(g).name)}</b><small>Open this set once to load it</small></span></div>`;const p=prestigeProgress(g,bg),star=P[g],ten=T[g],n=p.total;
+  return `<div class="prow${star?' star':''}"><span><b>${ten?'🌟 ':star?'⭐ ':''}${esc(groupDef(g).name)}</b><small>${ten?'Every card has been a 10.':star?`Prestiged. ${p.tens} / ${n} have been 10s. All 10s pays ${money(prestigeTen(n))} more.`:`${p.have} / ${n} graded 9 or 10 · pays ${money(prestigeBase(n))}`}</small><span class="prog"><i style="width:${n?(star?p.tens:p.have)/n*100:0}%"></i></span></span></div>`}).join('');
+ return `<div class="section-head"><h2>⭐ Prestige</h2><span class="muted">${Object.keys(P).length} / ${done.length}</span></div><p class="muted" style="font-size:12px;margin:-4px 0 8px">Finished a set? Grade every card in it a 9 or 10. It counts even if you sell the slab later. 100+ card sets pay ${money(750000)}, and making every card a 10 pays 60% more. One payout a day.${wait?` Next payout in ${Math.ceil(wait/36e5)}h.`:''}</p><div class="panel prestige">${rows}</div>`}
 
 /* ---------- Collection stats (score, 10s, Black Labels, sets) ---------- */
 function collectionStats(){const tens=game.owned.filter(c=>c.slab&&c.grade===10&&!c.black).length,blacks=game.owned.filter(c=>c.black).length,sets=Object.values(game.sets||{}).filter(s=>s.done).length,uniq=Object.keys(game.dex||{}).length,pr=Object.keys(game.prestiged||{}).length;
@@ -3171,8 +3209,13 @@ function luxHTML(){const m=wealthMult();if(m<=1)return '';return `<div class="lu
 var copyCache={key:'',map:new Map()};
 function copiesOf(id){const k=game.owned.length+':'+(game.owned[game.owned.length-1]||{}).uid;if(copyCache.key!==k){const m=new Map();for(const c of game.owned)m.set(c.id,(m.get(c.id)||0)+1);copyCache={key:k,map:m}}return copyCache.map.get(id)||0}
 var whaleMode=false;
-function varietyW(c){if(simMode||c.value<300)return 1;let w=1/Math.pow(1+copiesOf(c.id),1.5);if(whaleMode&&(game.whaleRecent||[]).includes(c.id))w*=.08;return w}
-function noteWhale(cards){const r=game.whaleRecent||(game.whaleRecent=[]);for(const c of cards)r.unshift(c.id);r.length=Math.min(r.length,24)}
+function varietyW(c){if(simMode||c.value<300)return 1;let w=1/Math.pow(1+copiesOf(c.id),2);if(whaleMode){const i=(game.whaleRecent||[]).indexOf(c.id);if(i>=0)w*=i<6?.03:i<16?.15:.4;if(spotIds().has(c.id))w*=3}return w}
+// Daily spotlight: ten big cards, picked by date, that show up about 3x as often in Whale-style packs.
+function spotIds(){const d=today();return cached('spot:'+d,()=>{const ids=[...new Set(whalePool().filter(c=>c.value>=WHALE_FLOOR&&c.value<60000).map(c=>c.id))].sort(),out=new Set();if(!ids.length)return out;let h=0;for(const ch of d)h=(h*31+ch.charCodeAt(0))>>>0;for(let k=0;k<Math.min(10,ids.length);k++){h=(Math.imul(h,1103515245)+12345)>>>0;out.add(ids[h%ids.length])}return out})}
+function spotLine(t){if(!WT.has(t.id)||t.id==='cthulhu'||!LEGENDS.ready)return '';try{const n=[...spotIds()].slice(0,3).map(id=>{const c=cardById(id);return c?c.name:null}).filter(Boolean);return n.length?`<br><small style="color:var(--gold)">🔦 Spotlight today: ${esc(n.join(', '))}</small>`:''}catch(e){return ''}}
+// Every closed ETB you hold nudges your Black Label odds up 2.5% (max +50%).
+const etbBlackMult=()=>simMode?1:1+Math.min(.5,.025*(typeof etbHeld==='function'?etbHeld():0));
+function noteWhale(cards){const r=game.whaleRecent||(game.whaleRecent=[]);for(const c of cards)r.unshift(c.id);r.length=Math.min(r.length,40)}
 
 /* ---------- Black Label trophy hints ---------- */
 TROPHIES2.forEach(t=>{if(/^t2-bl-/.test(t.id))t.hint='Grade your own copy (every 10 has a 6% Black Label chance) or hit it in a Leviathan.'});
@@ -3253,7 +3296,7 @@ async function loadLegends(){if(LEGENDS.busy)return;LEGENDS.busy=true;try{const 
  if(catalog.offline){if(c&&c.cards){LEGENDS.cards=c.cards;LEGENDS.ready=c.cards.length>=60;invalidatePool()}return}
  const out=[];for(let i=0;i<LEGEND_IDS.length;i+=40){const q=LEGEND_IDS.slice(i,i+40).map(id=>`id:${id}`).join(' OR ');try{const p=new URLSearchParams({q,pageSize:'250',select:'id,name,number,rarity,subtypes,supertype,images,tcgplayer,set'});const b=await getJSON(`${API}/cards?${p}`,60000);for(const r of b.data||[])if(r.images&&r.set)out.push(compact(r,r.set.id,r.set.name))}catch(e){}await sleep(200)}
  if(out.length>=60){LEGENDS.cards=out;LEGENDS.ready=true;cachePut('pokerip-legends-v1',{at:Date.now(),cards:out});invalidatePool()}}finally{LEGENDS.busy=false}}
-const whalePool=()=>LEGENDS.ready?cached('whalepool',()=>{const a=gradedPool('legends'),ids=new Set(a.map(c=>c.id+'|'+c.grade+'|'+!!c.first));return a.concat(gradedPool('all').filter(c=>c.value>=1500&&!ids.has(c.id+'|'+c.grade+'|'+!!c.first)))}):gradedPool('all');
+const whalePool=()=>LEGENDS.ready?cached('whalepool',()=>{const a=gradedPool('legends'),ids=new Set(a.map(c=>c.id+'|'+c.grade+'|'+!!c.first));return a.concat(gradedPool('all').filter(c=>c.value>=WHALE_FLOOR&&!ids.has(c.id+'|'+c.grade+'|'+!!c.first)))}):gradedPool('all');
 
 /* ---------- Sealed Vault raffle ---------- */
 // Entries escrow the price. Each Monday, every item that had entries gets one random winner. Losers are refunded.
@@ -3270,7 +3313,7 @@ async function raffleSync(){if(!Cloud.on||!Cloud.s)return;const[entries,claims]=
  for(const it of sealedReleased()){if(claimed.has(it[0]))continue;const w=drawFor(it[0],entries);if(!w)continue;try{await Cloud.req('/rest/v1/sealed_claims',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({item:it[0],user_id:w.user_id,username:w.username,price:w.price})})}catch(e){}}
  const fresh=await loadSealed(true),by=new Map(fresh.map(c=>[c.item,c]));
  for(const[id,r]of Object.entries(raffle())){if(r.done)continue;const c=by.get(id);if(!c)continue;const it=SEALED_ITEMS.find(x=>x[0]===id);r.done=true;
-  if(c.user_id===Cloud.user){(game.shelf||(game.shelf=[])).push({id,name:it[1],price:r.price,at:Date.now()});save();FX.burst(140,['#ffd34d','#fff']);note({icon:'📦',title:'YOU WON THE RAFFLE',html:`${boxArt(it)}<p>The only ${esc(it[1])} in POKÉ RIP is yours. ${money(r.price)} was already paid from your entry.</p><p class="muted" style="font-size:12px">It lives on your shelf inside The Sealed Vault (Goals tab). Each box on your shelf gives you +1 grade slot. Keep it sealed, or tap <b>Open it</b> there for a Black Label and five more hits. Opening uses it up for good.</p>`,buttons:[{label:'📦 Flex',primary:true}]})}
+  if(c.user_id===Cloud.user){(game.shelf||(game.shelf=[])).push({id,name:it[1],price:r.price,at:Date.now()});game.xp=r2(game.xp+r.price);save();FX.burst(140,['#ffd34d','#fff']);note({icon:'📦',title:'YOU WON THE RAFFLE',html:`${boxArt(it)}<p>The only ${esc(it[1])} in POKÉ RIP is yours. ${money(r.price)} was already paid from your entry.</p><p class="muted" style="font-size:12px">It lives on your shelf inside The Sealed Vault (Goals tab). Each box on your shelf gives you +1 grade slot. Keep it sealed, or tap <b>Open it</b> there for a Black Label and five more hits. Opening uses it up for good.</p>`,buttons:[{label:'📦 Flex',primary:true}]})}
   else{game.cash=r2(game.cash+r.price);save();note({icon:'📦',title:'Raffle lost',html:`<b>${esc(c.username)}</b> won the ${esc(it[1])}. Your ${money(r.price)} entry is back in your wallet. Kyle says better luck next Monday.`,buttons:[{label:'Ugh',primary:true}]})}}}
 async function sealedModal(){if(!Cloud.on){toast('The Sealed Vault needs the online leaderboard.');return}if(!Cloud.s){accountModal();return}
  await raffleSync();const[claims,entries]=[sealedClaims||[],raffleEntries||[]],by=new Map(claims.map(c=>[c.item,c])),rel=sealedReleased();
@@ -3600,7 +3643,7 @@ function etbImg(e,cls=''){return `<img ${cls?`class="${cls}" `:''}src="etb/${enc
 function etbMilestones(){if(!game.etbClaims)game.etbClaims={};const n=etbHeld();for(const[m,r]of ETB_MILES){const k='m'+m;if(n>=m&&!game.etbClaims[k]){game.etbClaims[k]=Date.now();game.cash=r2(game.cash+r);ashPage('ETB');note({icon:'🎁',fx:m===ETBS.length?5:3,title:m===ETBS.length?'EVERY ETB. ALL OF THEM.':`${m} Elite Trainer Boxes`,html:`${m===ETBS.length?'You hold the complete set, closed. ':'Doug is impressed. '}<b style="color:var(--gold)">+${money(r)}</b>`,buttons:[{label:'Nice',primary:true}]})}}}
 async function etbBuy(f){const e=etbById(f);if(!e)return;if(etbHas(f)){toast('You already hold that one. Keep it closed or open it.',3000);return}if(game.cash+1e-9<e[2]){toast(`You need ${money(e[2])} for that.`);return}
  const ok=await modal({icon:'🎁',title:`Buy the ${esc(e[1])} ETB?`,html:`<div style="display:flex;justify-content:center">${etbImg(e)}</div><p>${money(e[2])}. Hold it closed and it counts toward your collection. Open it and it's gone, and it stops counting.</p>`,buttons:[{label:'Cancel',value:false},{label:'Buy it',primary:true,value:true}]});if(!ok)return;
- if(etbHas(f)||game.cash+1e-9<e[2])return;game.cash=r2(game.cash-e[2]);etbList().push({id:f,price:e[2],at:Date.now()});etbMilestones();save();render();FX.burst(90,['#ffd34d','#fff'])}
+ if(etbHas(f)||game.cash+1e-9<e[2])return;spend(e[2]);etbList().push({id:f,price:e[2],at:Date.now()});etbMilestones();save();render();FX.burst(90,['#ffd34d','#fff'])}
 function etbOdds(P,tier){return{jp:tier>=4?.14:tier===3?.09:tier===2?.07:.06}}
 function etbOpenRoll(e){const P=e[2],tier=e[3],{jp}=etbOdds(P,tier);const pool=gradedPool('all').filter(c=>c.grade>=8&&!c.black);if(!pool.length)return null;
  const cardB=[[P*.007,P*.025,52],[P*.025,P*.065,30],[P*.065,P*.16,14],[P*.16,P*.6,4]],promoB=[[P*.016,P*.1,60],[P*.1,P*.32,40]],used=new Set(),out=[];
@@ -3630,7 +3673,7 @@ async function etbModal(){for(;;){const sh=etbShelf(),held=etbList();
  const heldH=held.length?`<div class="etbshelf">${held.map(h=>{const e=etbById(h.id);return e?`<div class="etbsh"><button data-m-value="view:${esc(e[0])}">${etbImg(e)}<small>${esc(e[1])}</small></button></div>`:''}).join('')}</div><p class="muted" style="font-size:12px">Tap a box to look at it.</p>`:'<p class="muted" style="font-size:12px">Nothing yet.</p>';
  const grid=ETBS.map(e=>`<div class="etbc${etbHas(e[0])?'':' off'}">${etbImg(e)}<b>${esc(e[1])}</b><small>${money(e[2])}</small></div>`).join('');
  const next=ETB_MILES.find(([m])=>etbHeld()<m);
- const v=await modal({icon:'🎁',title:'Elite Trainer Boxes',html:`<p style="font-size:13px">Three boxes are on the shelf at a time and it changes every ${ETB_HOURS} hours, so you have to catch each one. <b>Hold them closed to collect.</b> ${next?`Next payout at ${next[0]} boxes: <b style="color:var(--gold)">${money(next[1])}</b>. `:''}All ${ETBS.length} pays <b style="color:var(--gold)">${money(500000)}</b>. Or open one: a gamble with a Black Label at the top. An opened box no longer counts.</p><p class="muted" style="font-size:12px">${held.length} / ${ETBS.length} held · shelf changes ${etbNext().toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'})}</p><div class="section-head" style="margin:8px 0 2px"><h2>On the shelf now</h2></div>${shelfH}<div class="section-head" style="margin:8px 0 2px"><h2>Your boxes</h2></div>${heldH}<div class="section-head" style="margin:8px 0 2px"><h2>Collection</h2></div><div class="goalscroll"><div class="etbg">${grid}</div></div>`,buttons:[{label:'Close',primary:true}]});
+ const v=await modal({icon:'🎁',title:'Elite Trainer Boxes',html:`<p style="font-size:13px">Three boxes are on the shelf at a time and it changes every ${ETB_HOURS} hours, so you have to catch each one. <b>Hold them closed to collect.</b> Each closed box adds 2.5% to your Black Label odds (max +50%, now +${Math.round(Math.min(50,2.5*etbHeld()))}%). ${next?`Next payout at ${next[0]} boxes: <b style="color:var(--gold)">${money(next[1])}</b>. `:''}All ${ETBS.length} pays <b style="color:var(--gold)">${money(500000)}</b>. Or open one: a gamble with a Black Label at the top. An opened box no longer counts.</p><p class="muted" style="font-size:12px">${held.length} / ${ETBS.length} held · shelf changes ${etbNext().toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'})}</p><div class="section-head" style="margin:8px 0 2px"><h2>On the shelf now</h2></div>${shelfH}<div class="section-head" style="margin:8px 0 2px"><h2>Your boxes</h2></div>${heldH}<div class="section-head" style="margin:8px 0 2px"><h2>Collection</h2></div><div class="goalscroll"><div class="etbg">${grid}</div></div>`,buttons:[{label:'Close',primary:true}]});
  if(!v||v==='true')return;const[k,id]=String(v).split(/:(.*)/s);if(k==='buy')await etbBuy(id);else if(k==='open')await etbOpen(id);else if(k==='view')await etbView(id);else return}}
 TROPHIES2.push(
  {id:'t2-etb-25',icon:'🎁',name:'ETB Hoarder',desc:'Hold 25 different Elite Trainer Boxes, closed.',test:g=>(g.etb||[]).length>=25,reward:{tickets:25}},
@@ -3663,19 +3706,25 @@ const favHeld=kind=>FAVS.filter(f=>f.kind===kind&&favHas(f.id)).length;
 function shelfPick(list,n,hrs,salt){const per=Math.max(0,Math.floor((Date.now()-ETB_LAUNCH)/(hrs*36e5))),pc=Math.ceil(list.length/n),cyc=Math.floor(per/pc),k=per%pc,idx=list.map((_,i)=>i).sort((a,b)=>hashStr(salt+cyc+':'+a)-hashStr(salt+cyc+':'+b));return idx.slice(k*n,k*n+n).map(i=>list[i])}
 const FAV_HOURS=12,favShelf=tab=>tab==='ash'?shelfPick(FAVS.filter(f=>f.kind==='a'&&!ASH_CHAMP.includes(f.dex)),8,FAV_HOURS,'ash'):shelfPick(FAVS.filter(f=>f.kind==='t'),4,FAV_HOURS,'tr');
 const ASH_MILES=[[25,300000],[50,450000],[100,1250000],[151,5000000]];
+const TRAINER_PAY=.35,TRAINER_TIX=30,TRAINER_ALL={cash:1000000,tickets:100},ASH_TEN=.28;
+const trainerPay=mons=>Math.round(mons.reduce((s,m)=>s+m[2],0)*TRAINER_PAY/1000)*1000;
 function favMilestones(){const C=game.favClaims||(game.favClaims={});
- for(const[gid,tn,em,mons]of FAV_TRAINERS){const k='t:'+gid;if(!C[k]&&mons.every(m=>favHas(`fav-${gid}-${m[0]}`))){C[k]=Date.now();game.cash=r2(game.cash+100000);game.tickets+=20;note({icon:em,fx:3,title:`${tn}'s full set`,html:`All four of ${esc(tn)}'s favorites. <b style="color:var(--gold)">+${money(100000)}</b> and 20 🎟`,buttons:[{label:'Nice',primary:true}]})}}
+ for(const[gid,tn,em,mons]of FAV_TRAINERS){const k='t:'+gid;if(!C[k]&&mons.every(m=>favHas(`fav-${gid}-${m[0]}`))){C[k]=Date.now();const pay=trainerPay(mons);game.cash=r2(game.cash+pay);game.tickets+=TRAINER_TIX;note({icon:em,fx:3,title:`${tn}'s full set`,html:`All four of ${esc(tn)}'s favorites. <b style="color:var(--gold)">+${money(pay)}</b> and ${TRAINER_TIX} 🎟`,buttons:[{label:'Nice',primary:true}]})}}
+ {const all8=FAV_TRAINERS.every(([gid])=>C['t:'+gid]);if(!C.tAll&&all8){if(!C.v2)C.tAll=-1;else{C.tAll=Date.now();game.cash=r2(game.cash+TRAINER_ALL.cash);game.tickets+=TRAINER_ALL.tickets;note({icon:'🏷️',fx:5,title:"Every trainer's favorites",html:`All eight gym trainers' favorites, all 32 cards. <b style="color:var(--gold)">+${money(TRAINER_ALL.cash)}</b> and ${TRAINER_ALL.tickets} 🎟`,buttons:[{label:'Legend',primary:true}]})}}C.v2=1}
  const n=favHeld('a');for(const[m,r]of ASH_MILES){const k='a'+m;if(n>=m&&!C[k]){C[k]=Date.now();game.cash=r2(game.cash+r);note({icon:'🧢',fx:m===151?5:3,title:m===151?"ASH'S WHOLE COLLECTION":`${m} of Ash's Pokémon`,html:`${m===151?'All 151. Professor Oak wants to talk to you. ':'Ash would be proud. '}<b style="color:var(--gold)">+${money(r)}</b>`,buttons:[{label:'Nice',primary:true}]})}}}
+// Every 10 Ash cards you buy pays back 28% of what those 10 cost. Counts purchases from now on only.
+function ashTenCheck(f){if(!f||f.kind!=='a')return;const A=game.ashBuys||(game.ashBuys={n:0,last:[]});A.n++;A.last.push(f.price);if(A.last.length>10)A.last.shift();
+ if(A.n%10===0){const pay=Math.round(sum(A.last)*ASH_TEN/1000)*1000;game.cash=r2(game.cash+pay);note({icon:'🧢',fx:3,title:`${A.n} Ash cards bought`,html:`Ash says thanks for the last 10. <b style="color:var(--gold)">+${money(pay)}</b> back.`,buttons:[{label:'Nice',primary:true}]})}}
 async function favBuy(id){const f=favById(id);if(!f)return;if(f.kind==='a'&&ASH_CHAMP.includes(f.dex)){toast('Ash only gives that one to a champion.',2500);return}if(favHas(id)){toast('You already have that one.',2500);return}if(game.cash+1e-9<f.price){toast(`You need ${money(f.price)} for that.`);return}
  const c=favCard(f);const ok=await modal({icon:f.e,title:`Buy ${esc(f.name)}?`,html:`<div style="width:62%;margin:0 auto">${favFace(c)}</div><p style="text-align:center">${money(f.price)}. Collector's cards can't be sold back to the market. Trades and gifts are fine.</p>`,buttons:[{label:'Cancel',value:false},{label:'Buy it',primary:true,value:true}]});if(!ok)return;
- if(favHas(id)||game.cash+1e-9<f.price)return;spend(f.price);const x={...c,uid:uid(),at:Date.now(),from:'Collector Cabinet'};game.owned.push(x);collect([x]);game.history.unshift(histEntry('buy',f.price,[x]));checkProgress([x]);favMilestones();save();render();FX.burst(120,['#ffd34d','#fff']);
+ if(favHas(id)||game.cash+1e-9<f.price)return;spend(f.price);const x={...c,uid:uid(),at:Date.now(),from:'Collector Cabinet'};game.owned.push(x);collect([x]);game.history.unshift(histEntry('buy',f.price,[x]));checkProgress([x]);ashTenCheck(f);favMilestones();save();render();FX.burst(120,['#ffd34d','#fff']);
  if(f.price>=200000)try{Feed.post([x])}catch(e){}}
 var favTab='tr';
 async function favModal(){for(;;){const sh=favShelf(favTab),mine=favTab==='ash'?`${favHeld('a')} / 151 held`:`${favHeld('t')} / ${FAVS.filter(f=>f.kind==='t').length} held`;
  const rows=sh.map(f=>{const c=favCard(f);return `<div class="etbs"><div style="width:84px;flex:none">${favFace(c)}</div><div><b>${esc(f.name)}</b><small>${money(f.price)}</small>${favHas(f.id)?'<small style="color:var(--green)">✅ You have this one</small>':`<button class="smallbtn" data-m-value="buy:${f.id}" style="margin-top:6px;color:var(--gold)">${game.cash+1e-9>=f.price?'Buy it':'Need '+moneyS(f.price-game.cash)+' more'}</button>`}</div></div>`}).join('');
  const grid=FAVS.filter(f=>favTab==='ash'?f.kind==='a':f.kind==='t').map(f=>`<div class="etbc${favHas(f.id)?'':' off'}">${favFace(favCard(f))}<b>${esc(f.name.replace(/^.*?'s /,''))}</b><small>${moneyS(f.price)}</small></div>`).join('');
  const next=favTab==='ash'?ASH_MILES.find(([m])=>favHeld('a')<m):null;
- const v=await modal({icon:'🏷️',title:"Collector's Cabinet",html:`<div class="gtabs"><button data-m-value="tab:tr" class="${favTab==='tr'?'on':''}">Trainer Favorites</button><button data-m-value="tab:ash" class="${favTab==='ash'?'on':''}">Ash's Collection</button></div><p style="font-size:13px">${favTab==='ash'?`Ash's personal cards, all 151 original Pokémon. ${next?`Next payout at ${next[0]}: <b style="color:var(--gold)">${money(next[1])}</b>. `:''}All 151 pays <b style="color:var(--gold)">${money(ASH_MILES[3][1])}</b>.`:`Each gym trainer's top four cards. Own all four of a trainer's for <b style="color:var(--gold)">${money(100000)}</b> and 20 🎟.`} The shelf changes every ${FAV_HOURS} hours. Collector's cards can't be sold back.</p><p class="muted" style="font-size:12px">${mine}</p><div class="section-head" style="margin:8px 0 2px"><h2>On the shelf now</h2></div>${rows}<div class="section-head" style="margin:8px 0 2px"><h2>Collection</h2></div><div class="goalscroll"><div class="etbg">${grid}</div></div>`,buttons:[{label:'Close',primary:true}]});
+ const v=await modal({icon:'🏷️',title:"Collector's Cabinet",html:`<div class="gtabs"><button data-m-value="tab:tr" class="${favTab==='tr'?'on':''}">Trainer Favorites</button><button data-m-value="tab:ash" class="${favTab==='ash'?'on':''}">Ash's Collection</button></div><p style="font-size:13px">${favTab==='ash'?`Ash's personal cards, all 151 original Pokémon. ${next?`Next payout at ${next[0]}: <b style="color:var(--gold)">${money(next[1])}</b>. `:''}All 151 pays <b style="color:var(--gold)">${money(ASH_MILES[3][1])}</b>. Every 10 you buy pays back ${Math.round(ASH_TEN*100)}% of what those 10 cost (${(game.ashBuys&&game.ashBuys.n||0)%10} / 10).`:`Each gym trainer's top four cards. Complete a trainer's four for ${Math.round(TRAINER_PAY*100)}% of their cost back plus ${TRAINER_TIX} 🎟. All eight trainers pays <b style="color:var(--gold)">${money(TRAINER_ALL.cash)}</b> more.`} The shelf changes every ${FAV_HOURS} hours. Collector's cards can't be sold back.</p><p class="muted" style="font-size:12px">${mine}</p><div class="section-head" style="margin:8px 0 2px"><h2>On the shelf now</h2></div>${rows}<div class="section-head" style="margin:8px 0 2px"><h2>Collection</h2></div><div class="goalscroll"><div class="etbg">${grid}</div></div>`,buttons:[{label:'Close',primary:true}]});
  if(!v||v==='true')return;const[k,id]=String(v).split(/:(.*)/s);if(k==='tab'){favTab=id;continue}if(k==='buy')await favBuy(id);else return}}
 TROPHIES2.push(
  {id:'t2-fav-ash',icon:'🧢',name:"Ash's Collection",desc:"Own all 151 of Ash's Pokémon.",test:g=>(g.owned||[]).filter(c=>/^ash-/.test(c.id||'')).length>=151,reward:{tickets:200}},
@@ -3838,35 +3887,54 @@ async function runTaxAdj(){try{if(taxBusy||!game||!Cloud.s||!window.__booted||!C
 setTimeout(runTaxAdj,20000);setInterval(runTaxAdj,15000);
 
 /* ---------- Diagnostics (kginth only): where does the time go? ---------- */
-const PERF={save:[],draw:[],sets:[],api:[],apiN:0,t0:Date.now()};
+const PERF={save:[],draw:[],sets:[],api:[],apiN:0,t0:Date.now(),px:[],inv:0};
 const perfPush=(a,v,n=12)=>{a.push(v);if(a.length>n)a.shift()};
 (function(){const _save=save,_render=render,_load=loadSet,_get=getJSON;
  save=function(){const a=performance.now();try{return _save.apply(this,arguments)}finally{perfPush(PERF.save,Math.round(performance.now()-a))}};
  render=function(){const a=performance.now();try{return _render.apply(this,arguments)}finally{perfPush(PERF.draw,Math.round(performance.now()-a))}};
  getJSON=async function(url){const a=performance.now();PERF.apiN++;let ok=1;try{return await _get.apply(this,arguments)}catch(e){ok=0;throw e}finally{perfPush(PERF.api,{ms:Math.round(performance.now()-a),ok,u:String(url).replace(/^.*\/v2\//,'').slice(0,40)},10)}};
- loadSet=async function(id){const a=performance.now(),n0=PERF.apiN;try{return await _load.apply(this,arguments)}finally{perfPush(PERF.sets,{id,ms:Math.round(performance.now()-a),net:PERF.apiN>n0},10)}}})();
-const isKyle=()=>(Cloud.name||'').toLowerCase()==='kginth';
+ loadSet=async function(id){const a=performance.now(),n0=PERF.apiN;let ok=1,why='';try{return await _load.apply(this,arguments)}catch(e){ok=0;why=(e&&e.message)||'error';throw e}finally{perfPush(PERF.sets,{id,ms:Math.round(performance.now()-a),net:PERF.apiN>n0,ok,why},12)}}})();
+const DIAG_USERS=['kginth','yonnydepp','kyleinsideme'];
+const isKyle=()=>DIAG_USERS.includes((Cloud.name||'').toLowerCase());
 const _avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
-// Diagnostics: return on cost by tier + top-end card pool depth
-async function retTest(){const N=220,rows=[];toast('Running return test…',2500);simMode=true;
- try{
-  const tiers=TIERS.filter(t=>['whale','pack','single'].includes(t.kind)&&t.price>=1000);
-  for(const t of tiers){await new Promise(r=>setTimeout(r,20));let avg=0;try{avg=simEV(t,null,N)}catch(e){continue}const cost=packPrice(t,null,true);rows.push([t.name,cost,avg])}
-  for(const id of ['god','asc','myth']){await new Promise(r=>setTimeout(r,20));let v=0;for(let i=0;i<N;i++){try{v+=prizeFor(id).value}catch(e){}}rows.push([MODES[id].name+' spin',grabCost(MODES[id]),v/N])}
- }finally{simMode=false}
- const gp=gradedPool('all'),wp=whalePool(),cnt=(a,x)=>a.filter(c=>c.value>=x).length,lg=LEGENDS.cards.length;
- const th=[1500,10000,50000,100000,500000];
+// Diagnostics: return on cost by tier + top-end card pool depth. Runs the real pack logic (floors and pity included) in small slices.
+var retStop=false;
+const _pct=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.min(s.length-1,Math.floor(p*s.length))]:0};
+async function retTest(){
+ const tiers=TIERS.filter(t=>['whale','pack','single'].includes(t.kind)&&t.price>=1000),jobs=[...tiers.map(t=>({t})),...['god','asc','myth'].map(id=>({id}))];retStop=false;
+ modal({icon:'📊',title:'Return on cost',html:'<p class="muted" id="rtProg" style="min-height:44px">Starting…</p><p class="muted" style="font-size:12px">Uses the real pack logic, floors included, but ignores what you own so it measures the odds. Big packs take a minute.</p>',buttons:[{label:'Stop',value:'stop'}]}).then(v=>{if(v==='stop')retStop=true});
+ const rows=[],pity0=game.pity,prog=s=>{const p=$('#rtProg');if(p)p.textContent=s};game.pity={...(pity0||{})};
+ try{for(const j of jobs){if(retStop)break;let fn,name,cost,N;
+   if(j.t){const t=j.t;name=t.name;cost=packPrice(t,null,true);N=WT.has(t.id)?700:400;const pool=packPool(t,null);fn=()=>sum(generate(t,pool).map(c=>c.value))}
+   else{const m=MODES[j.id];name=m.name+' spin';cost=grabCost(m);N=500;fn=()=>prizeFor(j.id).value}
+   const v=[];for(let i=0;i<N&&!retStop;i++){simMode=true;retSim=true;try{v.push(fn())}catch(e){}finally{simMode=false;retSim=false}if(i%15===14){prog(`${name}: ${i+1} / ${N}`);await new Promise(r=>setTimeout(r,0))}}
+   if(v.length>20)rows.push({name,cost,mean:sum(v)/v.length,med:_pct(v,.5),p10:_pct(v,.1),p90:_pct(v,.9),low:v.filter(x=>x<cost*.5).length/v.length,n:v.length})}
+ }finally{simMode=false;retSim=false;game.pity=pity0}
+ const gp=gradedPool('all'),wp=whalePool(),cnt=(a,x)=>a.filter(c=>c.value>=x).length,lg=LEGENDS.cards.length,th=[800,1500,10000,50000,100000,500000];
  const pool=`<p style="margin:10px 0 2px"><b>Top-end card pool</b> (cards that can come from big packs and wheels)</p><p class="muted" style="margin:0">${th.map(x=>`${moneyS(x)}+: ${cnt(gp,x)} graded, ${cnt(wp,x)} in whale pool`).join('<br>')}<br>Curated legends: ${lg}. Sets loaded: ${Object.keys(catalog.data).length}, chase sets: ${Object.keys(catalog.chase||{}).length}. Master Grails held: ${mgHeld()} / 151.</p>`;
- modal({icon:'📊',title:'Return on cost',html:`<p class="muted" style="font-size:12px">Average value back per ${N} simulated opens, at your current prices. 100% is break-even. Send me a screenshot.</p><div class="goalscroll" style="font-size:12px">${rows.map(([n,c,a])=>`<div class="prow"><span><b>${esc(n)}</b><small>cost ${money(c)} · avg back ${money(a)} · <b style="color:${a/c>=.85?'var(--green)':a/c>=.6?'var(--gold)':'var(--red)'}">${Math.round(a/c*100)}%</b></small></span></div>`).join('')}${pool}</div>`,buttons:[{label:'Close',primary:true}]})}
+ const col=r=>r>=.85?'var(--green)':r>=.6?'var(--gold)':'var(--red)';
+ modal({icon:'📊',title:'Return on cost',html:`<p class="muted" style="font-size:12px">${retStop?'Stopped early. ':''}Value back per open at your current prices (Luxury Tax included). Mean is the long-run return. Median is the typical open. Send me a screenshot.</p><div class="goalscroll" style="font-size:12px">${rows.map(r=>`<div class="prow"><span><b>${esc(r.name)}</b><small>cost ${money(r.cost)} · ${r.n} opens<br>mean back ${money(r.mean)} · <b style="color:${col(r.mean/r.cost)}">${Math.round(r.mean/r.cost*100)}%</b><br>typical ${Math.round(r.med/r.cost*100)}% · worst 10% under ${Math.round(r.p10/r.cost*100)}% · best 10% over ${Math.round(r.p90/r.cost*100)}%<br>${Math.round(r.low*100)}% of opens return under half</small></span></div>`).join('')}${pool}</div>`,buttons:[{label:'📦 Export card data',value:'exp'},{label:'Close',primary:true}]}).then(v=>{if(v==='exp')exportPool()})}
+async function exportPool(){try{toast('Packing card data…',3000);
+  const sets=(catalog.sets||[]).map(s=>[s.id,s.name,s.series||'',String(s.releaseDate||'').slice(0,10),s.total||0]),data={};
+  for(const id in catalog.data)data[id]=catalog.data[id].map(c=>[c.id,c.name,c.num,c.rarity,c.value,c.est?1:0,c.fv==null?null:c.fv,c.fest?1:0]);
+  const out={v:1,at:Date.now(),level:game.level,networth:networth(),sets,data,legends:LEGENDS.cards.map(c=>{const{img,...o}=c;return o}),prices:TIERS.filter(t=>t.kind==='whale').map(t=>[t.id,t.price,t.ref||0]),modes:['god','asc','myth'].map(id=>[id,MODES[id].cost])},json=JSON.stringify(out);
+  let blob,name='pokerip-cards.json';if(typeof CompressionStream!=='undefined'){blob=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).blob();name+='.gz'}else blob=new Blob([json],{type:'application/json'});
+  const file=new File([blob],name);if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);toast(`Saved ${name} (${Math.round(blob.size/1024)} KB). Send it to me.`,5000)}
+ catch(e){toast('Export failed: '+(e&&e.message||e),4000)}}
+function bigPackRows(){const T=new Set(['whale','megawhale','leviathan','cthulhu','asc','myth']);
+ return(game.history||[]).filter(h=>T.has(h.tier)).slice(0,20).map(h=>{const t=tierById(h.tier),nm=t?t.name:(MODES[h.tier]?MODES[h.tier].name+' spin':h.tier),top=(h.cards||[]).slice().sort((a,b)=>b.value-a.value)[0];
+  return `${esc(nm)}: ${h.cost?`${moneyS(h.cost)} → ${moneyS(h.value)} (${Math.round(h.value/h.cost*100)}%)`:`free → ${moneyS(h.value)}`} · top ${top?esc(top.name)+' '+moneyS(top.value):'none'}`})}
 async function diagModal(){let bytes=0,idb='?';try{bytes=JSON.stringify(game).length}catch(e){}
  try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();idb=`${Math.round((e.usage||0)/1048576)} MB used of ${Math.round((e.quota||0)/1048576)} MB`}}catch(e){}
  let ls=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls+=k.length+(localStorage.getItem(k)||'').length}}catch(e){}
  const D=PERF.draw,S=PERF.save,mx=a=>a.length?Math.max(...a):0;
- const rows=[['Cards owned',game.owned.length],['Save size',(bytes/1048576).toFixed(2)+' MB'],['Browser storage (localStorage)',(ls*2/1048576).toFixed(2)+' MB of ~5 MB'],['Storage overall',idb],['History entries',game.history.length],['Sets loaded in memory',Object.keys(catalog.data).length+' of '+catalog.sets.length],['Sets done',Object.keys(game.sets||{}).filter(g=>game.sets[g].done).length],
-  ['save() incl. redraw (ms)',`last ${S[S.length-1]||0} · avg ${_avg(S)} · max ${mx(S)}`],['Screen redraw (ms)',`last ${D[D.length-1]||0} · avg ${_avg(D)} · max ${mx(D)}`],['API calls this session',PERF.apiN],['Device',(navigator.userAgent.match(/(iPhone OS [\d_]+|Android [\d.]+|Chrome\/[\d.]+)/)||['?'])[0]]];
- const sets=PERF.sets.map(x=>`${esc(x.id)}: ${x.ms} ms ${x.net?'(downloaded)':'(cache)'}`).join('<br>')||'none yet. Open a few sets, then check back.';
- const api=PERF.api.map(x=>`${x.ms} ms ${x.ok?'':'FAILED '}${esc(x.u)}`).join('<br>')||'none yet';
- modal({icon:'🛠️',title:'Diagnostics',html:`<div class="goalscroll" style="font-size:12px">${rows.map(([k,v])=>`<div class="prow"><span><b>${k}</b><small>${v}</small></span></div>`).join('')}<p style="margin:10px 0 2px"><b>Last set opens</b></p><p class="muted" style="margin:0">${sets}</p><p style="margin:10px 0 2px"><b>Last API calls</b></p><p class="muted" style="margin:0">${api}</p></div>`,buttons:[{label:'📊 Return test',value:'ret'},{label:'Close',primary:true}]}).then(v=>{if(v==='ret')retTest()})}
+ const rows=[['Cards owned',game.owned.length],['Save size',(bytes/1048576).toFixed(2)+' MB'],['Browser storage (localStorage)',(ls*2/1048576).toFixed(2)+' MB of ~5 MB'],['Storage overall',idb],['History entries',game.history.length],['Sets loaded in memory',Object.keys(catalog.data).length+' of '+catalog.sets.length],['Sets in rotation',selected.size],['Sets done',Object.keys(game.sets||{}).filter(g=>game.sets[g].done).length],
+  ['save() incl. redraw (ms)',`last ${S[S.length-1]||0} · avg ${_avg(S)} · max ${mx(S)}`],['Screen redraw (ms)',`last ${D[D.length-1]||0} · avg ${_avg(D)} · max ${mx(D)}`],['Card pool rebuilds this session',PERF.inv],['Set price sims (saved prices)',`${pxStore.size} in memory · ${Object.keys(pxLS).length} saved`],['API calls this session',PERF.apiN],['Device',(navigator.userAgent.match(/(iPhone OS [\d_]+|Android [\d.]+|Chrome\/[\d.]+)/)||['?'])[0]]];
+ const sets=PERF.sets.map(x=>`${esc(x.id)}: ${x.ms} ms ${x.ok===0?'<b style="color:var(--red)">FAILED: '+esc(x.why||'no reason')+'</b>':x.net?'(downloaded)':'(cache)'}`).join('<br>')||'none yet. Open a few sets, then check back.';
+ const api=PERF.api.map(x=>`${x.ms} ms ${x.ok?'':'FAILED '}${esc(x.u)}`).join('<br>')||'none yet',px=PERF.px.map(x=>`${esc(x.k)}: ${x.ms} ms`).join('<br>')||'none yet',big=bigPackRows().join('<br>')||'No Whale-size opens in your history yet.';
+ const fails=[...catalog.failed].map(id=>`${esc(id)}: ${esc(catalog.failReason[id]||'?')}`).join('<br>');
+ modal({icon:'🛠️',title:'Diagnostics',html:`<div class="goalscroll" style="font-size:12px">${rows.map(([k,v])=>`<div class="prow"><span><b>${k}</b><small>${v}</small></span></div>`).join('')}<p style="margin:10px 0 2px"><b>Last 20 big opens</b> (list price → value back)</p><p class="muted" style="margin:0">${big}</p><p style="margin:10px 0 2px"><b>Last set opens</b></p><p class="muted" style="margin:0">${sets}</p>${fails?`<p style="margin:10px 0 2px"><b>Sets that failed to load</b></p><p class="muted" style="margin:0">${fails}</p>`:''}<p style="margin:10px 0 2px"><b>Set price sims</b></p><p class="muted" style="margin:0">${px}</p><p style="margin:10px 0 2px"><b>Last API calls</b></p><p class="muted" style="margin:0">${api}</p></div>`,buttons:[{label:'📊 Return test',value:'ret'},{label:'📦 Export',value:'exp'},{label:'Close',primary:true}]}).then(v=>{if(v==='ret')retTest();else if(v==='exp')exportPool()})}
 const bvEntered=()=>!!(game.bvEntries||{})[bvWeek()];
 const EXTRA_ACTIONS14={'goal-chase':()=>chaseModal(),'goal-diag':()=>diagModal(),'goal-sets':()=>setsModal(),'gen-slot':el=>genSlot(+el.dataset.d),'gen-page':el=>{genPage=Math.max(0,genPage+ +el.dataset.d);renderGenDex()},'gen-filter':el=>{genFilter=el.dataset.f;genPage=0;renderGenDex()},
  'shelf-tab':el=>{const t=el.dataset.t;shelfTab=t;arrange=false;arrPick=null;if(t==='dex'){if(!isGenId(openBinder))openBinder='gen'+genLast}else if(tabOf(openBinder)!==t||isGenId(openBinder))openBinder='all';LS.set('pokerip-openbinder',openBinder);binderPage=0;genPage=0;render()}};
@@ -4542,7 +4610,35 @@ const EXTRA_ACTIONS15={'sel-mode':()=>{selMode=!selMode;selSet.clear();renderBin
  'sel-page':()=>{const st=binderPage*9;binderCache.slice(st,st+9).forEach(c=>selSet.add(c.uid));renderBinder()},'sel-all':()=>{binderCache.forEach(c=>selSet.add(c.uid));renderBinder()},'sel-clear':()=>{selSet.clear();renderBinder()},'sel-add':()=>selAdd(),'sel-remove':()=>selRemove(),
  'v-ptrade':()=>viewerPlayerTrade(),'goal-bv':()=>bvModal(),'bv-enter-this':()=>{if(bvEnter(openBinder))bvModal()}};
 
-const ACTIONS={...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACTIONS4,...EXTRA_ACTIONS5,...EXTRA_ACTIONS6,...EXTRA_ACTIONS7,...EXTRA_ACTIONS8,...EXTRA_ACTIONS9,...EXTRA_ACTIONS10,...EXTRA_ACTIONS11,...EXTRA_ACTIONS12,...EXTRA_ACTIONS13,...EXTRA_ACTIONS14,...EXTRA_ACTIONS15,...EXTRA_ACTIONS16,
+/* ---------- Manage sets: tick the sets you want in rotation, untick the ones you don't. Progress is never touched. ---------- */
+async function loadMany(ids){const q=[...ids];let n=0,bad=0;const w=async()=>{while(q.length){const id=q.shift();try{await loadSet(id,false)}catch(e){bad++}n++;toast(`Loading sets… ${n} / ${ids.length}`,2000)}};await Promise.all([w(),w(),w()]);invalidatePool();render();toast(bad?`${ids.length-bad} loaded, ${bad} failed. Tap a red chip to retry.`:`${ids.length} set${ids.length===1?'':'s'} loaded.`,4000)}
+async function setsManage(){if(catalog.offline){toast('The card database is offline right now.');return}
+ const all=(catalog.sets||[]).slice(),sel=new Set(selected),isDone=id=>!!(game.sets&&game.sets[id]&&game.sets[id].done);let q='',flt='all';
+ const vis=()=>{const ws=q.toLowerCase().split(/\s+/).filter(Boolean);return all.filter(s=>{if(flt==='in'&&!sel.has(s.id))return false;if(flt==='out'&&sel.has(s.id))return false;if(flt==='todo'&&isDone(s.id))return false;if(ws.length){const h=`${s.name} ${s.series||''} ${s.id} ${String(s.releaseDate||'').slice(0,4)}`.toLowerCase();if(!ws.every(w=>h.includes(w)))return false}return true})};
+ const p=modal({icon:'☑️',title:'Manage sets',html:`<label class="smrow" style="border:0"><input type="checkbox" id="smAll"><span><b>Select everything shown</b></span></label><input class="sel" id="smSearch" type="search" placeholder="Search sets (name, series, year)" autocomplete="off"><div class="smtools" id="smTools"><button class="smallbtn on" data-f="all">All</button><button class="smallbtn" data-f="in">In rotation</button><button class="smallbtn" data-f="out">Not in rotation</button><button class="smallbtn" data-f="todo">Not complete</button></div><p class="muted" style="font-size:12px;margin:0 0 6px" id="smCount"></p><div id="smList"></div><p class="muted" style="font-size:12px">Unticking only takes a set out of your rotation. Your cards and set progress stay. Tick it again any time.</p>`,buttons:[{label:'Cancel',value:false},{label:'Apply',primary:true,value:true}]});
+ const box=$('#modalBox'),list=box.querySelector('#smList'),draw=()=>{const v=vis();list.innerHTML=v.map(s=>`<label class="smrow"><input type="checkbox" data-id="${esc(s.id)}" ${sel.has(s.id)?'checked':''}><span><b>${esc(s.name)}</b><small>${esc(s.series||'')}${s.releaseDate?' · '+esc(String(s.releaseDate).slice(0,4)):''}${isDone(s.id)?' · ✅ complete':''}${catalog.data[s.id]?' · loaded':''}${catalog.failed.has(s.id)?' · failed last time':''}</small></span></label>`).join('')||'<p class="muted">No sets match.</p>';
+  const n=v.filter(s=>sel.has(s.id)).length;box.querySelector('#smCount').textContent=`${sel.size} in rotation · ${v.length} shown`;const a=box.querySelector('#smAll');a.checked=v.length>0&&n===v.length;a.indeterminate=n>0&&n<v.length};
+ draw();
+ list.addEventListener('change',e=>{const i=e.target.closest('input[data-id]');if(!i)return;i.checked?sel.add(i.dataset.id):sel.delete(i.dataset.id);draw()});
+ box.querySelector('#smAll').addEventListener('change',e=>{const v=vis();for(const s of v)e.target.checked?sel.add(s.id):sel.delete(s.id);draw()});
+ box.querySelector('#smSearch').addEventListener('input',e=>{q=e.target.value;draw()});
+ box.querySelector('#smTools').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;flt=b.dataset.f;box.querySelectorAll('#smTools .smallbtn').forEach(x=>x.classList.toggle('on',x===b));draw()});
+ const ok=await p;if(!ok)return;if(!sel.size){toast('Keep at least one set in the rotation.');return}
+ const add=[...sel].filter(id=>!selected.has(id)),rm=[...selected].filter(id=>!sel.has(id));if(!add.length&&!rm.length)return;
+ for(const id of rm)selected.delete(id);for(const id of add)selected.add(id);saveSelected();pxStore.clear();invalidatePool();render();
+ if(add.length){const need=add.filter(id=>!catalog.data[id]);if(need.length)await loadMany(need);else{invalidatePool();render();toast(`${add.length} set${add.length===1?'':'s'} added.`,3000)}}else toast(`${rm.length} set${rm.length===1?'':'s'} out of rotation.`,3000)}
+/* ---------- Co-op: wins are claimed for you, with a pop-up ---------- */
+var coopAutoAt=0,coopAutoBusy=false;
+async function coopAutoClaim(force){if(coopAutoBusy||!Cloud.on||!Cloud.s||rip||spinning)return;if(!force&&Date.now()-coopAutoAt<120000)return;coopAutoAt=Date.now();coopAutoBusy=true;
+ try{await coopLoad(true);const me=coopMine(),{tot}=coopTotals(coopRows),won=[],gold=s=>`<b style="color:var(--gold)">${s}</b>`;
+  for(const g of COOP_GOALS)if(tot[g.key]>=g.target&&!me.claimed[g.id]){me.claimed[g.id]=Date.now();grant(g.reward);won.push(`${g.icon} ${g.name}: ${gold(rewardText(g.reward))}`)}
+  if(coopDoneAll(tot)&&!me.claimed.perfect){me.claimed.perfect=Date.now();grant(COOP_PERFECT);won.push(`⭐ Perfect week: ${gold(rewardText(COOP_PERFECT))}`)}
+  if(tot.dmg>=RAID_HP&&!me.claimed.raid){me.claimed.raid=Date.now();const r=raidReward();grant(r);try{ashPage('raid')}catch(e){}won.push(`${raidBoss()[0]} Raid boss down: ${gold(rewardText(r))}`)}
+  if(won.length){save();render();note({icon:'🤝',fx:4,title:'Co-op win!',html:`<p>Your crew did it. The rewards are already in your account (find packs under Rewards on the Shop tab):</p><p>${won.join('<br>')}</p>`,buttons:[{label:'🤝 Nice',primary:true}]})}}
+ catch(e){}finally{coopAutoBusy=false}}
+setInterval(()=>coopAutoClaim(),150000);setTimeout(()=>coopAutoClaim(true),25000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>coopAutoClaim(),3000)});
+const EXTRA_ACTIONS17={'sets-manage':()=>setsManage()};
+const ACTIONS={...EXTRA_ACTIONS17,...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACTIONS4,...EXTRA_ACTIONS5,...EXTRA_ACTIONS6,...EXTRA_ACTIONS7,...EXTRA_ACTIONS8,...EXTRA_ACTIONS9,...EXTRA_ACTIONS10,...EXTRA_ACTIONS11,...EXTRA_ACTIONS12,...EXTRA_ACTIONS13,...EXTRA_ACTIONS14,...EXTRA_ACTIONS15,...EXTRA_ACTIONS16,
  nav:el=>go(el.dataset.view),
  buy:el=>startRip(el.dataset.tier,{qty:ripQty,group:el.dataset.g||null}),
  odds:el=>showOdds(el.dataset.tier),
