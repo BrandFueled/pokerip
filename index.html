@@ -3170,7 +3170,7 @@ TROPHIES2.push(
 function goalsHTML(){const done=Object.keys(game.sets||{}).filter(g=>game.sets[g].done).length,pr=Object.keys(game.prestiged||{}).length,s=game.streak||{n:0};
  const artDone=Object.keys(game.artistTiers||{}).length,bl=(wallData||[]).length||game.owned.filter(c=>c.black).length;
  const tile=(a,ic,t,sub)=>`<button class="goal" data-action="${a}"><span>${ic}</span><b>${t}</b><small>${sub}</small></button>`;
- return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-sets','📚','Sets complete',setsSub())}${tile('goal-chase','🎯','Chase sets',`${chaseCount()} / ${CHASE.length}`)}${tile('goal-bv','🗳️','Binder of the Week',bvEntered()?'Entered':'Vote now')}${isKyle()?tile('goal-diag','🛠️','Diagnostics','Speed check'):''}${isOwner()?tile('goal-fish','🎣','Fishing (test)','Owner only'):''}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-income','💰','Collection Income',incSub())}${tile('goal-show','🧩','Single Binder',showSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${tile('goal-mg','🏆','Master Grails',`${mgHeld()} / 151`)}${tile('goal-ash','🧢',"Ash's Collection",`${favHeld('a')} / 151${(game.ashPages||0)?` · 📜 ${game.ashPages}`:''}`)}${tile('goal-fav','🏷️',"Collector's Cabinet",`${favHeld('t')+favHeld('a')} / ${FAVS.length} owned`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
+ return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-sets','📚','Sets complete',setsSub())}${tile('goal-chase','🎯','Chase sets',`${chaseCount()} / ${CHASE.length}`)}${tile('goal-bv','🗳️','Binder of the Week',bvEntered()?'Entered':'Vote now')}${isKyle()?tile('goal-diag','🛠️','Diagnostics','Speed check'):''}${isOwner()?tile('goal-cp','🗺️','Campaign Lab (test)','Owner only')+tile('goal-fish','🎣','Fishing (test)','Owner only'):''}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-income','💰','Collection Income',incSub())}${tile('goal-show','🧩','Single Binder',showSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${tile('goal-mg','🏆','Master Grails',`${mgHeld()} / 151`)}${tile('goal-ash','🧢',"Ash's Collection",`${favHeld('a')} / 151${(game.ashPages||0)?` · 📜 ${game.ashPages}`:''}`)}${tile('goal-fav','🏷️',"Collector's Cabinet",`${favHeld('t')+favHeld('a')} / ${FAVS.length} owned`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
 function refreshGoals(){const el=$('#prestigeBox');if(el&&currentView==='collect'&&!collectSet)el.innerHTML=goalsHTML()}
 function prestigeModal(){const h=prestigeHTML();modal({icon:'⭐',title:'Prestige',html:h?`<div class="goalscroll">${h.replace(/<div class="section-head">.*?<\/div>/,'')}</div>`:'<p>Finish a master set first. Then come back and own every card in it as a 9 or 10 slab.</p>',buttons:[{label:'Close',primary:true}]})}
 function wallModal(){const box=document.createElement('div');box.id='wallBox';document.body.appendChild(box);renderWall();const html=box.innerHTML.replace(/<div class="section-head">.*?<\/div>/,'');box.remove();modal({icon:'🖤',title:'Black Label Wall',html:`<div class="goalscroll">${html}</div>`,buttons:[{label:'Close',primary:true}]});if(Cloud.on)loadWall().then(()=>{})}
@@ -4810,7 +4810,171 @@ async function fishOpen(){
 }
 /* ===== END FISHING TEST ===== */
 
-const EXTRA_ACTIONS17={'sets-manage':()=>setsManage(),'goal-fish':()=>fishOpen()};
+/* ===== CAMPAIGN LAB (owner only test) ===== */
+const CPK='pokerip-cp-test-v1';
+const cpLoad=()=>{const d={starter:null,wins:0,hiBest:0,raceWins:0,trivBest:0,seen:{}};try{return Object.assign(d,JSON.parse(localStorage.getItem(CPK)||'{}'))}catch(e){return d}};
+const cpSave=s=>{try{localStorage.setItem(CPK,JSON.stringify(s))}catch(e){}};
+const CPA=n=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${n}.png`;
+const CM=(n,d,c,fx)=>({name:n,dmg:d,cost:c,fx:fx||{}});
+const CP_MON={
+ bulbasaur:{n:'Bulbasaur',dex:1,t:'Grass',hp:70,w:['Fire'],r:[],emo:'🌱',atk:[CM('Tackle',10,['Colorless']),CM('Vine Whip',30,['Grass','Colorless']),CM('Solar Beam',60,['Grass','Grass','Colorless'])]},
+ charmander:{n:'Charmander',dex:4,t:'Fire',hp:70,w:['Water'],r:[],emo:'🔥',atk:[CM('Scratch',10,['Colorless']),CM('Ember',30,['Fire','Colorless'],{st:'brn',p:.5}),CM('Flamethrower',60,['Fire','Fire','Colorless'])]},
+ squirtle:{n:'Squirtle',dex:7,t:'Water',hp:70,w:['Lightning'],r:[],emo:'💧',atk:[CM('Tackle',10,['Colorless']),CM('Bubble',30,['Water','Colorless'],{st:'par',p:.5}),CM('Hydro Pump',60,['Water','Water','Colorless'])]},
+ pikachu:{n:'Pikachu',dex:25,t:'Lightning',hp:60,w:['Fighting'],r:[],emo:'⚡',atk:[CM('Gnaw',10,['Colorless']),CM('Thunder Jolt',30,['Lightning','Colorless'],{st:'par',p:.5}),CM('Thunderbolt',60,['Lightning','Lightning','Colorless'])]},
+ pidgeotto:{n:'Pidgeotto',dex:17,t:'Colorless',hp:60,w:['Lightning'],r:[],emo:'🐦',atk:[CM('Gust',20,['Colorless']),CM('Wing Attack',40,['Colorless','Colorless'])]},
+ machop:{n:'Machop',dex:66,t:'Fighting',hp:60,w:['Psychic'],r:[],emo:'💪',atk:[CM('Punch',20,['Fighting']),CM('Karate Chop',50,['Fighting','Colorless','Colorless'])]},
+ geodude:{n:'Geodude',dex:74,t:'Fighting',hp:60,w:['Grass'],r:[],emo:'🪨',atk:[CM('Rock Throw',20,['Fighting']),CM('Rollout',40,['Fighting','Colorless'])]},
+ abra:{n:'Abra',dex:63,t:'Psychic',hp:40,w:['Psychic'],r:[],emo:'🔮',atk:[CM('Psyshock',20,['Psychic'],{st:'par',p:.5}),CM('Psybeam',40,['Psychic','Colorless'],{st:'cnf',p:.5})]},
+ oddish:{n:'Oddish',dex:43,t:'Grass',hp:50,w:['Fire'],r:[],emo:'🌿',atk:[CM('Absorb',20,['Grass'],{heal:10}),CM('Poisonpowder',30,['Grass','Colorless'],{st:'psn',p:1})]},
+ growlithe:{n:'Growlithe',dex:58,t:'Fire',hp:60,w:['Water'],r:[],emo:'🐕',atk:[CM('Bite',20,['Colorless']),CM('Flare',40,['Fire','Colorless'])]},
+ poliwag:{n:'Poliwag',dex:60,t:'Water',hp:50,w:['Lightning'],r:[],emo:'🌀',atk:[CM('Water Gun',20,['Water']),CM('Amnesia',30,['Water','Colorless'],{st:'cnf',p:.5})]},
+ magnemite:{n:'Magnemite',dex:81,t:'Lightning',hp:40,w:['Fighting'],r:[],emo:'🧲',atk:[CM('Thunder Wave',20,['Lightning'],{st:'par',p:.5}),CM('Selfdestruct',40,['Lightning','Colorless'])]},
+ gastly:{n:'Gastly',dex:92,t:'Psychic',hp:30,w:[],r:['Fighting'],emo:'👻',atk:[CM('Lick',20,['Psychic'],{st:'par',p:.5}),CM('Night Shade',40,['Psychic','Colorless'])]},
+ alakazam:{n:'Slab Alakazam',dex:65,t:'Psychic',hp:80,w:['Psychic'],r:[],emo:'🥄',atk:[CM('Confuse Ray',30,['Psychic'],{st:'cnf',p:1}),CM('Psychic',60,['Psychic','Colorless','Colorless'])]},
+ gengar:{n:'Slab Gengar',dex:94,t:'Psychic',hp:80,w:[],r:['Fighting'],emo:'👤',atk:[CM('Dark Mind',30,['Psychic'],{st:'psn',p:1}),CM('Shadow Ball',60,['Psychic','Colorless','Colorless'])]},
+ dragonite:{n:'Slab Dragonite',dex:149,t:'Colorless',hp:100,w:[],r:['Fighting'],emo:'🐉',atk:[CM('Slam',40,['Colorless','Colorless']),CM('Hyper Beam',80,['Colorless','Colorless','Colorless'])]}};
+const CP_STARTERS=['bulbasaur','charmander','squirtle','pikachu'],CP_WILD=['pidgeotto','machop','geodude','abra','oddish','growlithe','poliwag','magnemite','gastly'];
+const cpLv=S=>Math.min(8,Math.floor((S.wins||0)/2));
+function cpF(k,lv,boost){const m=CP_MON[k],mul=1+lv*.06+(boost||0),hp=Math.round(m.hp*mul);return{name:m.n+(lv?` Lv${lv+1}`:''),card:null,emoji:m.emo,art:CPA(m.dex),types:[m.t],hp,max:hp,weak:m.w.slice(),resist:m.r.slice(),atk:m.atk.map(a=>({...a,fx:{...a.fx},dmg:Math.round(a.dmg*(1+lv*.05+(boost||0)/2)),cost:a.cost.slice()})),energy:[m.t],st:null,guard:false}}
+const cpTeam=S=>[cpF(S.starter,cpLv(S)),cpF('pidgeotto',cpLv(S)),cpF('machop',cpLv(S))];
+const CP_SIL=[[25,'Pikachu','Lightning'],[1,'Bulbasaur','Grass'],[4,'Charmander','Fire'],[7,'Squirtle','Water'],[39,'Jigglypuff','Colorless'],[52,'Meowth','Colorless'],[54,'Psyduck','Water'],[143,'Snorlax','Colorless'],[133,'Eevee','Colorless'],[94,'Gengar','Psychic'],[130,'Gyarados','Water'],[95,'Onix','Fighting'],[66,'Machop','Fighting'],[129,'Magikarp','Water'],[37,'Vulpix','Fire'],[35,'Clefairy','Colorless'],[131,'Lapras','Water'],[149,'Dragonite','Colorless'],[150,'Mewtwo','Psychic'],[63,'Abra','Psychic'],[74,'Geodude','Fighting'],[93,'Haunter','Psychic'],[120,'Staryu','Water'],[77,'Ponyta','Fire']];
+const clCss=`.cl{position:fixed;left:0;right:0;z-index:25;background:radial-gradient(circle at 50% 0,#1b2440,#070b12 70%);color:#fff;overflow:hidden;display:flex;flex-direction:column;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.cl-hud{display:flex;align-items:center;gap:8px;padding:10px 14px;position:relative;z-index:3}
+.cl-hud b{flex:1;text-align:center;font-size:15px}
+.cl-hud button,.cl-opt{background:rgba(10,16,26,.75);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 12px;font:600 14px system-ui;cursor:pointer}
+.cl-body{flex:1;overflow-y:auto;padding:4px 14px 18px;position:relative}
+.cl-card{background:#0f1724;border:1px solid #26334a;border-radius:14px;padding:12px;margin:8px 0;display:flex;gap:12px;align-items:center}
+.cl-card .ic{font-size:30px}.cl-card div{flex:1}.cl-card b{display:block}.cl-card small{color:#9fb0c8;display:block;margin-top:2px}
+.cl-btn{background:#ffd24a;color:#101826;border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}
+.cl-btn[disabled]{opacity:.4}
+.cl-sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.cl-sg button{background:#0f1724;border:2px solid #26334a;border-radius:14px;color:#fff;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 14px system-ui;cursor:pointer}
+.cl-sg button.on{border-color:#ffd24a}.cl-sg img{height:70px}.cl-sg .e{font-size:40px}
+.cl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.cl-tile{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#17331f;border:1px solid #2b5a38}
+.cl-tile.p{background:#2a2f3a;border-color:#444}.cl-tile.me{outline:3px solid #ffd24a}.cl-tile.adj{box-shadow:inset 0 0 0 2px #ffd24a77}.cl-tile.goal{background:#3a2f12;border-color:#ffd24a}
+.cl-msg{text-align:center;color:#cfd8e6;min-height:22px;margin:6px 0;font-weight:600}
+.cl-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cl-opt.ok{background:#1f6a36;border-color:#5fe05f}.cl-opt.no{background:#6a1f1f;border-color:#e05f5f}
+.cl-sil{height:200px;display:flex;align-items:center;justify-content:center;background:#e9eef7;border-radius:14px;margin:8px 0}
+.cl-sil canvas,.cl-sil img{max-height:180px;max-width:90%}
+.cl-track{background:#0f1724;border-radius:10px;height:26px;position:relative;margin:6px 0;border:1px solid #26334a}
+.cl-track i{position:absolute;top:1px;font-style:normal;font-size:18px;transition:left .35s}
+.cl-bar{height:8px;background:#0f1724;border-radius:6px;overflow:hidden;margin:6px 0}.cl-bar i{display:block;height:100%;background:#ffd24a}
+.cl-hl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.cl-hl .c{background:#0f1724;border:1px solid #26334a;border-radius:12px;padding:8px;text-align:center;font-size:13px}.cl-hl img{width:100%;border-radius:6px}
+.cl-scene{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 30%,#3a1d63,#0a0612 70%);position:absolute;inset:0}
+.cl-scene .big{font-size:84px;filter:drop-shadow(0 0 20px #b36bff)}
+.cl-talk{position:absolute;left:10px;right:10px;bottom:12px;background:rgba(10,15,26,.96);border:2px solid #ffd24a;border-radius:14px;padding:12px 14px 14px;min-height:130px;z-index:2}
+.cl-who{color:#ffd24a;font-weight:800;margin-bottom:4px}.cl-txt{font-size:15px;line-height:1.4;min-height:44px}
+.cl-nx{position:absolute;right:14px;bottom:8px;color:#ffd24a;animation:clbl 1s infinite}@keyframes clbl{50%{opacity:0}}
+.cl-ch{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.cl-flash{position:absolute;inset:0;background:#fff;z-index:5;pointer-events:none;animation:clfl 1.2s ease-out forwards}@keyframes clfl{0%{opacity:0}15%{opacity:1}100%{opacity:0}}`;
+async function cpOpen(){
+ if(!isOwner()){toast('Campaign Lab is owner only.');return}
+ if(window.CPL)return;
+ for(const [id,css] of [['fxcss',fxCss],['clcss',clCss]])if(!document.getElementById(id)){const s=document.createElement('style');s.id=id;s.textContent=css;document.head.appendChild(s)}
+ const root=document.createElement('div');root.className='cl';
+ const hb=document.querySelector('header.top'),tb=document.querySelector('nav.tabs');
+ const top=hb?Math.round(hb.getBoundingClientRect().bottom):0,bot=tb?Math.max(0,Math.round(innerHeight-tb.getBoundingClientRect().top)):0;root.style.top=top+'px';root.style.bottom=bot+'px';
+ root.innerHTML=`<div class="cl-hud"><button data-c="close">✕ Leave</button><b class="cl-t">Campaign Lab</b><button data-c="back" style="visibility:hidden">◀ Menu</button></div><div class="cl-body"></div>`;document.body.appendChild(root);
+ const body=root.querySelector('.cl-body'),titleEl=root.querySelector('.cl-t'),backEl=root.querySelector('[data-c=back]');
+ const S=cpLoad(),L={root,timers:[],S,dead:false};window.CPL=L;
+ const later=(f,ms)=>{const t=setTimeout(()=>{if(!L.dead)f()},ms);L.timers.push(t);return t};
+ const every=(f,ms)=>{const t=setInterval(()=>{if(!L.dead)f()},ms);L.timers.push(t);return t};
+ const clearT=()=>{L.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});L.timers=[]};
+ const mon=k=>CP_MON[k];
+ function intro(o){return new Promise(res=>{const d=miniIntro(root,o);d.querySelector('[data-a=again]').addEventListener('click',()=>{d.remove();res()})})}
+ function close(){L.dead=true;clearT();root.remove();window.CPL=null;document.removeEventListener('click',navClose,true);const b=document.getElementById('btl');if(b){b.remove();BT=null}}
+ const navClose=e=>{if(e.target.closest('header.top,nav.tabs'))close()};document.addEventListener('click',navClose,true);
+ const snd=(f,d,t)=>{try{fxSnd.init();fxSnd.tone(f,d,t||'square',.05)}catch(e){}};
+ /* ---- talk engine ---- */
+ function talk(lines,sceneHTML){return new Promise(done=>{body.innerHTML='';const sc=document.createElement('div');sc.className='cl-scene';sc.innerHTML=sceneHTML||'';body.appendChild(sc);const box=document.createElement('div');box.className='cl-talk';root.appendChild(box);let i=0,typing=false,full='',pos=0,tm=null,cur=null;
+  const fin=()=>{box.remove();sc.remove();done()};
+  function show(){cur=lines[i];if(!cur){fin();return}
+   if(cur.fx==='flash'){const f=document.createElement('div');f.className='cl-flash';root.appendChild(f);setTimeout(()=>f.remove(),1300);for(let k=0;k<6;k++)setTimeout(()=>snd(1200-k*160,.2,'sawtooth'),k*90)}
+   if(cur.big){const b=sc.querySelector('.big');if(b)b.textContent=cur.big}
+   box.innerHTML=`<div class="cl-who">${cur.who||''}</div><div class="cl-txt"></div><div class="cl-ch"></div><div class="cl-nx" style="display:none">▼</div>`;
+   full=cur.t||'';pos=0;typing=true;const tx=box.querySelector('.cl-txt');clearInterval(tm);
+   tm=setInterval(()=>{pos++;tx.textContent=full.slice(0,pos);if(pos%3===0)snd(cur.who?420+Math.random()*80:300,.03,'square');if(pos>=full.length)endType()},26);L.timers.push(tm)}
+  function endType(){clearInterval(tm);typing=false;box.querySelector('.cl-txt').textContent=full;if(cur.ch){const c=box.querySelector('.cl-ch');c.innerHTML=cur.ch.map((x,k)=>`<button class="cl-opt" data-k="${k}">${x.t}</button>`).join('')}else box.querySelector('.cl-nx').style.display=''}
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&cur&&cur.ch){const r=cur.ch[+b.dataset.k].say;lines.splice(i+1,0,...r);i++;show();return}
+   if(typing){endType();return}if(cur&&cur.ch)return;i++;show()});
+  show()})}
+ /* ---- battle wrapper ---- */
+ async function fight(o){const p=runBattle(o);const el=document.getElementById('btl');if(el){el.style.top=top+'px';el.style.bottom=bot+'px'}const w=await p;return w}
+ /* ---- screens ---- */
+ function setScreen(title,showBack){clearT();titleEl.textContent=title;backEl.style.visibility=showBack?'visible':'hidden';body.innerHTML=''}
+ function hub(){setScreen('Campaign Lab',false);
+  const T=(ic,t,s,id,need)=>`<div class="cl-card"><span class="ic">${ic}</span><div><b>${t}</b><small>${s}</small></div><button class="cl-btn" data-g="${id}" ${need&&!S.starter?'disabled':''}>Play</button></div>`;
+  const st=S.starter?mon(S.starter):null;
+  body.innerHTML=`<p style="color:#9fb0c8;font-size:12px;margin:2px 0 6px">Test only. No cash, tickets or cards are ever given here. Each test has a short story popup first. Team level ${cpLv(S)+1} · ${S.wins} wins</p>
+  <div class="cl-card"><span class="ic">${st?st.emo:'🎒'}</span><div><b>Your starter</b><small>${st?st.n:'Pick one to unlock the fights'}</small></div><button class="cl-btn" data-g="starter">${st?'Change':'Pick'}</button></div>`
+  +T('🌿','Tall grass path','Walk the grass, wild fights, 3 Pokémon at a time','grass',1)+T('🧥','Slab battle: Vale','3v3 against the oldest decks, a tougher fight','slab',1)+T('🏃','Silhouette race','Name the shapes before Rook gets to the gate','race',0)+T('❓','Oath trivia','3 timed questions from the Original series','triv',0)+T('📈','Higher or Lower','Use your own binder prices. Streak of 5 clears it','hl',0)+T('🕯️','The last slab','Dialogue scene: Vale, the Collector and Mewtwo','final',0)+T('🎣','Fishing','The reel mini game you already tested','fish',0)}
+ async function starter(){setScreen('Pick your starter',true);const sec=a=>`<button data-s="${a}" class="${S.starter===a?'on':''}"><span class="e">${CP_MON[a].emo}</span>${CP_MON[a].n}<small style="font-weight:400;color:#9fb0c8">${CP_MON[a].t} · ${CP_MON[a].hp} HP</small></button>`;
+  body.innerHTML=`<p style="color:#9fb0c8">Your campaign deck is separate from your collection. It starts with one Pokémon and grows as you play.</p><div class="cl-sg">${CP_STARTERS.map(sec).join('')}</div>`}
+ /* grass */
+ async function grass(){await intro({icon:'🌿',title:'The Whispering Path',goal:'Reach the glowing gate at the top of the path.',why:'The forest warden closed the trail after the slab tremors. Wild Pokémon crowd the tall grass, and the warden will only open the gate for someone who can handle them.',how:['Tap a tile next to you to step onto it.','Tall grass sometimes hides a wild Pokémon, which starts a fight.','Fights use your starter and two allies. Pick attacks, attach energy, swap or brace. Winning levels your team a little.','If your team is knocked out you restart at the bottom. You never lose anything.']});
+  setScreen('The Whispering Path',true);const R=7,C=5;let pr=R-1,pc=2,steps=0,wilds=0;const grid=[];for(let r=0;r<R;r++){grid.push([]);for(let c=0;c<C;c++)grid[r].push(r===R-1||r===0?0:(Math.random()<.72?1:0))}
+  body.innerHTML=`<div class="cl-msg"></div><div class="cl-grid"></div><div class="cl-msg" style="font-size:12px;color:#9fb0c8">Wild fights won this walk: <b class="w">0</b> · steps <b class="s">0</b></div>`;
+  const gEl=body.querySelector('.cl-grid'),msg=body.querySelector('.cl-msg');
+  const paint=()=>{gEl.innerHTML=grid.map((row,r)=>row.map((g,c)=>{const adj=Math.abs(r-pr)+Math.abs(c-pc)===1;return `<div class="cl-tile ${g?'':'p'} ${r===pr&&c===pc?'me':''} ${adj?'adj':''} ${r===0?'goal':''}" data-r="${r}" data-c="${c}">${r===pr&&c===pc?'🧢':r===0?'⛩️':g?'🌿':''}</div>`}).join('')).join('');body.querySelector('.w').textContent=wilds;body.querySelector('.s').textContent=steps};
+  paint();msg.textContent='Tap a tile next to you.';
+  let busy=false;
+  gEl.addEventListener('click',async e=>{const t=e.target.closest('.cl-tile');if(!t||busy)return;const r=+t.dataset.r,c=+t.dataset.c;if(Math.abs(r-pr)+Math.abs(c-pc)!==1)return;pr=r;pc=c;steps++;snd(520,.05);paint();
+   if(r===0){msg.textContent='The gate opens.';busy=true;await modal({icon:'⛩️',title:'Path cleared',html:`<p>The warden steps aside. ${wilds} wild fights won, ${steps} steps.</p>`,buttons:[{label:'Back to the lab',primary:true,value:1}]});hub();return}
+   if(grid[r][c]&&Math.random()<(window.CPENC==null?.38:window.CPENC)){busy=true;const k=pick(CP_WILD);msg.textContent=`A wild ${mon(k).n} appeared!`;snd(220,.25,'sawtooth');await new Promise(r2=>later(r2,900));
+    const win=await fight({title:'Wild '+mon(k).n,sub:'Tall grass',trainer:'cp-wild',TA:cpTeam(S),TD:[cpF(k,Math.max(0,cpLv(S)-1))]});
+    if(win){wilds++;S.wins++;cpSave(S);msg.textContent=`You won. Team level ${cpLv(S)+1}.`}else{msg.textContent='Your team is out. Back to the start of the path.';pr=R-1;pc=2}
+    busy=false;paint()}else msg.textContent=grid[r][c]?'The grass rustles. Nothing.':'Clear ground.'})}
+ async function slab(){await intro({icon:'🧥',title:"Vale's test",goal:'Beat the three slab decks.',why:'Archivist Vale keeps the old slab law: nobody touches the last slab until they prove they can keep it. She fights with decks pressed from the oldest slabs, and she does not hold back.',how:['Each turn you attach one energy, then attack, swap, brace or use your potion.','Attacks need the right energy. Big attacks need more.','Hitting a weakness doubles the damage.','Your whole team of 3 against her 3. Losing costs you nothing.']});
+  setScreen("Vale's test",true);body.innerHTML=`<div class="cl-msg">Vale draws three slabs from the wall.</div>`;await new Promise(r=>later(r,900));
+  const win=await fight({title:'Archivist Vale',sub:'The oldest slab decks',trainer:'cp-vale',TA:cpTeam(S),TD:[cpF('alakazam',cpLv(S),.25),cpF('gengar',cpLv(S),.25),cpF('dragonite',cpLv(S),.2)]});
+  if(win){S.wins+=2;cpSave(S)}await modal({icon:win?'🏆':'💤',title:win?'The slabs are yours to carry':'Vale nods and resets the wall',html:win?'<p>In the real campaign this pays out campaign packs, cash and tickets, and clears the way to the Cave.</p>':'<p>Try again whenever you like.</p>',buttons:[{label:'Back to the lab',primary:true,value:1}]});hub()}
+ async function race(){await intro({icon:'🏃',title:'The Rook Run',goal:'Name 5 silhouettes before Rook reaches the gate.',why:'A rival courier named Rook is racing you to the Archive gate. The door only opens for whoever can name the shapes carved into its slabs.',how:['A dark shape shows. Tap its name. The type hint under it helps.','Each right answer moves you one step. A wrong answer costs you a second.','Rook moves on his own, about every 6 seconds. First to 5 wins.']});
+  setScreen('The Rook Run',true);let me=0,rook=0,lock=0,round=null,over=false;
+  body.innerHTML=`<div class="cl-track"><i class="a" style="left:0">🧢</i></div><div class="cl-track"><i class="b" style="left:0">🏃</i></div><div class="cl-sil"></div><div class="cl-msg"></div><div class="cl-opts"></div>`;
+  const A=body.querySelector('.a'),B=body.querySelector('.b'),sil=body.querySelector('.cl-sil'),opts=body.querySelector('.cl-opts'),msg=body.querySelector('.cl-msg');
+  const upd=()=>{A.style.left=`calc(${me*18}% )`;B.style.left=`calc(${rook*18}% )`};
+  function setSil(dex){sil.innerHTML='<span style="color:#667;font-size:40px">?</span>';const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const cv=document.createElement('canvas');cv.width=im.width/2;cv.height=im.height/2;const g2=cv.getContext('2d');g2.drawImage(im,0,0,cv.width,cv.height);g2.globalCompositeOperation='source-in';g2.fillStyle='#0a0f1a';g2.fillRect(0,0,cv.width,cv.height);sil.innerHTML='';sil.appendChild(cv)};im.onerror=()=>{sil.innerHTML='<small style="color:#556">Art could not load. Use the type hint.</small>'};im.src=CPA(dex)}
+  function next(){if(over)return;const pool=CP_SIL.slice().sort(()=>Math.random()-.5);const ans=pool[0],wr=pool.slice(1,4),all=[ans,...wr].sort(()=>Math.random()-.5);round=ans;setSil(ans[0]);msg.textContent='Type: '+ans[2];opts.innerHTML=all.map(a=>`<button class="cl-opt" data-n="${a[1]}">${a[1]}</button>`).join('')}
+  const end=async w=>{if(over)return;over=true;clearT();if(w){S.raceWins++;cpSave(S)}await modal({icon:w?'🏁':'🏃',title:w?'You beat Rook':'Rook reached the gate first',html:w?'<p>In the real campaign the gate opens and you get a Route Pack.</p>':'<p>Try again whenever you like.</p>',buttons:[{label:'Back to the lab',primary:true,value:1}]});hub()};
+  opts.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b||over||Date.now()<lock)return;if(b.dataset.n===round[1]){b.classList.add('ok');me++;upd();snd(660,.1);if(me>=5){end(true);return}later(next,350)}else{b.classList.add('no');lock=Date.now()+1000;snd(160,.2,'sawtooth')}});
+  every(()=>{rook++;upd();if(rook>=5)end(false)},6200);next();upd()}
+ async function triv(){await intro({icon:'❓',title:'The oath test',goal:'Answer 2 of 3 questions right before the timer runs out.',why:"Vale's oath keepers will not let anyone pass who does not know the old stories. Each question has a short timer, and the stone does not wait.",how:['Tap the right answer from four choices.','You get 12 seconds a question.','2 out of 3 passes.']});
+  setScreen('The oath test',true);const qs=[];const used=new Set();while(qs.length<3){const i=Math.floor(Math.random()*TRIVIA.length);if(used.has(i))continue;used.add(i);const q=TRIVIA[i],o=q.slice(1).map((t,k)=>({t,ok:k===0})).sort(()=>Math.random()-.5);qs.push({q:q[0],o})}
+  let n=0,ok=0;function ask(){if(n>=3){return finish()}const Q=qs[n];let left=12;body.innerHTML=`<div class="cl-msg">Question ${n+1} of 3</div><div class="cl-bar"><i style="width:100%"></i></div><p style="font-size:16px;font-weight:700;margin:10px 0">${esc(Q.q)}</p><div class="cl-opts" style="grid-template-columns:1fr">${Q.o.map((a,k)=>`<button class="cl-opt" data-k="${k}">${esc(a.t)}</button>`).join('')}</div>`;const bar=body.querySelector('.cl-bar i');let done=false;
+   const t=every(()=>{left-=.1;bar.style.width=Math.max(0,left/12*100)+'%';if(left<=0&&!done){done=true;clearInterval(t);n++;later(ask,500)}},100);
+   body.querySelector('.cl-opts').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||done)return;done=true;clearInterval(t);const a=Q.o[+b.dataset.k];b.classList.add(a.ok?'ok':'no');if(a.ok){ok++;snd(660,.1)}else{snd(160,.2,'sawtooth');const r=[...body.querySelectorAll('[data-k]')].find(x=>Q.o[+x.dataset.k].ok);if(r)r.classList.add('ok')}n++;later(ask,900)})}
+  async function finish(){S.trivBest=Math.max(S.trivBest,ok);cpSave(S);await modal({icon:ok>=2?'📜':'🪨',title:ok>=2?'The oath keepers step aside':'The stone stays shut',html:`<p>${ok} of 3 right.${ok>=2?' In the real campaign this pays out cash and tickets, and the questions get harder each chapter.':''}</p>`,buttons:[{label:'Back to the lab',primary:true,value:1}]});hub()}
+  ask()}
+ async function hl(){await intro({icon:'📈',title:"The Collector's ledger",goal:'Call 5 prices in a row.',why:"The Collector's clerks price everything that passes his toll desk. To get through, you have to read the market better than they can.",how:['Two cards show. The left one shows its value.','Tap whether the right card is worth Higher or Lower.','Get 5 right in a row to clear it. One miss ends the run.','The test uses prices from your own binder.']});
+  const pool=(game.owned||[]).filter(c=>c&&!c.grading&&(c.value||0)>0&&c.img);if(pool.length<6){await modal({icon:'📈',title:'Not enough cards',html:'<p>This test needs a few priced cards in your binder.</p>',buttons:[{label:'OK',primary:true,value:1}]});hub();return}
+  setScreen("The Collector's ledger",true);let streak=0,left=pool[Math.floor(Math.random()*pool.length)],right;
+  function round(){let t=0;do{right=pool[Math.floor(Math.random()*pool.length)];t++}while((right===left||right.value===left.value)&&t<50);body.innerHTML=`<div class="cl-msg">Streak <b>${streak}</b> of 5</div><div class="cl-hl"><div class="c">${imgTag(left)}<b>${esc(left.name)}</b><br>${moneyS(left.value)}</div><div class="c">${imgTag(right)}<b>${esc(right.name)}</b><br><span style="font-size:22px">?</span></div></div><div class="cl-opts"><button class="cl-opt" data-h="1">⬆ Higher</button><button class="cl-opt" data-h="0">⬇ Lower</button></div>`}
+  round();body.addEventListener('click',async function h(e){const b=e.target.closest('[data-h]');if(!b||!L.hlOn&&false)return;body.removeEventListener('click',h);const hi=b.dataset.h==='1',ok=hi?right.value>=left.value:right.value<=left.value;body.querySelector('.cl-hl .c:last-child').innerHTML=`${imgTag(right)}<b>${esc(right.name)}</b><br>${moneyS(right.value)}`;b.classList.add(ok?'ok':'no');snd(ok?660:160,.15,ok?'square':'sawtooth');
+   await new Promise(r=>later(r,1300));if(L.dead)return;if(ok){streak++;S.hiBest=Math.max(S.hiBest,streak);cpSave(S);if(streak>=5){await modal({icon:'📈',title:'Ledger cleared',html:'<p>In the real campaign the clerk waves you through and you get a Route Pack.</p>',buttons:[{label:'Back to the lab',primary:true,value:1}]});hub();return}left=right;round();body.addEventListener('click',h)}else{await modal({icon:'📉',title:'The clerk smirks',html:`<p>Streak ended at ${streak}. Try again whenever you like.</p>`,buttons:[{label:'Back to the lab',primary:true,value:1}]});hub()}})}
+ async function final(){await intro({icon:'🕯️',title:'The last slab',goal:'Watch what happens at the end.',why:"This is the finale scene, shown here so you can see the dialogue and the ending. In the real campaign you reach it after Vale's test and the oath.",how:['Tap the box to move on.','When Vale gives you a choice, either answer leads to the same ending.']});
+  setScreen('The last slab',false);
+  const V='🧥 Archivist Vale',C='🎩 The Collector';
+  await talk([{t:'The Cave hums. Purple light pulses from a single slab on the altar.'},{who:V,t:'You carried every oath to this door. Few ever do.'},
+   {who:V,t:'Tell me what you would do with the slab.',ch:[{t:'Protect it.',say:[{who:V,t:'Then you understand the first rule.'}]},{t:'Learn from it.',say:[{who:V,t:'Then you understand the second rule.'}]}]},
+   {who:V,t:'They are the same rule. The way is open.'},{t:'Footsteps. Slow. Unhurried. Someone has followed you the whole way.',big:'🎩'},
+   {who:C,t:'Archivist. Thank you for keeping it warm.'},{who:C,t:'Every slab. Every print. Every copy. Mine. A card is worth nothing when anyone can have one.'},
+   {who:V,t:'The legend is true. Whoever touches the last slab is pulled inside it.'},{who:C,t:'Legends are stories told by people who cannot afford the original.'},
+   {t:'He lays his hand on the stone.'},{t:'.   .   .',fx:'flash',big:'✨'},{t:'The light folds in on itself. Where he stood there is only the hum, and then not even that.',big:'🔮'},
+   {who:V,t:'Mewtwo decides what the slab keeps.'},{t:'On the altar a sealed capsule glows. Something inside it is the shape of a person. Maybe.',big:'🧪'},
+   {who:V,t:'Is it Marlow? Only Mewtwo knows.'},{t:'Test scene over. In the real campaign the Mewtwo Lost Deck, the Final Pack and trophies unlock here.'}],'<div class="big">🔮</div>');
+  if(!L.dead)hub()}
+ /* ---- events ---- */
+ root.addEventListener('click',async e=>{try{fxSnd.init()}catch(x){}const b=e.target.closest('[data-c],[data-g],[data-s]');if(!b)return;
+  if(b.dataset.c==='close'){close();return}if(b.dataset.c==='back'){hub();return}
+  if(b.dataset.s){S.starter=b.dataset.s;cpSave(S);snd(660,.1);hub();return}
+  const g=b.dataset.g;if(g==='starter')starter();else if(g==='grass')grass();else if(g==='slab')slab();else if(g==='race')race();else if(g==='triv')triv();else if(g==='hl')hl();else if(g==='final')final();else if(g==='fish')fishOpen()});
+ L.hub=hub;L.S=S;hub();
+}
+/* ===== END CAMPAIGN LAB ===== */
+
+const EXTRA_ACTIONS17={'sets-manage':()=>setsManage(),'goal-fish':()=>fishOpen(),'goal-cp':()=>cpOpen()};
 const ACTIONS={...EXTRA_ACTIONS17,...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACTIONS4,...EXTRA_ACTIONS5,...EXTRA_ACTIONS6,...EXTRA_ACTIONS7,...EXTRA_ACTIONS8,...EXTRA_ACTIONS9,...EXTRA_ACTIONS10,...EXTRA_ACTIONS11,...EXTRA_ACTIONS12,...EXTRA_ACTIONS13,...EXTRA_ACTIONS14,...EXTRA_ACTIONS15,...EXTRA_ACTIONS16,
  nav:el=>go(el.dataset.view),
  buy:el=>startRip(el.dataset.tier,{qty:ripQty,group:el.dataset.g||null}),
