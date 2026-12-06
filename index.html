@@ -736,7 +736,7 @@ body.locked .toast{bottom:auto;top:calc(var(--st) + 64px)}
 .rungs{display:flex;gap:6px;margin:8px 0}.pip2{flex:1;height:8px;border-radius:5px;background:#ffffff1a}.pip2.on{background:linear-gradient(90deg,#ffb34d,#ffd34d)}.pip2.boss{outline:1px solid #ffb34d66}
 .gtabs{display:flex;gap:8px;margin:0 0 12px}.gtabs button{flex:1;padding:10px;border-radius:10px;border:1px solid #ffb34d33;background:#1a120a;color:#ffd9a0;font-weight:700}.gtabs button.on{background:#ffb34d;color:#2a1807}
 .btl{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 0%,#1d2540,#080b14 70%);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px);display:flex;justify-content:center}
-.btl-in{width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px}.btl-top{display:flex;gap:10px;align-items:center}.btl-top small{display:block;color:var(--muted);font-size:12px}
+.btl-in{width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px}.btl-in>*{flex-shrink:0}.btl-sides{position:relative}.btl-vs{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:2;background:#ffd24a;color:#101826;font:900 15px system-ui;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #0a0f1a,0 0 14px #ffd24a88}.bs-tag{font:800 10px system-ui;letter-spacing:1px;padding:2px 8px;border-radius:8px;align-self:center}.bs-tag.A{background:#1f6a36;color:#d6ffe2}.bs-tag.D{background:#6a1f1f;color:#ffdcdc}.bs2.act-A{border-color:#5fe05f66}.bs2.act-D{border-color:#e05f5f66}.btl-top{display:flex;gap:10px;align-items:center}.btl-top small{display:block;color:var(--muted);font-size:12px}
 .btl-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bs2{background:#0f1724;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
 .bs2 .tile-img,.bs2 img{max-height:150px;width:auto;border-radius:8px}.bs2 b{font-size:13px}.bs2 small{color:var(--muted);font-size:11px}.bs2.ko{opacity:.45;filter:grayscale(1)}
 .hp2{width:100%;height:10px;border-radius:6px;background:#ffffff14;overflow:hidden}.hp2 i{display:block;height:100%;background:linear-gradient(90deg,#5fe39b,#ffd34d);transition:width .6s}
@@ -3170,7 +3170,7 @@ TROPHIES2.push(
 function goalsHTML(){const done=Object.keys(game.sets||{}).filter(g=>game.sets[g].done).length,pr=Object.keys(game.prestiged||{}).length,s=game.streak||{n:0};
  const artDone=Object.keys(game.artistTiers||{}).length,bl=(wallData||[]).length||game.owned.filter(c=>c.black).length;
  const tile=(a,ic,t,sub)=>`<button class="goal" data-action="${a}"><span>${ic}</span><b>${t}</b><small>${sub}</small></button>`;
- return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-sets','📚','Sets complete',setsSub())}${tile('goal-chase','🎯','Chase sets',`${chaseCount()} / ${CHASE.length}`)}${tile('goal-bv','🗳️','Binder of the Week',bvEntered()?'Entered':'Vote now')}${isKyle()?tile('goal-diag','🛠️','Diagnostics','Speed check'):''}${isOwner()?tile('goal-cp','🗺️','Campaign Lab (test)','Owner only')+tile('goal-fish','🎣','Fishing (test)','Owner only'):''}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-income','💰','Collection Income',incSub())}${tile('goal-show','🧩','Single Binder',showSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${tile('goal-mg','🏆','Master Grails',`${mgHeld()} / 151`)}${tile('goal-ash','🧢',"Ash's Collection",`${favHeld('a')} / 151${(game.ashPages||0)?` · 📜 ${game.ashPages}`:''}`)}${tile('goal-fav','🏷️',"Collector's Cabinet",`${favHeld('t')+favHeld('a')} / ${FAVS.length} owned`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
+ return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-sets','📚','Sets complete',setsSub())}${tile('goal-chase','🎯','Chase sets',`${chaseCount()} / ${CHASE.length}`)}${tile('goal-bv','🗳️','Binder of the Week',bvEntered()?'Entered':'Vote now')}${isKyle()?tile('goal-diag','🛠️','Diagnostics','Speed check'):''}${isOwner()?tile('goal-lost','📜','The Lost Decks (test)','Owner only')+tile('goal-cp','🗺️','Campaign Lab (test)','Owner only')+tile('goal-fish','🎣','Fishing (test)','Owner only'):''}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-income','💰','Collection Income',incSub())}${tile('goal-show','🧩','Single Binder',showSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${tile('goal-mg','🏆','Master Grails',`${mgHeld()} / 151`)}${tile('goal-ash','🧢',"Ash's Collection",`${favHeld('a')} / 151${(game.ashPages||0)?` · 📜 ${game.ashPages}`:''}`)}${tile('goal-fav','🏷️',"Collector's Cabinet",`${favHeld('t')+favHeld('a')} / ${FAVS.length} owned`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
 function refreshGoals(){const el=$('#prestigeBox');if(el&&currentView==='collect'&&!collectSet)el.innerHTML=goalsHTML()}
 function prestigeModal(){const h=prestigeHTML();modal({icon:'⭐',title:'Prestige',html:h?`<div class="goalscroll">${h.replace(/<div class="section-head">.*?<\/div>/,'')}</div>`:'<p>Finish a master set first. Then come back and own every card in it as a 9 or 10 slab.</p>',buttons:[{label:'Close',primary:true}]})}
 function wallModal(){const box=document.createElement('div');box.id='wallBox';document.body.appendChild(box);renderWall();const html=box.innerHTML.replace(/<div class="section-head">.*?<\/div>/,'');box.remove();modal({icon:'🖤',title:'Black Label Wall',html:`<div class="goalscroll">${html}</div>`,buttons:[{label:'Close',primary:true}]});if(Cloud.on)loadWall().then(()=>{})}
@@ -3445,7 +3445,7 @@ function fighterFrom(c,s,cap,o={}){const slabB=c.slab?1+(c.grade||0)*.01+(c.blac
 function btDmg(att,at,def,guarded){const sup=att.types.some(t=>def.weak.includes(t)),res=att.types.some(t=>def.resist.includes(t));let d=at.dmg*(sup?2:1);if(res)d-=30;d=Math.max(10,Math.round(d*(.92+Math.random()*.16)));if(guarded)d=Math.round(d/2);return{d,sup,res,guarded}}
 var BT=null;
 function btFace(f){return f.card?imgTag(f.card):f.art?`<div class="npcart"><img src="${esc(f.art)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='${f.emoji||'❔'}'">${f.badge?`<span class="npcb"><img src="anim/${esc(f.badge)}" alt="" onerror="this.parentNode.remove()"></span>`:''}</div>`:`<div class="gym-card npc big">${f.emoji||'❔'}</div>`}
-function btSide(f,key,team){const pct=Math.max(0,f.hp/f.max*100);return `<div class="bs2${BT.hit===key?' hit':''}${f.hp<=0?' ko':''}">${btFace(f)}<b>${esc(f.name)}</b><small>${f.types.join('/')||'?'}${f.weak.length?' · weak '+f.weak.join('/'):''}</small><div class="hp2"><i style="width:${pct}%"></i></div><small>${Math.max(0,Math.ceil(f.hp))} / ${f.max} HP</small><div>${echips(f.energy)}</div>${f.st?`<span class="stb">${ST_ICON[f.st]} ${ST_NAME[f.st]}</span>`:''}${team.length>1?`<small>${team.map(x=>x.hp>0?'●':'○').join(' ')}</small>`:''}</div>`}
+function btSide(f,key,team){const pct=Math.max(0,f.hp/f.max*100);return `<div class="bs2 act-${key}${BT.hit===key?' hit':''}${f.hp<=0?' ko':''}"><span class="bs-tag ${key}">${key==='A'?'YOU':'FOE'}</span>${btFace(f)}<b>${esc(f.name)}</b><small>${f.types.join('/')||'?'}${f.weak.length?' · weak '+f.weak.join('/'):''}</small><div class="hp2"><i style="width:${pct}%"></i></div><small>${Math.max(0,Math.ceil(f.hp))} / ${f.max} HP</small><div>${echips(f.energy)}</div>${f.st?`<span class="stb">${ST_ICON[f.st]} ${ST_NAME[f.st]}</span>`:''}${team.length>1?`<small>${team.map(x=>x.hp>0?'●':'○').join(' ')}</small>`:''}</div>`}
 function btActions(){const B=BT,A=B.A,alive=B.TA.map((f,i)=>[f,i]).filter(([f])=>f.hp>0);
  if(B.over)return `<div class="bres ${B.win?'w':'l'}">${B.win?'🏆 You win!':'💤 Your team is out.'}</div><button class="primary" data-action="bt-done">Continue</button>`;
  if(B.mode==='pick')return `<div class="btl-sub">${esc(A.name)} fainted. Send out:</div><div class="btl-act">${alive.map(([f,i])=>`<button class="secondary" data-action="bt-pick" data-i="${i}"><span>${esc(f.name)}</span><small>${Math.ceil(f.hp)} HP · ${echips(f.energy)}</small></button>`).join('')}</div>`;
@@ -3454,7 +3454,7 @@ function btActions(){const B=BT,A=B.A,alive=B.TA.map((f,i)=>[f,i]).filter(([f])=
  const can=canAct(A),bench=alive.length>1;
  return `<div class="btl-act btl-atk">${A.atk.map((a,i)=>{const ok=can&&canPay(A,a.cost);return `<button class="primary" data-action="bt-atk" data-i="${i}" ${ok&&!B.busy?'':'disabled'}><span>${esc(a.name)}${a.fx.st?` ${ST_ICON[a.fx.st]}`:''}${a.fx.heal?' ➕':''}</span><small>${a.dmg} dmg ${echips(a.cost)}</small></button>`}).join('')}</div>${can?'':`<div class="btl-sub">${esc(A.name)} is ${ST_NAME[A.st].toLowerCase()} and can't attack.</div>`}<div class="btl-act two"><button class="secondary" data-action="bt-switch" ${bench&&!B.busy?'':'disabled'}><span>🔁 Switch</span></button><button class="secondary" data-action="bt-guard" ${B.busy?'disabled':''}><span>🛡️ Brace</span><small>half damage</small></button><button class="secondary" data-action="bt-potion" ${B.pot.A>0&&A.hp<A.max&&!B.busy?'':'disabled'}><span>🧪 Potion</span><small>+40 HP · ${B.pot.A} left</small></button></div>`}
 function btRender(){let el=$('#btl');if(!el){el=document.createElement('div');el.id='btl';el.className='btl';document.body.appendChild(el)}const B=BT;
- el.innerHTML=`<div class="btl-in"><div class="btl-top">${B.trainer?trImg(B.trainer,'🧢'):dimg('doug_ref',56,'🦓')}<div><b>${esc(B.title)}</b><small>${esc(B.sub||'')}</small></div></div><div class="btl-sides">${btSide(B.A,'A',B.TA)}${btSide(B.D,'D',B.TD)}</div><div class="btl-log">${B.log.slice(-3).map(l=>`<div>${esc(l)}</div>`).join('')||'<div>Attach energy, then attack. Big attacks need more energy.</div>'}</div>${btActions()}</div>`}
+ el.innerHTML=`<div class="btl-in"><div class="btl-top">${B.trainer?trImg(B.trainer,'🧢'):dimg('doug_ref',56,'🦓')}<div><b>${esc(B.title)}</b><small>${esc(B.sub||'')}</small></div></div><div class="btl-sides">${btSide(B.A,'A',B.TA)}${btSide(B.D,'D',B.TD)}<div class="btl-vs">VS</div></div><div class="btl-log">${B.log.slice(-3).map(l=>`<div>${esc(l)}</div>`).join('')||'<div>Attach energy, then attack. Big attacks need more energy.</div>'}</div>${btActions()}</div>`}
 function runBattle(o){return new Promise(res=>{const TA=o.TA||[o.A],TD=o.TD||[o.D];BT={title:o.title,sub:o.sub,trainer:o.trainer||null,res,TA,TD,A:TA[0],D:TD[0],round:0,log:[],over:false,busy:false,hit:null,win:false,mode:'attach',draw:null,pot:{A:1,D:1},next:'player'};btPlayerTurn()})}
 function btEnd(win){BT.over=true;BT.win=win;BT.busy=false;BT.hit=null;if(win){try{FX.burst(120,['#ffd34d','#fff'])}catch(e){}}btRender()}
 function btPlayerTurn(){const B=BT;B.round++;B.hit=null;const A=B.A;A.guard=false;
@@ -4731,7 +4731,7 @@ async function fishOpen(){
  function cast(){fxSnd.init();const rod=FX_RODS[rodI];S.fish=fxPick(cfg,rod,S.power);log.casts++;fxSave(log);
   const p=S.power,ty=SHt()*(.595-.17*p),vw=Math.min(imgs.scene.width,cw/CAM.sc),v0=Math.max(0,-CAM.ox/CAM.sc),tx=v0+vw*(.25+Math.random()*.5),T=tipPt();S.bob={x:T.x,y:T.y,tx,ty,fx:T.x,fy:T.y};S.st='fly';S.t=0;fxSnd.cast();say('')}
  function land(){S.st='wait';S.bT=0;S.biteAt=(cfg.biteMin+Math.random()*(cfg.biteMax-cfg.biteMin))*(0.75+S.power*.5);fxSnd.splash();
-  const side=Math.random()<.5?-1:1,off=Math.min(imgs.scene.width*.34,cw/CAM.sc*.5);S.shadow={x:S.bob.x+side*off,y:S.bob.y+(Math.random()*20-10),sx:S.bob.x+side*off,nib:0};say('Waiting for a bite...')}
+  const side=Math.random()<.5?-1:1,off=Math.min(imgs.scene.width*.34,cw/CAM.sc*.5);S.shadow={x:S.bob.x+side*off,y:S.bob.y+(Math.random()*20-10),sx:S.bob.x+side*off,nib:0};S.shadow.dir=side<0?-1:1;const ids=FX_FISH.map(f=>f.id).filter(i=>sil[i]);S.decoys=[];for(let q=0;q<3;q++){const dd=Math.random()<.5?-1:1,id=ids[Math.floor(Math.random()*ids.length)];S.decoys.push({id,x:S.bob.x+(Math.random()*2-1)*off*1.3,y:S.bob.y+30+Math.random()*60-20,v:(14+Math.random()*16)*dd,sc:.35+Math.random()*.25})}say('Waiting for a bite...')}
  function bite(){S.st='bite';S.hookT=cfg.hookWindow;fxSnd.bite();say('Bite! Tap now!')}
  function hook(){fxSnd.hook();S.st='fight';const d=S.fish.d;S.y=1-barH()-.02;S.v=0;S.prog=cfg.startProg;S.perfect=true;S.f={pos:.55,tgt:.4,tm:0};S.gotChest=false;S.chestProg=0;
   S.chest=Math.random()<cfg.chest?{pos:.15+Math.random()*.7,at:2+Math.random()*2}:null;say('Keep the bar on the fish!')}
@@ -4773,7 +4773,7 @@ async function fishOpen(){
  function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;S.anim+=dt;
   if(S.charging){S.power+=S.pdir*dt*1.15;if(S.power>=1){S.power=1;S.pdir=-1}if(S.power<=0){S.power=0;S.pdir=1}}
   if(S.st==='fly'){const k=Math.min(1,S.t/.55);S.bob.x=S.bob.fx+(S.bob.tx-S.bob.fx)*k;S.bob.y=S.bob.fy+(S.bob.ty-S.bob.fy)*k-Math.sin(k*Math.PI)*SHt()*.14;if(k>=1){S.bob.x=S.bob.tx;S.bob.y=S.bob.ty;land()}}
-  if(S.st==='wait'){S.bT+=dt;const sh=S.shadow,k=Math.min(1,S.bT/S.biteAt);sh.x=sh.sx+(S.bob.x-sh.sx)*k;if(k>.55&&k<.9&&Math.floor(S.bT*3)!==Math.floor((S.bT-dt)*3)&&Math.random()<.5){S.nibT=.25;fxSnd.nibble()}if(S.bT>=S.biteAt)bite()}
+  if(S.st==='wait'){S.bT+=dt;if(S.decoys)S.decoys.forEach(d=>{d.x+=d.v*dt;const lim=imgs.scene.width*.55;if(d.x>S.bob.x+lim)d.v=-Math.abs(d.v);if(d.x<S.bob.x-lim)d.v=Math.abs(d.v)});const sh=S.shadow,k=Math.min(1,S.bT/S.biteAt);sh.x=sh.sx+(S.bob.x-sh.sx)*k;if(k>.55&&k<.9&&Math.floor(S.bT*3)!==Math.floor((S.bT-dt)*3)&&Math.random()<.5){S.nibT=.25;fxSnd.nibble()}if(S.bT>=S.biteAt)bite()}
   if(S.nibT>0)S.nibT-=dt;
   if(S.st==='bite'){S.hookT-=dt;if(S.hookT<=0)fleed('It spat the hook. Be quicker.')}
   if(S.st==='fight')fightStep(dt);
@@ -4787,7 +4787,7 @@ async function fishOpen(){
   {const wi=imgs.water;if(wi){const cx=wcx,rw=wc.width,rh=wc.height;cx.globalCompositeOperation='source-over';cx.clearRect(0,0,rw,rh);const tw=rw*1.2,th=tw*wi.height/wi.width,off=(S.anim*7)%th,offx=Math.sin(S.anim*.4)*10;for(let k=-1;k<=1;k++)cx.drawImage(wi,-12+offx,off+k*th,tw,th);cx.globalCompositeOperation='destination-in';cx.drawImage(wmask,0,0);
    g.save();g.globalCompositeOperation='soft-light';g.globalAlpha=.5;g.drawImage(wc,SW*.22,SH*.36,SW*.54,SH*.295);g.restore()}}
   g.fillStyle='rgba(255,236,190,.5)';for(let i=0;i<16;i++){const ph=S.anim*.9+i*1.7,a=(Math.sin(ph)+1)/2;g.globalAlpha=a*.55;g.fillRect(SW*.25+((i*97)%380),SH*.4+((i*61)%190),6+i%3*4,2.5)}g.globalAlpha=1;
-  if(S.shadow&&(S.st==='wait'||S.st==='bite')&&sil[S.fish.id]){const c2=sil[S.fish.id],w=c2.width*.62,h=c2.height*.62;g.globalAlpha=.4;g.drawImage(c2,S.shadow.x-w/2,S.shadow.y+16-h/2,w,h);g.globalAlpha=1}
+  if(S.shadow&&(S.st==='wait'||S.st==='bite')&&sil[S.fish.id]){if(S.decoys&&S.st==='wait')S.decoys.forEach(d=>{const c3=sil[d.id],w3=c3.width*d.sc,h3=c3.height*d.sc;g.save();g.globalAlpha=.22;g.translate(d.x,d.y);if(d.v>0)g.scale(-1,1);g.drawImage(c3,-w3/2,-h3/2,w3,h3);g.restore()});const c2=sil[S.fish.id],w=c2.width*.62,h=c2.height*.62;g.save();g.globalAlpha=.4;g.translate(S.shadow.x,S.shadow.y+16);if(S.shadow.dir<0)g.scale(-1,1);g.drawImage(c2,-w/2,-h/2,w,h);g.restore()}
   if(['wait','bite','fight'].includes(S.st)){g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1.6;for(let k=0;k<2;k++){const r=((S.anim*.7+k*.5)%1);g.globalAlpha=(1-r)*.7;g.beginPath();g.ellipse(S.bob.x,S.bob.y+4,10+r*50,3+r*14,0,0,7);g.stroke()}g.globalAlpha=1}
   const TP=tipPt(),tipx=TP.x,tipy=TP.y;
   if(['fly','wait','bite','fight'].includes(S.st)){let bx=S.bob.x,by=S.bob.y;if(S.st==='wait'||S.st==='bite'){by+=Math.sin(S.anim*2.2)*1.5+((S.nibT>0)?4:0)}
@@ -4812,7 +4812,7 @@ async function fishOpen(){
 
 /* ===== CAMPAIGN LAB (owner only test) ===== */
 const CPK='pokerip-cp-test-v1';
-const cpLoad=()=>{const d={starter:null,wins:0,hiBest:0,raceWins:0,trivBest:0,seen:{}};try{return Object.assign(d,JSON.parse(localStorage.getItem(CPK)||'{}'))}catch(e){return d}};
+const cpLoad=()=>{const d={starter:null,wins:0,hiBest:0,raceWins:0,trivBest:0,seen:{},lost:null};try{return Object.assign(d,JSON.parse(localStorage.getItem(CPK)||'{}'))}catch(e){return d}};
 const cpSave=s=>{try{localStorage.setItem(CPK,JSON.stringify(s))}catch(e){}};
 const CPA=n=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${n}.png`;
 const CM=(n,d,c,fx)=>({name:n,dmg:d,cost:c,fx:fx||{}});
@@ -4833,12 +4833,41 @@ const CP_MON={
  alakazam:{n:'Slab Alakazam',dex:65,t:'Psychic',hp:80,w:['Psychic'],r:[],emo:'🥄',atk:[CM('Confuse Ray',30,['Psychic'],{st:'cnf',p:1}),CM('Psychic',60,['Psychic','Colorless','Colorless'])]},
  gengar:{n:'Slab Gengar',dex:94,t:'Psychic',hp:80,w:[],r:['Fighting'],emo:'👤',atk:[CM('Dark Mind',30,['Psychic'],{st:'psn',p:1}),CM('Shadow Ball',60,['Psychic','Colorless','Colorless'])]},
  dragonite:{n:'Slab Dragonite',dex:149,t:'Colorless',hp:100,w:[],r:['Fighting'],emo:'🐉',atk:[CM('Slam',40,['Colorless','Colorless']),CM('Hyper Beam',80,['Colorless','Colorless','Colorless'])]}};
+Object.assign(CP_MON,{
+ ivysaur:{n:'Ivysaur',dex:2,t:'Grass',hp:90,w:['Fire'],r:[],emo:'🌱',atk:[CM('Razor Leaf',30,['Grass']),CM('Vine Whip',50,['Grass','Colorless']),CM('Solar Beam',80,['Grass','Grass','Colorless'])]},
+ venusaur:{n:'Venusaur',dex:3,t:'Grass',hp:120,w:['Fire'],r:[],emo:'🌳',atk:[CM('Razor Leaf',40,['Grass']),CM('Poison Powder',50,['Grass','Colorless'],{st:'psn',p:1}),CM('Solar Beam',100,['Grass','Grass','Colorless'])]},
+ charmeleon:{n:'Charmeleon',dex:5,t:'Fire',hp:90,w:['Water'],r:[],emo:'🔥',atk:[CM('Slash',30,['Colorless']),CM('Flamethrower',50,['Fire','Colorless'],{st:'brn',p:.5}),CM('Fire Spin',80,['Fire','Fire','Colorless'])]},
+ charizard:{n:'Charizard',dex:6,t:'Fire',hp:120,w:['Water'],r:[],emo:'🐲',atk:[CM('Wing Attack',40,['Colorless']),CM('Fire Spin',70,['Fire','Fire']),CM('Inferno',110,['Fire','Fire','Colorless'])]},
+ wartortle:{n:'Wartortle',dex:8,t:'Water',hp:90,w:['Lightning'],r:[],emo:'🐢',atk:[CM('Bite',30,['Colorless']),CM('Withdraw',50,['Water','Colorless'],{st:'par',p:.5}),CM('Hydro Pump',80,['Water','Water','Colorless'])]},
+ blastoise:{n:'Blastoise',dex:9,t:'Water',hp:120,w:['Lightning'],r:[],emo:'🌊',atk:[CM('Bite',40,['Colorless']),CM('Rain Dance',50,['Water','Colorless']),CM('Hydro Cannon',100,['Water','Water','Colorless'])]},
+ raichu:{n:'Raichu',dex:26,t:'Lightning',hp:90,w:['Fighting'],r:[],emo:'⚡',atk:[CM('Gnaw',30,['Colorless']),CM('Thunder Jolt',50,['Lightning','Colorless'],{st:'par',p:.5}),CM('Thunder',90,['Lightning','Lightning','Colorless'])]}});
+const CP_EVO={bulbasaur:['bulbasaur','ivysaur','venusaur'],charmander:['charmander','charmeleon','charizard'],squirtle:['squirtle','wartortle','blastoise'],pikachu:['pikachu','raichu','raichu']};
+const cpStage=S=>(S.wins||0)>=14?2:(S.wins||0)>=6?1:0;
+const cpKey=S=>S.starter?CP_EVO[S.starter][cpStage(S)]:null;
 const CP_STARTERS=['bulbasaur','charmander','squirtle','pikachu'],CP_WILD=['pidgeotto','machop','geodude','abra','oddish','growlithe','poliwag','magnemite','gastly'];
 const cpLv=S=>Math.min(8,Math.floor((S.wins||0)/2));
 function cpF(k,lv,boost){const m=CP_MON[k],mul=1+lv*.06+(boost||0),hp=Math.round(m.hp*mul);return{name:m.n+(lv?` Lv${lv+1}`:''),card:null,emoji:m.emo,art:CPA(m.dex),types:[m.t],hp,max:hp,weak:m.w.slice(),resist:m.r.slice(),atk:m.atk.map(a=>({...a,fx:{...a.fx},dmg:Math.round(a.dmg*(1+lv*.05+(boost||0)/2)),cost:a.cost.slice()})),energy:[m.t],st:null,guard:false}}
-const cpTeam=S=>[cpF(S.starter,cpLv(S)),cpF('pidgeotto',cpLv(S)),cpF('machop',cpLv(S))];
+const cpTeam=S=>[cpF(cpKey(S),cpLv(S)),cpF('pidgeotto',cpLv(S)),cpF('machop',cpLv(S))];
 const CP_SIL=[[25,'Pikachu','Lightning'],[1,'Bulbasaur','Grass'],[4,'Charmander','Fire'],[7,'Squirtle','Water'],[39,'Jigglypuff','Colorless'],[52,'Meowth','Colorless'],[54,'Psyduck','Water'],[143,'Snorlax','Colorless'],[133,'Eevee','Colorless'],[94,'Gengar','Psychic'],[130,'Gyarados','Water'],[95,'Onix','Fighting'],[66,'Machop','Fighting'],[129,'Magikarp','Water'],[37,'Vulpix','Fire'],[35,'Clefairy','Colorless'],[131,'Lapras','Water'],[149,'Dragonite','Colorless'],[150,'Mewtwo','Psychic'],[63,'Abra','Psychic'],[74,'Geodude','Fighting'],[93,'Haunter','Psychic'],[120,'Staryu','Water'],[77,'Ponyta','Fire']];
-const clCss=`.cl{position:fixed;left:0;right:0;z-index:25;background:radial-gradient(circle at 50% 0,#1b2440,#070b12 70%);color:#fff;overflow:hidden;display:flex;flex-direction:column;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+const cpCrest=(()=>{let l='';for(let i=0;i<20;i++){const a=i/20*Math.PI*2,x=100+Math.cos(a)*78,y=100+Math.sin(a)*78;l+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="11" ry="4.5" transform="rotate(${(a*180/Math.PI+90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#ffd24a"/>`}
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="78" fill="none" stroke="#ffd24a" stroke-width="2"/>${l}<path d="M100 38 L112 88 L162 100 L112 112 L100 162 L88 112 L38 100 L88 88 Z" fill="#ffd24a"/></svg>`})();
+const cpArt=(dex,emo,h)=>`<img src="${CPA(dex)}" style="height:${h}px" onerror="this.replaceWith(document.createTextNode('${emo}'))">`;
+const CP_SIL2=[[17,'Pidgeotto','x'],[64,'Kadabra','x'],[67,'Machoke','x'],[61,'Poliwhirl','x'],[79,'Slowpoke','x'],[41,'Zubat','x'],[50,'Diglett','x'],[56,'Mankey','x'],[59,'Arcanine','x'],[69,'Bellsprout','x'],[72,'Tentacool','x'],[81,'Magnemite','x'],[88,'Grimer','x'],[96,'Drowzee','x'],[104,'Cubone','x'],[109,'Koffing','x'],[116,'Horsea','x'],[118,'Goldeen','x'],[123,'Scyther','x'],[127,'Pinsir','x'],[137,'Porygon','x'],[142,'Aerodactyl','x'],[43,'Oddish','x'],[58,'Growlithe','x']];
+const CP_SIL3=[[85,'Dodrio','x'],[89,'Muk','x'],[101,'Electrode','x'],[102,'Exeggcute','x'],[108,'Lickitung','x'],[110,'Weezing','x'],[114,'Tangela','x'],[115,'Kangaskhan','x'],[122,'Mr. Mime','x'],[124,'Jynx','x'],[138,'Omanyte','x'],[140,'Kabuto','x'],[88,'Grimer','x'],[100,'Voltorb','x'],[106,'Hitmonlee','x'],[107,'Hitmonchan','x'],[112,'Rhydon','x'],[113,'Chansey','x'],[119,'Seaking','x'],[121,'Starmie','x'],[125,'Electabuzz','x'],[126,'Magmar','x'],[83,"Farfetch'd",'x'],[84,'Doduo','x'],[86,'Seel','x'],[90,'Shellder','x'],[98,'Krabby','x'],[82,'Magneton','x'],[132,'Ditto','x']];
+const clCss=`.cl-banner{text-align:center;padding:6px 0 2px}.cl-banner svg{width:74px;height:74px;filter:drop-shadow(0 0 12px #ffd24a66)}.cl-banner b{display:block;letter-spacing:4px;font-size:15px;color:#ffd24a;margin-top:2px}.cl-banner small{display:block;letter-spacing:3px;font-size:10px;color:#9fb0c8;margin-top:2px}
+.cl-stage{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#0a0612,#1a0f2e 55%,#0b0714)}
+.cl-stage .pil{position:absolute;top:0;bottom:0;width:15%;background:linear-gradient(90deg,#120b1f,#241638 60%,#120b1f);opacity:.9}.cl-stage .pil.l{left:0}.cl-stage .pil.r{right:0}
+.cl-stage .glow{position:absolute;left:50%;top:46%;width:240px;height:240px;margin:-120px;border-radius:50%;background:radial-gradient(circle,#b36bffaa,#b36bff00 70%);opacity:.35;transition:opacity 1.2s,transform 1.2s}.cl-stage.lit .glow{opacity:.8;transform:scale(1.2)}.cl-stage.flare .glow{opacity:1;transform:scale(2.6)}
+.cl-stage .alt{position:absolute;left:50%;top:50%;width:120px;height:130px;margin-left:-60px}.cl-stage .alt:before{content:'';position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#3a2d52,#1b1330);border-radius:8px 8px 0 0}
+.cl-stage .slab{position:absolute;left:30px;width:60px;top:0;height:96px;border-radius:8px;background:linear-gradient(#55407a,#2c1f48);border:2px solid #b36bff;box-shadow:0 0 18px #b36bff88}.cl-stage .slab:after{content:'';position:absolute;left:18px;top:30px;width:20px;height:20px;background:#ffd24a;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.cl-stage .mew{position:absolute;left:50%;top:14%;width:150px;margin-left:-75px;opacity:0;filter:brightness(0) invert(.3) sepia(1) hue-rotate(230deg) saturate(6);transition:opacity 1.4s}.cl-stage.flare .mew,.cl-stage.lit .mew{opacity:.55}
+.cl-stage .ch{position:absolute;bottom:170px;width:84px;opacity:0;transition:left 1.6s ease,right 1.6s ease,opacity .8s,transform 1.4s}.cl-stage .ch svg{width:100%}
+.cl-stage .v{left:-20px}.cl-stage.v-in .v{left:12%;opacity:1}
+.cl-stage .c{left:112%}.cl-stage.c-in .c{left:70%;opacity:1}.cl-stage.c-walk .c{left:57%}.cl-stage.c-pull .c{left:50%;transform:translateX(-50%) scale(.05) rotate(540deg);opacity:0;transition:transform 1.3s ease-in,left 1.3s,opacity 1.4s}
+.cl-stage .cap{position:absolute;left:50%;top:56%;width:34px;height:64px;margin-left:-17px;border-radius:17px;background:linear-gradient(#bdfcff,#4fd6e8);box-shadow:0 0 24px #4fd6e8;opacity:0;transition:opacity 1.5s}.cl-stage.cap-in .cap{opacity:.95}.cl-stage.cap-in .slab{opacity:.4}
+.cl-stage .em{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffd24a;opacity:0;animation:clem 7s linear infinite}@keyframes clem{0%{opacity:0;transform:translateY(0)}20%{opacity:.8}100%{opacity:0;transform:translateY(-420px) translateX(20px)}}
+.cl.shake{animation:clsh .5s 3}@keyframes clsh{25%{transform:translate(-5px,3px)}75%{transform:translate(5px,-3px)}}
+`+`.cl-evo .big img{height:150px}`+`.cl{position:fixed;left:0;right:0;z-index:25;background:radial-gradient(circle at 50% 0,#1b2440,#070b12 70%);color:#fff;overflow:hidden;display:flex;flex-direction:column;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .cl-hud{display:flex;align-items:center;gap:8px;padding:10px 14px;position:relative;z-index:3}
 .cl-hud b{flex:1;text-align:center;font-size:15px}
 .cl-hud button,.cl-opt{background:rgba(10,16,26,.75);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 12px;font:600 14px system-ui;cursor:pointer}
@@ -4869,16 +4898,80 @@ const clCss=`.cl{position:fixed;left:0;right:0;z-index:25;background:radial-grad
 .cl-nx{position:absolute;right:14px;bottom:8px;color:#ffd24a;animation:clbl 1s infinite}@keyframes clbl{50%{opacity:0}}
 .cl-ch{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .cl-flash{position:absolute;inset:0;background:#fff;z-index:5;pointer-events:none;animation:clfl 1.2s ease-out forwards}@keyframes clfl{0%{opacity:0}15%{opacity:1}100%{opacity:0}}`;
-async function cpOpen(){
+/* ===== LOST DECKS asset pack loader ===== */
+const CPAS={base:'campaign/',man:null,url:{},cn:'pokerip-lost-v1'};
+const cpaU=k=>{if(!k)return '';if(CPAS.url[k])return CPAS.url[k];const f=CPAS.man&&CPAS.man.files[k];return f?CPAS.base+f.p+'?h='+f.h:''};
+const cpaSp=(k,c)=>`<img class="${c}" ${k?`src="${cpaU(k)}"`:'style="display:none"'} draggable="false" alt="">`;
+const cpaImg=(k,c)=>`<img ${c?`class="${c}" `:''}src="${cpaU(k)}" draggable="false" alt="">`;
+async function cpaCache(){try{return await self.caches.open(CPAS.cn)}catch(e){return null}}
+async function cpaMan(){
+ if(CPAS.man)return CPAS.man;const c=await cpaCache();
+ try{const r=await fetch(CPAS.base+'manifest.json',{cache:'no-store'});if(!r.ok)throw new Error('manifest '+r.status);const t=await r.text();CPAS.man=JSON.parse(t);if(c)try{await c.put('lostmanifest',new Response(t))}catch(e){}return CPAS.man}
+ catch(e){if(c){const r=await c.match('lostmanifest');if(r){CPAS.man=await r.json();return CPAS.man}}throw e}}
+const cpaFU=f=>CPAS.base+f.p+'?h='+f.h;
+async function cpaStatus(groups){
+ const m=await cpaMan(),c=await cpaCache();let tot=0,need=0,miss=0;
+ for(const g of groups)for(const k of (m.groups[g]||[])){const f=m.files[k];tot+=f.s;let hit=!!CPAS.url[k];if(!hit&&c)hit=!!(await c.match(cpaFU(f)));if(!hit){need+=f.s;miss++}}
+ return{tot,need,miss}}
+async function cpaLoad(groups,onP){
+ const m=await cpaMan(),c=await cpaCache();const ks=[];for(const g of groups)for(const k of (m.groups[g]||[]))if(!CPAS.url[k]&&!ks.includes(k))ks.push(k);
+ const total=ks.reduce((a,k)=>a+m.files[k].s,0)||1;let got=0,nd=0;const q=ks.slice();
+ const rep=()=>onP&&onP(Math.min(1,got/total),nd,ks.length,total);
+ async function one(k){const f=m.files[k],u=cpaFU(f);let r=c?await c.match(u):null,blob;
+  if(r){blob=await r.blob();got+=f.s}
+  else{const resp=await fetch(u);if(!resp.ok)throw new Error('HTTP '+resp.status+' '+f.p);const rd=resp.body&&resp.body.getReader?resp.body.getReader():null;
+   if(rd){const ch=[];let n=0;for(;;){const x=await rd.read();if(x.done)break;ch.push(x.value);n+=x.value.length;got+=x.value.length;rep()}blob=new Blob(ch,{type:'image/webp'});got+=Math.max(0,f.s-n)}
+   else{blob=await resp.blob();got+=f.s}
+   if(c)try{await c.put(u,new Response(blob,{headers:{'content-type':'image/webp'}}))}catch(e){}}
+  CPAS.url[k]=URL.createObjectURL(blob);nd++;rep()}
+ await Promise.all(Array.from({length:4},async()=>{while(q.length){const k=q.shift();for(let t=0;;t++){try{await one(k);break}catch(e){if(t>=2)throw e;await new Promise(r=>setTimeout(r,500*(t+1)))}}}}));
+ if(c)try{const keep=new Set(Object.values(m.files).map(f=>new URL(cpaFU(f),location.href).href));for(const rq of await c.keys()){if(/lostmanifest/.test(rq.url))continue;if(!keep.has(rq.url))await c.delete(rq)}}catch(e){}
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ rep()}
+const clCss2=`
+.cl.st{background:radial-gradient(circle at 50% 0,#1b2440,#070b12 70%)}
+.cl-scene.stg{display:block;background:#05070d}
+.cs-bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:background-image .3s}
+.cs-sh{position:absolute;inset:0;background:linear-gradient(rgba(5,8,16,0) 40%,rgba(5,8,16,.7))}
+.cs-sp{position:absolute;bottom:158px;max-height:60%;max-width:47%;filter:drop-shadow(0 6px 8px #000a);transition:filter .25s}
+.cs-sp.l{left:1%}.cs-sp.r{right:1%}.cs-sp.dim{filter:brightness(.5) drop-shadow(0 6px 8px #000a)}
+.cs-prop{position:absolute;left:50%;transform:translateX(-50%);top:54px;max-width:74%;max-height:36%}
+.cs-prop.gate{top:auto;bottom:150px;max-width:96%;max-height:50%}
+.st .cl-talk{bottom:10px;min-height:128px;background:rgba(8,12,22,.95)}
+.cl-hd{display:flex;align-items:center;gap:10px;margin-bottom:4px}.cl-bust{height:50px;border-radius:8px}
+.lm{position:relative;max-width:520px;margin:4px auto 0;aspect-ratio:2/3}
+.lm-map{width:100%;height:100%;display:block;border-radius:12px;border:2px solid #26334a}
+.ln{position:absolute;transform:translate(-50%,-50%);width:16%;background:none;border:0;padding:0;cursor:pointer}
+.ln img{width:100%;display:block;filter:drop-shadow(0 2px 4px #000a)}
+.ln i{position:absolute;left:-2px;top:-2px;background:#101826;color:#ffd24a;border:1px solid #ffd24a;border-radius:50%;width:19px;height:19px;font:800 11px/17px system-ui;text-align:center;font-style:normal}
+.ln.cur img{animation:lnp 1.4s infinite}@keyframes lnp{50%{transform:scale(1.12);filter:drop-shadow(0 0 10px #ffd24a)}}
+.lm-mk{position:absolute;width:10%;transform:translate(-135%,-75%);pointer-events:none;animation:lmb 1.2s infinite}@keyframes lmb{50%{transform:translate(-135%,-95%)}}
+.lm-bar{display:flex;align-items:center;gap:10px;max-width:520px;margin:6px auto}.lm-bar small{flex:1;color:#9fb0c8;font-size:12px}
+.lc{position:absolute;inset:0;background:rgba(5,8,16,.84);z-index:6;display:flex;align-items:center;justify-content:center;padding:14px}
+.lc-in{background:#0f1724;border:2px solid #ffd24a;border-radius:16px;padding:12px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:8px}
+.lc-ban{position:relative}.lc-ban img{width:100%;display:block}.lc-t{position:absolute;left:27%;right:6%;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;color:#ffe9a8}
+.lc-t small{font:700 10px system-ui;letter-spacing:2px;color:#ffd24a}.lc-t b{font:800 clamp(13px,4.4vw,18px) system-ui}.lc-in p{margin:2px 2px;color:#cfd8e6;font-size:14px;line-height:1.4}
+.ld{text-align:center;padding:14px 8px}.ld svg{width:110px}.ld h2{margin:6px 0 4px}.ld p{color:#9fb0c8;font-size:13px;margin:6px 0}
+.ld .bar{height:14px;background:#0f1724;border:1px solid #26334a;border-radius:8px;overflow:hidden;margin:14px 0 6px}.ld .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb300,#ffe27a);transition:width .15s}
+.jr h3{margin:14px 0 6px;color:#ffd24a;font-size:14px}.jr ul{margin:0;padding-left:18px;color:#cfd8e6;font-size:14px;line-height:1.5}
+.jr-t{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.jr-t div{background:#0f1724;border:1px solid #26334a;border-radius:12px;padding:8px;text-align:center;font-size:11px;color:#9fb0c8}.jr-t img{width:100%}.jr-t .no img{filter:brightness(0);opacity:.3}
+.st .cl-tile{font-size:0;background-size:cover;background-position:center;border-radius:6px;position:relative;border:1px solid #0006}
+.st .cl-tile.t-g{background-image:var(--tg)}.st .cl-tile.t-v{background-image:var(--tv)}.st .cl-tile.t-p{background-image:var(--tp)}
+.st .cl-tile .mk{position:absolute;width:86%;left:7%;bottom:4%;z-index:2}.st .cl-tile.goal{background-color:#16311c}.st .cl-tile .gt{position:absolute;width:112%;left:-6%;bottom:0;z-index:1}
+.st .cl-tile.me{outline:3px solid #ffd24a}.tk{height:22px;vertical-align:middle}
+`;
+/* ===== END asset loader ===== */
+
+async function cpOpen(opts){
  if(!isOwner()){toast('Campaign Lab is owner only.');return}
  if(window.CPL)return;
- for(const [id,css] of [['fxcss',fxCss],['clcss',clCss]])if(!document.getElementById(id)){const s=document.createElement('style');s.id=id;s.textContent=css;document.head.appendChild(s)}
- const root=document.createElement('div');root.className='cl';
+ for(const [id,css] of [['fxcss',fxCss],['clcss',clCss],['clcss2',clCss2]])if(!document.getElementById(id)){const s=document.createElement('style');s.id=id;s.textContent=css;document.head.appendChild(s)}
+ const root=document.createElement('div');root.className='cl'+(opts&&opts.story?' st':'');root.style.background=`url("data:image/svg+xml,${encodeURIComponent(cpCrest.replace(/#ffd24a/g,'#ffd24a24'))}") center 42%/min(86%,380px) no-repeat,radial-gradient(circle at 50% 0,#1b2440,#070b12 70%)`;
  const hb=document.querySelector('header.top'),tb=document.querySelector('nav.tabs');
  const top=hb?Math.round(hb.getBoundingClientRect().bottom):0,bot=tb?Math.max(0,Math.round(innerHeight-tb.getBoundingClientRect().top)):0;root.style.top=top+'px';root.style.bottom=bot+'px';
- root.innerHTML=`<div class="cl-hud"><button data-c="close">✕ Leave</button><b class="cl-t">Campaign Lab</b><button data-c="back" style="visibility:hidden">◀ Menu</button></div><div class="cl-body"></div>`;document.body.appendChild(root);
+ root.innerHTML=`<div class="cl-hud"><button data-c="close">✕ Leave</button><b class="cl-t">${opts&&opts.story?'The Lost Decks':'Campaign Lab'}</b><button data-c="back" style="visibility:hidden">◀ Menu</button></div><div class="cl-body"></div>`;document.body.appendChild(root);
  const body=root.querySelector('.cl-body'),titleEl=root.querySelector('.cl-t'),backEl=root.querySelector('[data-c=back]');
- const S=cpLoad(),L={root,timers:[],S,dead:false};window.CPL=L;
+ const S=cpLoad(),L={root,timers:[],S,dead:false};window.CPL=L;const story=!!(opts&&opts.story);L.story=story;
  const later=(f,ms)=>{const t=setTimeout(()=>{if(!L.dead)f()},ms);L.timers.push(t);return t};
  const every=(f,ms)=>{const t=setInterval(()=>{if(!L.dead)f()},ms);L.timers.push(t);return t};
  const clearT=()=>{L.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});L.timers=[]};
@@ -4888,12 +4981,14 @@ async function cpOpen(){
  const navClose=e=>{if(e.target.closest('header.top,nav.tabs'))close()};document.addEventListener('click',navClose,true);
  const snd=(f,d,t)=>{try{fxSnd.init();fxSnd.tone(f,d,t||'square',.05)}catch(e){}};
  /* ---- talk engine ---- */
- function talk(lines,sceneHTML){return new Promise(done=>{body.innerHTML='';const sc=document.createElement('div');sc.className='cl-scene';sc.innerHTML=sceneHTML||'';body.appendChild(sc);const box=document.createElement('div');box.className='cl-talk';root.appendChild(box);let i=0,typing=false,full='',pos=0,tm=null,cur=null;
+ function talk(lines,sceneHTML){return new Promise(done=>{const sc=document.createElement('div');sc.className='cl-scene'+(sceneHTML&&sceneHTML.indexOf('cs-bg')>-1?' stg':'');sc.innerHTML=sceneHTML||'';body.appendChild(sc);const box=document.createElement('div');box.className='cl-talk';root.appendChild(box);let i=0,typing=false,full='',pos=0,tm=null,cur=null;
   const fin=()=>{box.remove();sc.remove();done()};
+  const vis=(sel,k)=>{const e=sc.querySelector(sel);if(!e)return;if(!k){e.style.display='none';return}e.src=cpaU(k);e.style.display='';if(sel==='.cs-prop')e.className='cs-prop'+(/^(gate|door)/.test(k)?' gate':'')};
   function show(){cur=lines[i];if(!cur){fin();return}
    if(cur.fx==='flash'){const f=document.createElement('div');f.className='cl-flash';root.appendChild(f);setTimeout(()=>f.remove(),1300);for(let k=0;k<6;k++)setTimeout(()=>snd(1200-k*160,.2,'sawtooth'),k*90)}
-   if(cur.big){const b=sc.querySelector('.big');if(b)b.textContent=cur.big}
-   box.innerHTML=`<div class="cl-who">${cur.who||''}</div><div class="cl-txt"></div><div class="cl-ch"></div><div class="cl-nx" style="display:none">▼</div>`;
+   if(sc.querySelector('.cs-bg')){if('bg' in cur)sc.querySelector('.cs-bg').style.backgroundImage=`url(${cpaU(cur.bg)})`;if('l' in cur)vis('.cs-sp.l',cur.l);if('r' in cur)vis('.cs-sp.r',cur.r);if('p' in cur)vis('.cs-prop',cur.p);sc.querySelectorAll('.cs-sp').forEach(e=>e.classList.toggle('dim',!!cur.s&&!e.classList.contains(cur.s==='l'?'l':'r')))}
+   if(cur.run)cur.run(sc);if(cur.big){const b=sc.querySelector('.big');if(b)b.textContent=cur.big}
+   box.innerHTML=`<div class="cl-hd">${cur.b?`<img class="cl-bust" src="${cpaU(cur.b)}" alt="">`:''}<div class="cl-who">${cur.who||''}</div></div><div class="cl-txt"></div><div class="cl-ch"></div><div class="cl-nx" style="display:none">▼</div>`;
    full=cur.t||'';pos=0;typing=true;const tx=box.querySelector('.cl-txt');clearInterval(tm);
    tm=setInterval(()=>{pos++;tx.textContent=full.slice(0,pos);if(pos%3===0)snd(cur.who?420+Math.random()*80:300,.03,'square');if(pos>=full.length)endType()},26);L.timers.push(tm)}
   function endType(){clearInterval(tm);typing=false;box.querySelector('.cl-txt').textContent=full;if(cur.ch){const c=box.querySelector('.cl-ch');c.innerHTML=cur.ch.map((x,k)=>`<button class="cl-opt" data-k="${k}">${x.t}</button>`).join('')}else box.querySelector('.cl-nx').style.display=''}
@@ -4904,77 +4999,228 @@ async function cpOpen(){
  async function fight(o){const p=runBattle(o);const el=document.getElementById('btl');if(el){el.style.top=top+'px';el.style.bottom=bot+'px'}const w=await p;return w}
  /* ---- screens ---- */
  function setScreen(title,showBack){clearT();titleEl.textContent=title;backEl.style.visibility=showBack?'visible':'hidden';body.innerHTML=''}
- function hub(){setScreen('Campaign Lab',false);
+ function hub(){if(story){const r=L.res,ls=L.last;L.res=null;L.last=null;if(r){if(ls)r.res(ls);else r.rej('abort')}else mapScreen();return}setScreen('Campaign Lab',false);
   const T=(ic,t,s,id,need)=>`<div class="cl-card"><span class="ic">${ic}</span><div><b>${t}</b><small>${s}</small></div><button class="cl-btn" data-g="${id}" ${need&&!S.starter?'disabled':''}>Play</button></div>`;
-  const st=S.starter?mon(S.starter):null;
-  body.innerHTML=`<p style="color:#9fb0c8;font-size:12px;margin:2px 0 6px">Test only. No cash, tickets or cards are ever given here. Each test has a short story popup first. Team level ${cpLv(S)+1} · ${S.wins} wins</p>
-  <div class="cl-card"><span class="ic">${st?st.emo:'🎒'}</span><div><b>Your starter</b><small>${st?st.n:'Pick one to unlock the fights'}</small></div><button class="cl-btn" data-g="starter">${st?'Change':'Pick'}</button></div>`
+  const st=S.starter?mon(cpKey(S)):null;
+  body.innerHTML=`<div class="cl-banner">${cpCrest}<b>THE LOST DECKS</b><small>EVERY SLAB REMEMBERS</small></div><p style="color:#9fb0c8;font-size:12px;margin:2px 0 6px">Test only. No cash, tickets or cards are ever given here. Each test has a short story popup first. Team level ${cpLv(S)+1} · ${S.wins} wins</p>
+  <div class="cl-card"><span class="ic">${st?cpArt(st.dex,st.emo,54):'🎒'}</span><div><b>Your starter</b><small>${st?st.n:'Pick one to unlock the fights'}</small></div><button class="cl-btn" data-g="starter">${st?'Change':'Pick'}</button></div>`
   +T('🌿','Tall grass path','Walk the grass, wild fights, 3 Pokémon at a time','grass',1)+T('🧥','Slab battle: Vale','3v3 against the oldest decks, a tougher fight','slab',1)+T('🏃','Silhouette race','Name the shapes before Rook gets to the gate','race',0)+T('❓','Oath trivia','3 timed questions from the Original series','triv',0)+T('📈','Higher or Lower','Use your own binder prices. Streak of 5 clears it','hl',0)+T('🕯️','The last slab','Dialogue scene: Vale, the Collector and Mewtwo','final',0)+T('🎣','Fishing','The reel mini game you already tested','fish',0)}
- async function starter(){setScreen('Pick your starter',true);const sec=a=>`<button data-s="${a}" class="${S.starter===a?'on':''}"><span class="e">${CP_MON[a].emo}</span>${CP_MON[a].n}<small style="font-weight:400;color:#9fb0c8">${CP_MON[a].t} · ${CP_MON[a].hp} HP</small></button>`;
-  body.innerHTML=`<p style="color:#9fb0c8">Your campaign deck is separate from your collection. It starts with one Pokémon and grows as you play.</p><div class="cl-sg">${CP_STARTERS.map(sec).join('')}</div>`}
+ async function evolve(a,b){const A=mon(a),B=mon(b);await talk([{t:`What? ${A.n} is glowing!`},{t:'. . .',fx:'flash',run:sc=>{sc.querySelector('.big').innerHTML=cpArt(B.dex,B.emo,150)}},{t:`${A.n} evolved into ${B.n}!`}],`<div class="big cl-evo">${cpArt(A.dex,A.emo,150)}</div>`)}
+ async function afterWin(prev){const n=cpStage(S);if(n>prev&&S.starter&&CP_EVO[S.starter][n]!==CP_EVO[S.starter][prev]){const a=CP_EVO[S.starter][prev],b=CP_EVO[S.starter][n];await evolve(a,b);return true}return false}
+ async function starter(){setScreen('Pick your starter',true);const sec=a=>{const m=CP_MON[a];return `<button data-s="${a}" class="${S.starter===a?'on':''}"><span class="e" style="height:96px;display:flex;align-items:center">${cpArt(m.dex,m.emo,92)}</span>${m.n}<small style="font-weight:400;color:#9fb0c8">${m.t} · ${m.hp} HP</small></button>`};
+  body.innerHTML=`<div class="cl-banner">${cpCrest}<b>THE LOST DECKS</b><small>CHOOSE YOUR FIRST PARTNER</small></div><p style="color:#9fb0c8;text-align:center;font-size:13px">Your campaign deck is separate from your collection. This partner grows and evolves as you win.</p><div class="cl-sg">${CP_STARTERS.map(sec).join('')}</div>`}
  /* grass */
  async function grass(){await intro({icon:'🌿',title:'The Whispering Path',goal:'Reach the glowing gate at the top of the path.',why:'The forest warden closed the trail after the slab tremors. Wild Pokémon crowd the tall grass, and the warden will only open the gate for someone who can handle them.',how:['Tap a tile next to you to step onto it.','Tall grass sometimes hides a wild Pokémon, which starts a fight.','Fights use your starter and two allies. Pick attacks, attach energy, swap or brace. Winning levels your team a little.','If your team is knocked out you restart at the bottom. You never lose anything.']});
   setScreen('The Whispering Path',true);const R=7,C=5;let pr=R-1,pc=2,steps=0,wilds=0;const grid=[];for(let r=0;r<R;r++){grid.push([]);for(let c=0;c<C;c++)grid[r].push(r===R-1||r===0?0:(Math.random()<.72?1:0))}
   body.innerHTML=`<div class="cl-msg"></div><div class="cl-grid"></div><div class="cl-msg" style="font-size:12px;color:#9fb0c8">Wild fights won this walk: <b class="w">0</b> · steps <b class="s">0</b></div>`;
   const gEl=body.querySelector('.cl-grid'),msg=body.querySelector('.cl-msg');
-  const paint=()=>{gEl.innerHTML=grid.map((row,r)=>row.map((g,c)=>{const adj=Math.abs(r-pr)+Math.abs(c-pc)===1;return `<div class="cl-tile ${g?'':'p'} ${r===pr&&c===pc?'me':''} ${adj?'adj':''} ${r===0?'goal':''}" data-r="${r}" data-c="${c}">${r===pr&&c===pc?'🧢':r===0?'⛩️':g?'🌿':''}</div>`}).join('')).join('');body.querySelector('.w').textContent=wilds;body.querySelector('.s').textContent=steps};
+  const vis=new Set();const paint=()=>{gEl.innerHTML=grid.map((row,r)=>row.map((g,c)=>{const adj=Math.abs(r-pr)+Math.abs(c-pc)===1;const me=r===pr&&c===pc;return `<div class="cl-tile ${g?'':'p'} ${story?(g?(vis.has(r+','+c)?'t-v':'t-g'):'t-p'):''} ${me?'me':''} ${adj?'adj':''} ${r===0?'goal':''}" data-r="${r}" data-c="${c}">${story?(r===0?cpaImg('gate_closed','gt'):'')+(me?cpaImg('marker','mk'):''):(me?'🧢':r===0?'⛩️':g?'🌿':'')}</div>`}).join('')).join('');body.querySelector('.w').textContent=wilds;body.querySelector('.s').textContent=steps};
   paint();msg.textContent='Tap a tile next to you.';
   let busy=false;
-  gEl.addEventListener('click',async e=>{const t=e.target.closest('.cl-tile');if(!t||busy)return;const r=+t.dataset.r,c=+t.dataset.c;if(Math.abs(r-pr)+Math.abs(c-pc)!==1)return;pr=r;pc=c;steps++;snd(520,.05);paint();
-   if(r===0){msg.textContent='The gate opens.';busy=true;await modal({icon:'⛩️',title:'Path cleared',html:`<p>The warden steps aside. ${wilds} wild fights won, ${steps} steps.</p>`,buttons:[{label:'Back to the lab',primary:true,value:1}]});hub();return}
+  gEl.addEventListener('click',async e=>{const t=e.target.closest('.cl-tile');if(!t||busy)return;const r=+t.dataset.r,c=+t.dataset.c;if(Math.abs(r-pr)+Math.abs(c-pc)!==1)return;pr=r;pc=c;steps++;vis.add(r+','+c);snd(520,.05);paint();
+   if(r===0){msg.textContent='The gate opens.';busy=true;await modal({icon:'⛩️',title:'Path cleared',html:`<p>The warden steps aside. ${wilds} wild fights won, ${steps} steps.</p>`,buttons:[{label:story?'Continue':'Back to the lab',primary:true,value:1}]});L.last={win:true};hub();return}
    if(grid[r][c]&&Math.random()<(window.CPENC==null?.38:window.CPENC)){busy=true;const k=pick(CP_WILD);msg.textContent=`A wild ${mon(k).n} appeared!`;snd(220,.25,'sawtooth');await new Promise(r2=>later(r2,900));
     const win=await fight({title:'Wild '+mon(k).n,sub:'Tall grass',trainer:'cp-wild',TA:cpTeam(S),TD:[cpF(k,Math.max(0,cpLv(S)-1))]});
-    if(win){wilds++;S.wins++;cpSave(S);msg.textContent=`You won. Team level ${cpLv(S)+1}.`}else{msg.textContent='Your team is out. Back to the start of the path.';pr=R-1;pc=2}
+    if(win){const pv=cpStage(S);wilds++;S.wins++;cpSave(S);msg.textContent=`You won. Team level ${cpLv(S)+1}.`;await afterWin(pv)}else{msg.textContent='Your team is out. Back to the start of the path.';pr=R-1;pc=2}
     busy=false;paint()}else msg.textContent=grid[r][c]?'The grass rustles. Nothing.':'Clear ground.'})}
  async function slab(){await intro({icon:'🧥',title:"Vale's test",goal:'Beat the three slab decks.',why:'Archivist Vale keeps the old slab law: nobody touches the last slab until they prove they can keep it. She fights with decks pressed from the oldest slabs, and she does not hold back.',how:['Each turn you attach one energy, then attack, swap, brace or use your potion.','Attacks need the right energy. Big attacks need more.','Hitting a weakness doubles the damage.','Your whole team of 3 against her 3. Losing costs you nothing.']});
   setScreen("Vale's test",true);body.innerHTML=`<div class="cl-msg">Vale draws three slabs from the wall.</div>`;await new Promise(r=>later(r,900));
   const win=await fight({title:'Archivist Vale',sub:'The oldest slab decks',trainer:'cp-vale',TA:cpTeam(S),TD:[cpF('alakazam',cpLv(S),.25),cpF('gengar',cpLv(S),.25),cpF('dragonite',cpLv(S),.2)]});
-  if(win){S.wins+=2;cpSave(S)}await modal({icon:win?'🏆':'💤',title:win?'The slabs are yours to carry':'Vale nods and resets the wall',html:win?'<p>In the real campaign this pays out campaign packs, cash and tickets, and clears the way to the Cave.</p>':'<p>Try again whenever you like.</p>',buttons:[{label:'Back to the lab',primary:true,value:1}]});hub()}
- async function race(){await intro({icon:'🏃',title:'The Rook Run',goal:'Name 5 silhouettes before Rook reaches the gate.',why:'A rival courier named Rook is racing you to the Archive gate. The door only opens for whoever can name the shapes carved into its slabs.',how:['A dark shape shows. Tap its name. The type hint under it helps.','Each right answer moves you one step. A wrong answer costs you a second.','Rook moves on his own, about every 6 seconds. First to 5 wins.']});
-  setScreen('The Rook Run',true);let me=0,rook=0,lock=0,round=null,over=false;
-  body.innerHTML=`<div class="cl-track"><i class="a" style="left:0">🧢</i></div><div class="cl-track"><i class="b" style="left:0">🏃</i></div><div class="cl-sil"></div><div class="cl-msg"></div><div class="cl-opts"></div>`;
-  const A=body.querySelector('.a'),B=body.querySelector('.b'),sil=body.querySelector('.cl-sil'),opts=body.querySelector('.cl-opts'),msg=body.querySelector('.cl-msg');
-  const upd=()=>{A.style.left=`calc(${me*18}% )`;B.style.left=`calc(${rook*18}% )`};
-  function setSil(dex){sil.innerHTML='<span style="color:#667;font-size:40px">?</span>';const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const cv=document.createElement('canvas');cv.width=im.width/2;cv.height=im.height/2;const g2=cv.getContext('2d');g2.drawImage(im,0,0,cv.width,cv.height);g2.globalCompositeOperation='source-in';g2.fillStyle='#0a0f1a';g2.fillRect(0,0,cv.width,cv.height);sil.innerHTML='';sil.appendChild(cv)};im.onerror=()=>{sil.innerHTML='<small style="color:#556">Art could not load. Use the type hint.</small>'};im.src=CPA(dex)}
-  function next(){if(over)return;const pool=CP_SIL.slice().sort(()=>Math.random()-.5);const ans=pool[0],wr=pool.slice(1,4),all=[ans,...wr].sort(()=>Math.random()-.5);round=ans;setSil(ans[0]);msg.textContent='Type: '+ans[2];opts.innerHTML=all.map(a=>`<button class="cl-opt" data-n="${a[1]}">${a[1]}</button>`).join('')}
-  const end=async w=>{if(over)return;over=true;clearT();if(w){S.raceWins++;cpSave(S)}await modal({icon:w?'🏁':'🏃',title:w?'You beat Rook':'Rook reached the gate first',html:w?'<p>In the real campaign the gate opens and you get a Route Pack.</p>':'<p>Try again whenever you like.</p>',buttons:[{label:'Back to the lab',primary:true,value:1}]});hub()};
-  opts.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b||over||Date.now()<lock)return;if(b.dataset.n===round[1]){b.classList.add('ok');me++;upd();snd(660,.1);if(me>=5){end(true);return}later(next,350)}else{b.classList.add('no');lock=Date.now()+1000;snd(160,.2,'sawtooth')}});
-  every(()=>{rook++;upd();if(rook>=5)end(false)},6200);next();upd()}
+  if(win){const pv=cpStage(S);S.wins+=2;cpSave(S);await afterWin(pv)}await modal({icon:win?'🏆':'💤',title:win?'The slabs are yours to carry':'Vale nods and resets the wall',html:win?'<p>In the real campaign this pays out campaign packs, cash and tickets, and clears the way to the Cave.</p>':'<p>Try again whenever you like.</p>',buttons:[{label:story?'Continue':'Back to the lab',primary:true,value:1}]});L.last={win};hub()}
+ async function race(){await intro({icon:'🏃',title:'The Rook Run',goal:'Name 7 silhouettes before Rook reaches the gate.',why:'A rival courier named Rook is racing you to the Archive gate. The door only opens for whoever can name the shapes carved into its slabs, and the carvings get stranger the deeper you go.',how:['A dark shape shows. Tap its name.','Early shapes are easy and come with a type hint. Later ones are harder, cropped, and have no hint.','A wrong answer locks you out for a second. Rook speeds up as you advance.','First to 7 wins.']});
+  setScreen('The Rook Run',true);const GOAL=7;let me=0,rook=0,lock=0,round=null,over=false,tier=0;
+  body.innerHTML=`<div class="cl-track"><i class="a" style="left:0">${story?cpaImg('marker','tk'):'🧢'}</i></div><div class="cl-track"><i class="b" style="left:0">${story?cpaImg('b_rook1','tk'):'🏃'}</i></div><div class="cl-msg tr" style="font-size:12px;color:#9fb0c8"></div><div class="cl-sil"></div><div class="cl-msg"></div><div class="cl-opts"></div>`;
+  const A=body.querySelector('.a'),B=body.querySelector('.b'),sil=body.querySelector('.cl-sil'),opts=body.querySelector('.cl-opts'),msg=body.querySelector('.cl-msg:not(.tr)'),trm=body.querySelector('.tr');
+  const upd=()=>{A.style.left=`calc(${me/GOAL*88}% )`;B.style.left=`calc(${rook/GOAL*88}% )`};
+  function setSil(dex,crop){sil.innerHTML='<span style="color:#667;font-size:40px">?</span>';const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const cv=document.createElement('canvas');let sx=0,sy=0,sw=im.width,sh=im.height;if(crop){sw=im.width*.6;sh=im.height*.6;sx=Math.random()*(im.width-sw);sy=Math.random()*(im.height-sh)}cv.width=sw/2;cv.height=sh/2;const g2=cv.getContext('2d');g2.drawImage(im,sx,sy,sw,sh,0,0,cv.width,cv.height);g2.globalCompositeOperation='source-in';g2.fillStyle='#0a0f1a';g2.fillRect(0,0,cv.width,cv.height);sil.innerHTML='';sil.appendChild(cv)};im.onerror=()=>{sil.innerHTML='<small style="color:#556">Art could not load.</small>'};im.src=CPA(dex)}
+  const pools=[CP_SIL,CP_SIL.concat(CP_SIL2),CP_SIL.concat(CP_SIL2,CP_SIL3)];
+  function next(){if(over)return;tier=me<2?0:me<4?1:2;const pool=pools[tier].slice().sort(()=>Math.random()-.5);const ans=tier===2?pick(CP_SIL3.concat(CP_SIL2)):pool[0];const seen=new Set([ans[1]]),wr=pool.filter(x=>!seen.has(x[1])&&seen.add(x[1])).slice(0,3),all=[ans,...wr].sort(()=>Math.random()-.5);round=ans;setSil(ans[0],tier===2&&Math.random()<.6);msg.textContent=tier===0?'Type: '+ans[2]:tier===1?'No hints now.':'Deep carvings. Part of the shape is hidden.';trm.textContent=`Shape ${me+1} of ${GOAL}`;opts.innerHTML=all.map(a=>`<button class="cl-opt" data-n="${a[1]}">${a[1]}</button>`).join('')}
+  const end=async w=>{if(over)return;over=true;clearT();if(w){S.raceWins++;cpSave(S)}await modal({icon:w?'🏁':'🏃',title:w?'You beat Rook':'Rook reached the gate first',html:w?'<p>In the real campaign the gate opens and you get a Route Pack.</p>':'<p>Try again whenever you like.</p>',buttons:[{label:story?'Continue':'Back to the lab',primary:true,value:1}]});L.last={win:w};hub()};
+  opts.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b||over||Date.now()<lock)return;if(b.dataset.n===round[1]){b.classList.add('ok');me++;upd();snd(660,.1);if(me>=GOAL){end(true);return}later(next,350)}else{b.classList.add('no');lock=Date.now()+1000;snd(160,.2,'sawtooth')}});
+  const tick=()=>{rook++;upd();if(rook>=GOAL){end(false);return}later(tick,Math.max(3800,6800-me*450))};later(tick,6800);next();upd()}
  async function triv(){await intro({icon:'❓',title:'The oath test',goal:'Answer 2 of 3 questions right before the timer runs out.',why:"Vale's oath keepers will not let anyone pass who does not know the old stories. Each question has a short timer, and the stone does not wait.",how:['Tap the right answer from four choices.','You get 12 seconds a question.','2 out of 3 passes.']});
   setScreen('The oath test',true);const qs=[];const used=new Set();while(qs.length<3){const i=Math.floor(Math.random()*TRIVIA.length);if(used.has(i))continue;used.add(i);const q=TRIVIA[i],o=q.slice(1).map((t,k)=>({t,ok:k===0})).sort(()=>Math.random()-.5);qs.push({q:q[0],o})}
   let n=0,ok=0;function ask(){if(n>=3){return finish()}const Q=qs[n];let left=12;body.innerHTML=`<div class="cl-msg">Question ${n+1} of 3</div><div class="cl-bar"><i style="width:100%"></i></div><p style="font-size:16px;font-weight:700;margin:10px 0">${esc(Q.q)}</p><div class="cl-opts" style="grid-template-columns:1fr">${Q.o.map((a,k)=>`<button class="cl-opt" data-k="${k}">${esc(a.t)}</button>`).join('')}</div>`;const bar=body.querySelector('.cl-bar i');let done=false;
    const t=every(()=>{left-=.1;bar.style.width=Math.max(0,left/12*100)+'%';if(left<=0&&!done){done=true;clearInterval(t);n++;later(ask,500)}},100);
    body.querySelector('.cl-opts').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||done)return;done=true;clearInterval(t);const a=Q.o[+b.dataset.k];b.classList.add(a.ok?'ok':'no');if(a.ok){ok++;snd(660,.1)}else{snd(160,.2,'sawtooth');const r=[...body.querySelectorAll('[data-k]')].find(x=>Q.o[+x.dataset.k].ok);if(r)r.classList.add('ok')}n++;later(ask,900)})}
-  async function finish(){S.trivBest=Math.max(S.trivBest,ok);cpSave(S);await modal({icon:ok>=2?'📜':'🪨',title:ok>=2?'The oath keepers step aside':'The stone stays shut',html:`<p>${ok} of 3 right.${ok>=2?' In the real campaign this pays out cash and tickets, and the questions get harder each chapter.':''}</p>`,buttons:[{label:'Back to the lab',primary:true,value:1}]});hub()}
+  async function finish(){S.trivBest=Math.max(S.trivBest,ok);cpSave(S);await modal({icon:ok>=2?'📜':'🪨',title:ok>=2?'The oath keepers step aside':'The stone stays shut',html:`<p>${ok} of 3 right.${ok>=2?' In the real campaign this pays out cash and tickets, and the questions get harder each chapter.':''}</p>`,buttons:[{label:story?'Continue':'Back to the lab',primary:true,value:1}]});L.last={win:ok>=2};hub()}
   ask()}
- async function hl(){await intro({icon:'📈',title:"The Collector's ledger",goal:'Call 5 prices in a row.',why:"The Collector's clerks price everything that passes his toll desk. To get through, you have to read the market better than they can.",how:['Two cards show. The left one shows its value.','Tap whether the right card is worth Higher or Lower.','Get 5 right in a row to clear it. One miss ends the run.','The test uses prices from your own binder.']});
-  const pool=(game.owned||[]).filter(c=>c&&!c.grading&&(c.value||0)>0&&c.img);if(pool.length<6){await modal({icon:'📈',title:'Not enough cards',html:'<p>This test needs a few priced cards in your binder.</p>',buttons:[{label:'OK',primary:true,value:1}]});hub();return}
-  setScreen("The Collector's ledger",true);let streak=0,left=pool[Math.floor(Math.random()*pool.length)],right;
-  function round(){let t=0;do{right=pool[Math.floor(Math.random()*pool.length)];t++}while((right===left||right.value===left.value)&&t<50);body.innerHTML=`<div class="cl-msg">Streak <b>${streak}</b> of 5</div><div class="cl-hl"><div class="c">${imgTag(left)}<b>${esc(left.name)}</b><br>${moneyS(left.value)}</div><div class="c">${imgTag(right)}<b>${esc(right.name)}</b><br><span style="font-size:22px">?</span></div></div><div class="cl-opts"><button class="cl-opt" data-h="1">⬆ Higher</button><button class="cl-opt" data-h="0">⬇ Lower</button></div>`}
-  round();body.addEventListener('click',async function h(e){const b=e.target.closest('[data-h]');if(!b||!L.hlOn&&false)return;body.removeEventListener('click',h);const hi=b.dataset.h==='1',ok=hi?right.value>=left.value:right.value<=left.value;body.querySelector('.cl-hl .c:last-child').innerHTML=`${imgTag(right)}<b>${esc(right.name)}</b><br>${moneyS(right.value)}`;b.classList.add(ok?'ok':'no');snd(ok?660:160,.15,ok?'square':'sawtooth');
-   await new Promise(r=>later(r,1300));if(L.dead)return;if(ok){streak++;S.hiBest=Math.max(S.hiBest,streak);cpSave(S);if(streak>=5){await modal({icon:'📈',title:'Ledger cleared',html:'<p>In the real campaign the clerk waves you through and you get a Route Pack.</p>',buttons:[{label:'Back to the lab',primary:true,value:1}]});hub();return}left=right;round();body.addEventListener('click',h)}else{await modal({icon:'📉',title:'The clerk smirks',html:`<p>Streak ended at ${streak}. Try again whenever you like.</p>`,buttons:[{label:'Back to the lab',primary:true,value:1}]});hub()}})}
+ async function hl(){await intro({icon:'📈',title:"The Collector's ledger",goal:'Call 8 prices right before you run out of lives.',why:"The Collector's clerks price everything that passes his toll desk. To get through, you have to read the market better than they can. Card values are strange here, so expect some surprises.",how:['Two cards show. The left one shows its value.','Tap whether the right card is worth Higher or Lower.','You have 3 lives. A miss costs a life but the run goes on.','8 right calls clears it. The test uses prices from your own binder.']});
+  const pool=(game.owned||[]).filter(c=>c&&!c.grading&&(c.value||0)>0&&c.img);if(pool.length<6){await modal({icon:'📈',title:'Not enough cards',html:'<p>This test needs a few priced cards in your binder.</p>',buttons:[{label:'OK',primary:true,value:1}]});L.last={win:false};hub();return}
+  setScreen("The Collector's ledger",true);let good=0,lives=3,left=pool[Math.floor(Math.random()*pool.length)],right,miss=0;const GOAL=8;
+  function round(){let t=0;do{right=pool[Math.floor(Math.random()*pool.length)];t++}while((right===left||right.value===left.value)&&t<50);body.innerHTML=`<div class="cl-msg">Right calls <b>${good}</b> of ${GOAL} · ${'❤️'.repeat(lives)}${'🖤'.repeat(3-lives)}</div><div class="cl-hl"><div class="c">${imgTag(left)}<b>${esc(left.name)}</b><br>${moneyS(left.value)}</div><div class="c">${imgTag(right)}<b>${esc(right.name)}</b><br><span style="font-size:22px">?</span></div></div><div class="cl-opts"><button class="cl-opt" data-h="1">⬆ Higher</button><button class="cl-opt" data-h="0">⬇ Lower</button></div>`}
+  round();body.addEventListener('click',async function h(e){const b=e.target.closest('[data-h]');if(!b)return;body.removeEventListener('click',h);const hi=b.dataset.h==='1',ok=hi?right.value>=left.value:right.value<=left.value;body.querySelector('.cl-hl .c:last-child').innerHTML=`${imgTag(right)}<b>${esc(right.name)}</b><br>${moneyS(right.value)}`;b.classList.add(ok?'ok':'no');snd(ok?660:160,.15,ok?'square':'sawtooth');
+   await new Promise(r=>later(r,1300));if(L.dead)return;if(ok){good++;S.hiBest=Math.max(S.hiBest,good);cpSave(S)}else{lives--;miss++}
+   if(good>=GOAL){await modal({icon:'📈',title:'Ledger cleared',html:`<p>${GOAL} right calls with ${miss} misses. In the real campaign the clerk waves you through and you get a Route Pack.</p>`,buttons:[{label:story?'Continue':'Back to the lab',primary:true,value:1}]});L.last={win:true};hub();return}
+   if(lives<=0){await modal({icon:'📉',title:'The clerk smirks',html:`<p>You got ${good} right. Try again whenever you like.</p>`,buttons:[{label:story?'Continue':'Back to the lab',primary:true,value:1}]});L.last={win:false};hub();return}
+   left=right;round();body.addEventListener('click',h)})}
  async function final(){await intro({icon:'🕯️',title:'The last slab',goal:'Watch what happens at the end.',why:"This is the finale scene, shown here so you can see the dialogue and the ending. In the real campaign you reach it after Vale's test and the oath.",how:['Tap the box to move on.','When Vale gives you a choice, either answer leads to the same ending.']});
   setScreen('The last slab',false);
   const V='🧥 Archivist Vale',C='🎩 The Collector';
-  await talk([{t:'The Cave hums. Purple light pulses from a single slab on the altar.'},{who:V,t:'You carried every oath to this door. Few ever do.'},
+  const vale=`<svg viewBox="0 0 100 160"><path d="M50 18c-14 0-22 10-22 24 0 8 3 14 6 18l-22 88h76l-22-88c3-4 6-10 6-18 0-14-8-24-22-24z" fill="#1f6f78"/><path d="M50 26c-9 0-15 7-15 17 0 9 6 15 15 15s15-6 15-15c0-10-6-17-15-17z" fill="#0b2a30"/><circle cx="43" cy="44" r="2.4" fill="#ffd24a"/><circle cx="57" cy="44" r="2.4" fill="#ffd24a"/><rect x="74" y="78" width="3" height="38" fill="#6b4a2a"/><circle cx="75.5" cy="122" r="9" fill="#ffd24a"/><circle cx="75.5" cy="122" r="16" fill="#ffd24a" opacity=".25"/></svg>`;
+  const coll=`<svg viewBox="0 0 100 170"><rect x="30" y="2" width="40" height="38" fill="#0c0c10"/><rect x="20" y="36" width="60" height="8" rx="3" fill="#0c0c10"/><rect x="30" y="30" width="40" height="5" fill="#8a1f2b"/><ellipse cx="50" cy="62" rx="17" ry="20" fill="#e9dccd"/><circle cx="43" cy="60" r="2.2" fill="#111"/><circle cx="57" cy="60" r="2.2" fill="#111"/><path d="M43 72q7 4 14 0" stroke="#7a4a3a" fill="none" stroke-width="2"/><path d="M26 84h48l10 80H16z" fill="#14141a"/><path d="M50 86v76" stroke="#8a1f2b" stroke-width="2"/><path d="M38 108q12 14 24 0" stroke="#ffd24a" fill="none" stroke-width="2"/><circle cx="62" cy="116" r="4" fill="#ffd24a"/></svg>`;
+  const em=Array.from({length:14},(_,k)=>`<i class="em" style="left:${8+k*6.5}%;animation-delay:${(k*.7%6).toFixed(1)}s;animation-duration:${5+k%4}s"></i>`).join('');
+  const stage=`<div class="cl-stage"><div class="pil l"></div><div class="pil r"></div><img class="mew" src="${CPA(150)}" onerror="this.remove()"><div class="glow"></div><div class="alt"><div class="slab"></div></div><div class="cap"></div><div class="ch v">${vale}</div><div class="ch c">${coll}</div>${em}</div>`;
+  const st=sc=>sc.querySelector('.cl-stage'),cls=(...c)=>sc=>c.forEach(x=>st(sc).classList.add(x));
+  await talk([{t:'The Cave hums. Purple light pulses from a single slab on the altar.',run:cls('lit')},
+   {who:V,t:'You carried every oath to this door. Few ever do.',run:cls('v-in')},
    {who:V,t:'Tell me what you would do with the slab.',ch:[{t:'Protect it.',say:[{who:V,t:'Then you understand the first rule.'}]},{t:'Learn from it.',say:[{who:V,t:'Then you understand the second rule.'}]}]},
-   {who:V,t:'They are the same rule. The way is open.'},{t:'Footsteps. Slow. Unhurried. Someone has followed you the whole way.',big:'🎩'},
-   {who:C,t:'Archivist. Thank you for keeping it warm.'},{who:C,t:'Every slab. Every print. Every copy. Mine. A card is worth nothing when anyone can have one.'},
+   {who:V,t:'They are the same rule. The way is open.'},
+   {t:'Footsteps. Slow. Unhurried. Someone has followed you the whole way.',run:cls('c-in')},
+   {who:C,t:'Archivist. Thank you for keeping it warm.'},{who:C,t:'Every slab. Every print. Every copy. Mine. A card is worth nothing when anyone can have one.',run:cls('c-walk')},
    {who:V,t:'The legend is true. Whoever touches the last slab is pulled inside it.'},{who:C,t:'Legends are stories told by people who cannot afford the original.'},
-   {t:'He lays his hand on the stone.'},{t:'.   .   .',fx:'flash',big:'✨'},{t:'The light folds in on itself. Where he stood there is only the hum, and then not even that.',big:'🔮'},
-   {who:V,t:'Mewtwo decides what the slab keeps.'},{t:'On the altar a sealed capsule glows. Something inside it is the shape of a person. Maybe.',big:'🧪'},
-   {who:V,t:'Is it Marlow? Only Mewtwo knows.'},{t:'Test scene over. In the real campaign the Mewtwo Lost Deck, the Final Pack and trophies unlock here.'}],'<div class="big">🔮</div>');
+   {t:'He lays his hand on the stone.'},
+   {t:'.   .   .',fx:'flash',run:sc=>{root.classList.add('shake');setTimeout(()=>root.classList.remove('shake'),1600);cls('flare','c-pull')(sc)}},
+   {t:'The light folds in on itself. Where he stood there is only the hum, and then not even that.',run:sc=>{st(sc).classList.remove('flare')}},
+   {who:V,t:'Mewtwo decides what the slab keeps.'},{t:'On the altar a sealed capsule glows. Something inside it is the shape of a person. Maybe.',run:cls('cap-in')},
+   {who:V,t:'Is it Marlow? Only Mewtwo knows.'},{t:'Test scene over. In the real campaign the Mewtwo Lost Deck, the Final Pack and trophies unlock here.'}],stage);
   if(!L.dead)hub()}
+ /* ===== THE LOST DECKS story shell ===== */
+ const CHS=[
+  {k:'lab',t:'The Archive Lab',x:.449,y:.857,ok:1,b:"Where the old Archive hums, and where Marlow's last message came from."},
+  {k:'forest',t:'The Whispering Forest',x:.475,y:.753,ok:1,b:'A feral path, a grumpy warden and a gate that only opens for the quick.'},
+  {k:'mountain',t:'The Mountain Lift',x:.693,y:.609,ok:0,b:'Snow, cable cars and the Collector\'s first agents.'},
+  {k:'bridge',t:'The Long Bridge',x:.181,y:.526,ok:0,b:'One bridge. One toll. A ledger that never forgives.'},
+  {k:'tower',t:'The Watch Tower',x:.714,y:.381,ok:0,b:'A lonely lantern on the cliff, and someone who never sleeps.'},
+  {k:'city',t:'The Market City',x:.307,y:.338,ok:0,b:'Every stall sells something it should not.'},
+  {k:'island',t:'The Harbor Island',x:.358,y:.182,ok:0,b:'A quiet pier. A very loud secret.'},
+  {k:'cave',t:'The Crystal Cave',x:.783,y:.177,ok:0,b:'The last slab. Mewtwo decides what it keeps.'}];
+ const TRO_NAMES={lab:'Archive Lab',forest:'Whispering Forest',mountain:'Mountain Lift',bridge:'Long Bridge',tower:'Watch Tower',city:'Market City',island:'Harbor Island',cave:'Crystal Cave',mewtwo:'The Mewtwo Lost Deck'};
+ const SV=()=>{S.lost=S.lost||{};const l=S.lost;l.done=l.done||[];l.j=l.j||[];l.t=l.t||[];return l};
+ const game=fn=>new Promise((res,rej)=>{L.res={res,rej};L.last=null;setScreen('The Lost Decks',false);fn()});
+ const scene=(bg,l,r)=>`<div class="cs-bg" style="background-image:url(${cpaU(bg)})"></div><div class="cs-sh"></div>${cpaSp(l,'cs-sp l')}${cpaSp(r,'cs-sp r')}<img class="cs-prop" style="display:none" alt="">`;
+ const nextCh=()=>{const d=SV().done;for(let i=1;i<=8;i++)if(!d.includes(i))return i;return 9};
+ async function ensureArt(){
+  const groups=['core','ch1','ch2'];let st=null;
+  const view=h=>{setScreen('The Lost Decks',false);body.innerHTML=`<div class="ld">${cpCrest}<h2>THE LOST DECKS</h2>${h}</div>`};
+  for(;;){
+   try{st=await cpaStatus(groups)}catch(e){view(`<p>Could not reach the campaign files. Check your connection.</p><button class="cl-btn" data-d="retry">Try again</button>`);await new Promise(r=>{L.dl=r});if(L.dead)return false;continue}
+   if(st.need===0){await cpaLoad(groups);return true}
+   const mb=(st.need/1048576).toFixed(1);
+   view(`<p>The campaign has its own art, characters and maps. It downloads once and stays on your device.</p><p><b>${mb} MB</b> to download. Wi-Fi recommended.</p><div class="bar" style="display:none"><i></i></div><p class="ds"></p><button class="cl-btn" data-d="go">Download (${mb} MB)</button>`);
+   await new Promise(r=>{L.dl=r});if(L.dead)return false;
+   const bar=body.querySelector('.bar'),fill=body.querySelector('.bar i'),ds=body.querySelector('.ds'),btn=body.querySelector('[data-d]');
+   if(!bar)continue;bar.style.display='';btn.disabled=true;btn.textContent='Downloading...';
+   try{await cpaLoad(groups,(p,n,t,tot)=>{if(L.dead)return;fill.style.width=Math.round(p*100)+'%';ds.textContent=`${Math.round(p*100)}%  ·  ${n} of ${t} files  ·  ${(p*tot/1048576).toFixed(1)} of ${(tot/1048576).toFixed(1)} MB`});return true}
+   catch(e){view(`<p>The download stopped (${esc(String(e.message||e))}). Nothing is lost. Tap to pick up where it left off.</p><button class="cl-btn" data-d="retry">Resume download</button>`);await new Promise(r=>{L.dl=r});if(L.dead)return false}
+  }}
+ async function storyStart(){
+  const ok=await ensureArt();if(!ok||L.dead)return;
+  for(const [v,k] of [['--tg','t_grass'],['--tv','t_trample'],['--tp','t_path']])root.style.setProperty(v,`url(${cpaU(k)})`);
+  const l=SV();
+  if(!l.intro){l.intro=1;cpSave(S);
+   await talk([{t:'Long before packs, there were slabs. Engraved stone plates, pressed once and never copied.',p:'logo',bg:'bg_lab'},
+    {t:'Someone collected them all and locked them away. People call him the Collector.'},
+    {t:'A courier named Marlow went after the very last slab. He never came back.'},
+    {t:'Now the message is yours to carry.'}],scene('bg_lab',null,null))}
+  if(!L.dead)mapScreen()}
+ function mapScreen(){
+  setScreen('The Lost Decks',false);const l=SV(),cur=nextCh();
+  const st=i=>l.done.includes(i)?'done':i===cur?'cur':'lock';
+  const nodes=CHS.map((c,i)=>{const s=st(i+1);const k=s==='done'?`n_${c.k}_done`:s==='cur'?`n_${c.k}`:`n_${c.k}_lock`;return `<button class="ln ${s}" data-m="ch" data-i="${i+1}" style="left:${c.x*100}%;top:${c.y*100}%">${cpaImg(k)}<i>${i+1}</i></button>`}).join('');
+  const cc=CHS[cur-1];const mk=cc?`<img class="lm-mk" src="${cpaU('marker')}" style="left:${cc.x*100}%;top:${cc.y*100}%" alt="">`:'';
+  body.innerHTML=`<div class="lm-bar"><button class="cl-btn" data-m="journal">📖 Journal</button><small>${cur>8?'Every stop cleared.':`Next: ${cc.t}`}</small></div><div class="lm">${cpaImg('map','lm-map')}${nodes}${mk}</div><p style="color:#7f90ab;font-size:11px;text-align:center;margin:6px 0">Test build. No cash, tickets or cards are ever given. Only chapters 1 and 2 are playable.</p>`}
+ function chCard(i){
+  const c=CHS[i-1],l=SV(),cur=nextCh(),done=l.done.includes(i),can=i<=cur;
+  let btn;if(!can)btn=`<button class="cl-btn" disabled>Locked: finish chapter ${i-1}</button>`;else if(!c.ok)btn=`<button class="cl-btn" disabled>Coming in the next build</button>`;else btn=`<button class="cl-btn" data-m="go" data-i="${i}">${done?'Replay chapter':'Enter'}</button>`;
+  const o=document.createElement('div');o.className='lc';o.innerHTML=`<div class="lc-in"><div class="lc-ban">${cpaImg('ban_'+c.k)}<div class="lc-t"><small>CHAPTER ${i}</small><b>${c.t}</b></div></div><p>${c.b}</p>${btn}<button class="cl-opt" data-m="x">Close</button></div>`;root.appendChild(o)}
+ function journal(){
+  setScreen('Journal',true);const l=SV(),cur=nextCh(),cc=CHS[cur-1];
+  const tro=['lab','forest','mountain','bridge','tower','city','island','cave','mewtwo'].map(k=>`<div class="${l.t.includes(k)?'':'no'}">${cpaImg('tro_'+k)}${l.t.includes(k)?TRO_NAMES[k]:'???'}</div>`).join('');
+  const st=S.starter?mon(cpKey(S)):null;
+  body.innerHTML=`<div class="jr"><h3>Current goal</h3><ul><li>${cc?(cur===1?'Reach the Archive Lab.':cur===2?'Cross the Whispering Forest and open the gate before Rook.':'Next: '+cc.t+' (arrives in the next build).'):'Reach the Cave.'}</li></ul><h3>Notes</h3><ul>${l.j.length?l.j.slice().reverse().map(x=>`<li>${esc(x)}</li>`).join(''):'<li>Nothing yet.</li>'}</ul><h3>Trophies</h3><div class="jr-t">${tro}</div><h3>Partner</h3><ul><li>${st?st.n:'Not chosen yet'} · team level ${cpLv(S)+1} · ${S.wins} wins</li></ul></div>`}
+ async function trophyPop(k){const l=SV();if(!l.t.includes(k)){l.t.push(k);cpSave(S)}
+  await modal({icon:'🏆',title:'Trophy: '+TRO_NAMES[k],html:`<div style="text-align:center"><img src="${cpaU('tro_'+k)}" style="width:150px;filter:drop-shadow(0 0 14px #ffd24a99)" alt=""><p>Saved in your Journal. (Test build: trophies are the only reward.)</p></div>`,buttons:[{label:'Continue',primary:true,value:1}]})}
+ const note=t=>{const l=SV();if(!l.j.includes(t)){l.j.push(t);cpSave(S)}};
+ const finishCh=async(i,k)=>{const l=SV();if(!l.done.includes(i))l.done.push(i);cpSave(S);await trophyPop(k)};
+ /* ---- chapter 1 ---- */
+ async function ch1(){
+  const sc=()=>scene('bg_lab',null,null);
+  await talk([
+   {t:'Dusk over the old Archive. The lab is built into the hillside and still hums with the last of its power.'},
+   {who:'Jun',b:'b_jun1',s:'l',l:'c_jun',t:"This is the place. Marlow's last message came from this lab."},
+   {who:'Vale',b:'b_vale1',s:'r',r:'c_vale',t:'A courier? You are late. The Lost Decks do not wait for anyone.'},
+   {who:'Vale',b:'b_vale1',s:'r',t:'Say something, child. Are you the one Marlow wrote about?',ch:[
+    {t:'I came as fast as I could.',say:[{who:'Jun',b:'b_jun2',s:'l',t:'I ran the whole way from the city. Marlow said you would be waiting.'}]},
+    {t:'Where is Marlow?',say:[{who:'Jun',b:'b_jun3',s:'l',t:'Where is Marlow? His message stopped halfway through a sentence.'}]}]},
+   {who:'Vale',b:'b_vale3',s:'r',t:'He carried the last slab key into the Crystal Cave and never came back. That was three weeks ago.'},
+   {who:'Vale',b:'b_vale1',s:'r',t:'You know what a Lost Deck is? An engraved slab, pressed from the original print plates. Every card remembers where it came from.'},
+   {who:'Vale',b:'b_vale2',s:'r',t:'A man called the Collector wants every slab for himself. To him a card is worthless the moment anyone else can own one.'},
+   {who:'Jun',b:'b_jun1',s:'l',t:'Then I will reach the Cave first. Eight stops, right?'},
+   {who:'Vale',b:'b_vale1',s:'r',t:'Eight. And you will not walk them alone. The lab keeps four partners. Choose well.'}],sc());
+  if(L.dead)return;
+  if(!S.starter)await game(()=>starter());
+  const st=mon(S.starter);
+  await talk([
+   {who:'Vale',b:'b_vale2',s:'r',l:'c_jun',r:'c_vale',t:`${st.n} chose you as much as you chose it. That is a good sign.`},
+   {who:'Vale',b:'b_vale1',s:'r',t:'Now the oath. The Archive gate only opens for those who know the old stories. The oath keepers will test you.'}],sc());
+  if(L.dead)return;
+  for(;;){const r=await game(()=>triv());if(r.win)break;await talk([{who:'Vale',b:'b_vale3',s:'r',l:'c_jun',r:'c_vale',t:'The stone stays shut. Breathe, think, and try again.'}],sc())}
+  await talk([
+   {who:'Vale',b:'b_vale2',s:'r',l:'c_jun',r:'c_vale',t:'The oath keepers step aside. Better than I expected.'},
+   {t:'The door bangs open. Someone small and fast skids across the floor.',r:null},
+   {who:'Rook',b:'b_rook2',s:'r',r:'c_rook',t:'Is this the Lab? Finally! Rook, third generation courier. Fastest legs in three towns.'},
+   {who:'Rook',b:'b_rook1',s:'r',t:'The Archive gate in the Whispering Forest only opens for whoever names the carvings first. I plan on being first.'},
+   {who:'Jun',b:'b_jun2',s:'l',t:'We will see about that.'},
+   {who:'Rook',b:'b_rook2',s:'r',t:'See you at the gate, rookie.'},
+   {t:'He is gone before the door finishes swinging.',r:null},
+   {who:'Vale',b:'b_vale1',s:'r',r:'c_vale',t:'That one runs faster than he reads. Go. The forest path is closed, but the warden owes me a favor.'}],sc());
+  if(L.dead)return;
+  note('Marlow carried the last slab key into the Crystal Cave three weeks ago and has not returned.');
+  note('Eight stops lie between the Lab and the Cave. The Collector wants every slab.');
+  await finishCh(1,'lab')}
+ /* ---- chapter 2 ---- */
+ async function ch2(){
+  const sc=()=>scene('bg_forest',null,null);
+  await talk([
+   {t:'The Whispering Forest. Light cuts through the canopy and the trail ahead is thick with grass.'},
+   {who:'Warden',b:'b_warden1',s:'r',r:'c_warden',l:'c_jun',t:'Hold it right there, courier. The trail is closed.'},
+   {who:'Jun',b:'b_jun1',s:'l',t:'Vale said you owed her a favor.'},
+   {who:'Warden',b:'b_warden2',s:'r',t:'Ha! I do. But since the slab tremors every critter out here has gone feral. Pidgeotto in the canopy, Machop under every root.'},
+   {who:'Warden',b:'b_warden1',s:'r',t:'Walk the path to the gate and show me you can handle what is in the grass. Then I will open it.'},
+   {who:'Warden',b:'b_warden3',s:'r',t:'You are not the first today. Fella in an orange hoodie came through. Tripped on a root, got up laughing, then wandered off the path to follow a pile of money.'},
+   {who:'Warden',b:'b_warden1',s:'r',t:'Do not follow the money. Stay on the path.',ch:[
+    {t:'Staying on the path.',say:[{who:'Warden',b:'b_warden2',s:'r',t:'Smart. Off you go.'}]},
+    {t:'What pile of money?',say:[{who:'Warden',b:'b_warden3',s:'r',t:'Exactly the question he asked. Off you go.'}]}]}],sc());
+  if(L.dead)return;
+  await game(()=>grass());
+  await talk([
+   {who:'Warden',b:'b_warden2',s:'r',l:'c_jun',r:'c_warden',t:'Not bad. The Pidgeottos barely ruffled you.'},
+   {who:'Warden',b:'b_warden1',s:'r',t:'The gate is just ahead. Mind the ones waiting there.'}],sc());
+  if(L.dead)return;
+  const gs=()=>scene('bg_forestpath',null,null);
+  await talk([
+   {t:'At the end of the path stands the Archive gate, chained and glowing faintly.',p:'gate_closed'},
+   {who:'Rook',b:'b_rook2',s:'r',r:'c_rook',l:'c_jun',t:'You made it! Slow, but you made it.'},
+   {who:'Rook',b:'b_rook1',s:'r',t:'The carvings on the gate. Name the shapes before I do and the chains fall. I have never lost this race.'},
+   {who:'Jun',b:'b_jun1',s:'l',t:'There is a first time for everything.'}],gs());
+  if(L.dead)return;
+  for(;;){const r=await game(()=>race());if(r.win)break;
+   await talk([{who:'Rook',b:'b_rook2',s:'r',r:'c_rook',l:'c_jun',t:'Too slow! Want another go, rookie?'}],gs())}
+  await talk([
+   {t:'The chains fall away. The gate swings open with a long, tired creak.',p:'gate_open',r:null},
+   {who:'Rook',b:'b_rook3',s:'r',r:'c_rook',l:'c_jun',t:'Fine. You read faster than you look. I will catch you in the mountains.'},
+   {t:'Rook is gone down the road.',r:null},
+   {who:'Warden',b:'b_warden1',s:'r',r:'c_warden',t:'Gate is open. A word of warning: the Collector\'s agents were seen near the Mountain lift. Keep your head down.'}],gs());
+  if(L.dead)return;
+  note('The Whispering Forest gate is open. Rook is racing ahead to the mountains.');
+  note('The warden says the Collector\'s agents were spotted near the Mountain lift.');
+  await finishCh(2,'forest')}
+ async function runCh(i){try{if(i===1)await ch1();else if(i===2)await ch2()}catch(e){if(e!=='abort')console.error(e)}if(!L.dead)mapScreen()}
+ /* ===== END story shell ===== */
  /* ---- events ---- */
- root.addEventListener('click',async e=>{try{fxSnd.init()}catch(x){}const b=e.target.closest('[data-c],[data-g],[data-s]');if(!b)return;
+ root.addEventListener('click',async e=>{try{fxSnd.init()}catch(x){}
+  const dl=e.target.closest('[data-d]');if(dl&&L.dl){const f=L.dl;L.dl=null;f();return}
+  const mm=e.target.closest('[data-m]');if(mm){const m=mm.dataset.m,i=+mm.dataset.i;if(m==='ch'){snd(520,.06);chCard(i)}else if(m==='x'){root.querySelector('.lc')&&root.querySelector('.lc').remove()}else if(m==='journal')journal();else if(m==='go'){root.querySelector('.lc')&&root.querySelector('.lc').remove();runCh(i)}return}
+  const b=e.target.closest('[data-c],[data-g],[data-s]');if(!b)return;
   if(b.dataset.c==='close'){close();return}if(b.dataset.c==='back'){hub();return}
-  if(b.dataset.s){S.starter=b.dataset.s;cpSave(S);snd(660,.1);hub();return}
+  if(b.dataset.s){S.starter=b.dataset.s;cpSave(S);snd(660,.1);L.last={win:true};hub();return}
   const g=b.dataset.g;if(g==='starter')starter();else if(g==='grass')grass();else if(g==='slab')slab();else if(g==='race')race();else if(g==='triv')triv();else if(g==='hl')hl();else if(g==='final')final();else if(g==='fish')fishOpen()});
- L.hub=hub;L.S=S;hub();
+ L.hub=hub;L.S=S;if(story)storyStart();else hub();
 }
 /* ===== END CAMPAIGN LAB ===== */
 
-const EXTRA_ACTIONS17={'sets-manage':()=>setsManage(),'goal-fish':()=>fishOpen(),'goal-cp':()=>cpOpen()};
+const EXTRA_ACTIONS17={'sets-manage':()=>setsManage(),'goal-fish':()=>fishOpen(),'goal-cp':()=>cpOpen(),'goal-lost':()=>cpOpen({story:true})};
 const ACTIONS={...EXTRA_ACTIONS17,...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACTIONS4,...EXTRA_ACTIONS5,...EXTRA_ACTIONS6,...EXTRA_ACTIONS7,...EXTRA_ACTIONS8,...EXTRA_ACTIONS9,...EXTRA_ACTIONS10,...EXTRA_ACTIONS11,...EXTRA_ACTIONS12,...EXTRA_ACTIONS13,...EXTRA_ACTIONS14,...EXTRA_ACTIONS15,...EXTRA_ACTIONS16,
  nav:el=>go(el.dataset.view),
  buy:el=>startRip(el.dataset.tier,{qty:ripQty,group:el.dataset.g||null}),
