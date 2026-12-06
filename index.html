@@ -4674,6 +4674,14 @@ function fxSil(img){const c=document.createElement('canvas');c.width=img.width;c
 const fxCss=`.fx{position:fixed;left:0;right:0;top:0;bottom:0;z-index:25;background:#05080d;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .fx-wrap{position:absolute;inset:0}
 .fx canvas{width:100%;height:100%;display:block}
+.fx,.fx *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.fx-reel{position:absolute;right:16px;bottom:14px;width:92px;height:92px;border-radius:50%;border:3px solid #ffd24a;background:rgba(10,16,26,.78);color:#ffd24a;font:800 15px system-ui;letter-spacing:.5px;touch-action:none;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.fx-reel.act{background:#ffd24a;color:#101826;transform:scale(.94)}
+.fx-toll{position:absolute;left:0;right:0;top:92px;text-align:center;pointer-events:none;color:#fff;font:700 12px system-ui;text-shadow:0 1px 3px #000}
+.fx-toll span{background:rgba(10,16,26,.7);border-radius:20px;padding:4px 12px}
+.fx-fc{position:relative;overflow:hidden}
+.fx-fc:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);animation:fxsheen 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes fxsheen{to{transform:translateX(120%)}}
 .fx-hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:8px;padding:10px 14px 0}
 .fx-hud button,.fx-menu button{background:rgba(10,16,26,.72);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 12px;font:600 14px system-ui;cursor:pointer}
 .fx-hud .r{display:flex;gap:8px}
@@ -4690,30 +4698,32 @@ const fxCss=`.fx{position:fixed;left:0;right:0;top:0;bottom:0;z-index:25;backgro
 .fx-log{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 .fx-log div{background:#0b1220;border-radius:8px;padding:4px;font-size:10px}
 .fx-log img{height:34px;max-width:100%}`;
-function miniIntro(wrap,o){const d=document.createElement('div');d.className='fx-card';d.innerHTML=`<div><h3>${o.icon||'🎣'} ${o.title}</h3><p class="why">${o.why}</p><b>How to play</b><ul>${o.how.map(x=>`<li>${x}</li>`).join('')}</ul><button data-a="again" style="padding:9px 18px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer;font-size:15px">${o.btn||'Got it'}</button></div>`;wrap.appendChild(d);return d}
+function miniIntro(wrap,o){const d=document.createElement('div');d.className='fx-card';d.innerHTML=`<div><h3>${o.icon||'🎣'} ${o.title}</h3><p class="why">${o.why}</p><p style="color:#ffd24a;margin:6px 0"><b>Goal:</b> ${o.goal}</p><b>How to play</b><ul>${o.how.map(x=>`<li>${x}</li>`).join('')}</ul><button data-a="again" style="padding:9px 18px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer;font-size:15px">${o.btn||'Got it'}</button></div>`;wrap.appendChild(d);return d}
 async function fishOpen(){
  if(!isOwner()){toast('Fishing test is owner only.');return}
  if(FSH)return;const imgs=await fxImages();if(!imgs.scene)return;
  if(!document.getElementById('fxcss')){const s=document.createElement('style');s.id='fxcss';s.textContent=fxCss;document.head.appendChild(s)}
- const root=document.createElement('div');root.className='fx';root.innerHTML=`<div class="fx-wrap"><canvas></canvas><div class="fx-hud"><button data-a="close">✕ Leave</button><div class="r"><button data-a="snd"></button><button data-a="menu">☰</button></div></div><div class="fx-hint"></div></div>`;{const hb=document.querySelector('header.top'),tb=document.querySelector('nav.tabs');root.style.top=(hb?Math.round(hb.getBoundingClientRect().bottom):0)+'px';root.style.bottom=(tb?Math.max(0,Math.round(innerHeight-tb.getBoundingClientRect().top)):0)+'px'}document.body.appendChild(root);
+ const root=document.createElement('div');root.className='fx';root.innerHTML=`<div class="fx-wrap"><canvas></canvas><div class="fx-hud"><button data-a="close">✕ Leave</button><div class="r"><button data-a="snd"></button><button data-a="menu">☰</button></div></div><div class="fx-hint"></div><div class="fx-toll"></div><button class="fx-reel" data-a="reel"></button></div>`;{const hb=document.querySelector('header.top'),tb=document.querySelector('nav.tabs');root.style.top=(hb?Math.round(hb.getBoundingClientRect().bottom):0)+'px';root.style.bottom=(tb?Math.max(0,Math.round(innerHeight-tb.getBoundingClientRect().top)):0)+'px'}document.body.appendChild(root);
  const cv=root.querySelector('canvas'),g=cv.getContext('2d');
- const hint=root.querySelector('.fx-hint'),wrap=root.querySelector('.fx-wrap');let menu=null,dpr=1,cw=800,ch=450,CAM={sc:1,ox:0,oy:0},COL={x:0,y:0,w:38,h:300},PRG={x:0,y:0,w:14,h:300};
+ const hint=root.querySelector('.fx-hint'),tollEl=root.querySelector('.fx-toll'),reelEl=root.querySelector('.fx-reel'),wrap=root.querySelector('.fx-wrap');let menu=null,dpr=1,cw=800,ch=450,CAM={sc:1,ox:0,oy:0},COL={x:0,y:0,w:38,h:300},PRG={x:0,y:0,w:14,h:300};
  const wc=document.createElement('canvas');wc.width=240;wc.height=220;const wcx=wc.getContext('2d');const wmask=document.createElement('canvas');wmask.width=240;wmask.height=220;{const m=wmask.getContext('2d'),gr=m.createRadialGradient(120,110,20,120,110,125);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.7,'rgba(0,0,0,.8)');gr.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=gr;m.fillRect(0,0,240,220)}
  const sil={};FX_FISH.forEach(f=>{if(imgs['fish_'+f.id])sil[f.id]=fxSil(imgs['fish_'+f.id])});
  const cfg={...FX_DEF};
  const log=fxLoad();let rodI=0,panel=null;
- const S={st:'idle',t:0,power:0,charging:false,pdir:1,bob:{x:400,y:300,tx:400,ty:300,fx:0,fy:0},bT:0,biteAt:0,fish:null,shadow:null,hookT:0,hold:false,
+ const S={bend:0,bendT:0,inb:true,toll:0,tollRare:false,st:'idle',t:0,power:0,charging:false,pdir:1,bob:{x:400,y:300,tx:400,ty:300,fx:0,fy:0},bT:0,biteAt:0,fish:null,shadow:null,hookT:0,hold:false,
   f:{pos:.5,tgt:.5,tm:0},y:0,v:0,prog:0,perfect:true,chest:null,chestProg:0,gotChest:false,res:null,anim:0,tickT:0,msg:''};
  FSH={root,S,cfg,log};
  const barH=()=>cfg.barSize*FX_RODS[rodI].bar;
  function SHt(){return imgs.scene.height}
  function rodBox(){const r=imgs[FX_RODS[rodI].id],w=Math.min(cw*.82,430),h=r?w*r.height/r.width:w;return{r,w,h,x:-w*.07,y:ch-h*.97}}
- function tipPt(){const b=rodBox();return{x:(b.x+b.w*.965-CAM.ox)/CAM.sc,y:(b.y+b.h*.03-CAM.oy)/CAM.sc}}
+ function bendAmt(){return S.bend*(1+(S.st==='fight'?Math.sin(S.anim*22)*.06:0))}
+ function tipPt(){const b=rodBox(),bd=bendAmt();return{x:(b.x+b.w*.965+bd*b.w*.07-CAM.ox)/CAM.sc,y:(b.y+b.h*.03+bd*b.h*.07-CAM.oy)/CAM.sc}}
+ function drawRod(){const b=rodBox();if(!b.r)return;const bd=bendAmt(),im=b.r,N=Math.ceil(im.height/4);for(let i=0;i<N;i++){const sy=i*4,t=1-sy/im.height,w2=t*t,dx=bd*b.w*.07*w2*1.15,dy=bd*b.h*.07*w2*1.15;g.drawImage(im,0,sy,im.width,5,b.x+dx,b.y+sy/im.height*b.h+dy,b.w,b.h*5/im.height)}}
  function fit(){dpr=Math.min(2,window.devicePixelRatio||1);cw=wrap.clientWidth||800;ch=wrap.clientHeight||450;cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);g.imageSmoothingEnabled=true;{const SW=imgs.scene.width,SH=imgs.scene.height,sc=Math.max(cw/SW,ch/SH);CAM={sc,ox:(cw-SW*sc)/2,oy:(ch-SH*sc)*.5}}const bh=Math.min(ch-120,380);COL={x:cw-124,y:Math.round((ch-bh)/2)+8,w:38,h:bh};PRG={x:cw-70,y:COL.y,w:14,h:bh}}
  fit();window.addEventListener('resize',fit);
  function setBar(){root.querySelector('[data-a=snd]').textContent=fxSnd.on?'🔊':'🔇';if(menu){menu.innerHTML=`<button class="x" data-a="menux">✕</button>`+FX_RODS.map((r,i)=>`<button data-a="rod" data-i="${i}" class="${i===rodI?'on':''}">${r.name}</button>`).join('')+`<button data-a="log">📖 Log ${Object.keys(log.caught).length}/8</button><button data-a="help">❓ How to play</button>`}}
  function toggleMenu(){if(menu){menu.remove();menu=null;return}menu=document.createElement('div');menu.className='fx-menu';wrap.appendChild(menu);setBar()}
- const INTRO={icon:'🎣',title:'The Low Bridge toll',why:'The old bridge keeper at Low Bridge only lowers the plank for travelers who bring him a fresh catch, and tonight the tide is out. The only way across is to fish from his pier until he is satisfied. Word is a Riverwyrm once swallowed a lost slab whole.',how:['Hold to charge your cast, release to throw. More power throws farther.','When the bobber dips and you see the !, tap right away to hook it.','Hold (mouse, Space or touch) to raise the green bar, let go to drop it. Keep it on the fish. The side meter fills while you are on it and drains when you are off.','Slab shards sometimes drift through the bar. Keep the green on them too.']};
+ const INTRO={icon:'🎣',title:'The Low Bridge toll',goal:'Land 3 fish for the keeper. At least one must be Uncommon or better.',why:'The old bridge keeper at Low Bridge only lowers the plank for travelers who bring him a fresh catch, and tonight the tide is out. The only way across is to fish from his pier until he is satisfied. Word is a Riverwyrm once swallowed a lost slab whole.',how:['Hold to charge your cast, release to throw. More power throws farther.','When the bobber dips and you see the !, tap right away to hook it.','Hold (mouse, Space or touch) to raise the green bar, let go to drop it. Keep it on the fish. The side meter fills while you are on it and drains when you are off.','Slab shards sometimes drift through the bar. Keep the green on them too.']};
  setBar();
  const say=m=>{S.msg=m;hint.textContent=m};
  function reset(){S.st='idle';S.fish=null;S.shadow=null;S.charging=false;S.hold=false;say(isOwner()?'Hold to charge your cast, release to throw.':'')}
@@ -4734,18 +4744,18 @@ async function fishOpen(){
    if(f.beh==='sinker')t=Math.min(1,F.pos+Math.random()*rg*1.2-.02);if(f.beh==='heavy')t=Math.random()<.5?Math.min(1,F.pos+rg):Math.max(0,F.pos-rg*.6);if(f.beh==='sweep'&&Math.random()<.5)t=Math.random()<.5?.05+Math.random()*.2:.75+Math.random()*.2;
    F.tgt=Math.max(.03,Math.min(.97,t));F.tm=(f.beh==='dart'?.35:f.beh==='sweep'?1.1:.8)*(.6+Math.random()*.8)/Math.max(.5,cfg.fishSpeed)}
   F.pos+=(F.tgt-F.pos)*Math.min(1,dt*sp);
-  const inb=F.pos>=S.y&&F.pos<=S.y+bh;
+  const inb=F.pos>=S.y&&F.pos<=S.y+bh;S.inb=inb;
   const heavy=f.beh==='heavy'?1.5:1;
   S.prog+=inb?cfg.fillRate*dt*(1.1-f.d*.05):-cfg.drainRate*dt*heavy*(1+f.d*.08);if(!inb)S.perfect=false;
   S.tickT-=dt;if(S.tickT<=0){fxSnd.tick(inb);S.tickT=inb?.22:.4}
   if(S.chest){S.chest.at-=dt;if(S.chest.at<=0&&!S.gotChest){const cin=S.chest.pos>=S.y&&S.chest.pos<=S.y+bh;S.chestProg+=cin?dt*.45:-dt*.25;S.chestProg=Math.max(0,Math.min(1,S.chestProg));if(S.chestProg>=1){S.gotChest=true;fxSnd.tone(1200,.1,'triangle',.07)}}}
   S.prog=Math.min(1,S.prog);if(S.prog>=1)catchIt();else if(S.prog<=0){fleed('It got away. Reel steadier next time.')}}
  function catchIt(){const f=S.fish,k=Math.random(),sz=Math.round(f.len[0]+(f.len[1]-f.len[0])*(S.perfect?.55+k*.45:k*.85));
-  const rec=log.caught[f.id]||{n:0,best:0,perfect:0};const isNew=rec.n===0,isBest=sz>rec.best;rec.n++;rec.best=Math.max(rec.best,sz);if(S.perfect)rec.perfect++;log.caught[f.id]=rec;if(S.gotChest)log.shards++;fxSave(log);
-  S.st='result';S.res={f,sz,isNew,isBest,perfect:S.perfect,shard:S.gotChest};fxSnd.win(f.w<10);setBar();showCard()}
- function showCard(){const r=S.res,d=document.createElement('div');d.className='fx-card';d.innerHTML=`<div><img src="${FISH_ASSETS['fish_'+r.f.id]}" alt=""><h3>${r.f.name}</h3><div style="color:#ffd24a">${r.f.rar}${r.isNew?' · NEW in your log':''}</div><div>${r.sz} in${r.isBest&&!r.isNew?' · new personal best':''}${r.perfect?' · Perfect catch':''}</div><p style="opacity:.8">${r.f.blurb}</p>${r.shard?'<p style="color:#c8a0ff">You also pulled up a slab shard.</p>':''}<button data-a="again" style="padding:8px 16px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer">Cast again</button></div>`;wrap.appendChild(d);S.card=d}
+  const rec=log.caught[f.id]||{n:0,best:0,perfect:0};const isNew=rec.n===0,isBest=sz>rec.best;rec.n++;rec.best=Math.max(rec.best,sz);if(S.perfect)rec.perfect++;log.caught[f.id]=rec;if(S.gotChest)log.shards++;S.toll++;if(f.rar!=='Common')S.tollRare=true;S.tollPaid=S.toll>=3&&S.tollRare;if(S.tollPaid){log.tolls=(log.tolls||0)+1;S.toll=0;S.tollRare=false}fxSave(log);
+  S.st='result';S.res={f,sz,isNew,isBest,perfect:S.perfect,shard:S.gotChest,paid:S.tollPaid};fxSnd.win(f.w<10);setBar();showCard()}
+ function showCard(){const r=S.res,d=document.createElement('div'),RC={Common:'#9aa4b2',Uncommon:'#5fd16a',Rare:'#4aa8ff',Epic:'#b36bff',Legendary:'#ffc933'}[r.f.rar]||'#ffd24a';d.className='fx-card';d.innerHTML=`<div class="fx-fc" style="border-color:${RC};box-shadow:0 0 28px ${RC}66;background:linear-gradient(160deg,#16213a,#0c1322 60%,${RC}22)"><img src="${FISH_ASSETS['fish_'+r.f.id]}" alt="" style="height:96px"><h3>${r.f.name}</h3><div style="color:${RC};font-weight:700;letter-spacing:.6px">${r.f.rar.toUpperCase()}${r.isNew?' · NEW IN YOUR LOG':''}</div><div>${r.sz} in${r.isBest&&!r.isNew?' · new personal best':''}${r.perfect?' · Perfect catch':''}</div><p style="opacity:.8">${r.f.blurb}</p>${r.shard?'<p style="color:#c8a0ff">You also pulled up a slab shard.</p>':''}${r.paid?'<p style="color:#ffd24a;font-weight:700">Toll paid. The keeper nods and lowers the plank.</p>':''}<button data-a="again" style="padding:8px 16px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer">${r.paid?'Keep fishing':'Cast again'}</button></div>`;wrap.appendChild(d);S.card=d}
  function closeCard(){if(S.card){S.card.remove();S.card=null}reset()}
- function showLog(){const d=document.createElement('div');d.className='fx-card';d.innerHTML=`<div><h3>Fishing log</h3><div>${Object.keys(log.caught).length} of 8 · ${log.casts} casts · ${log.escapes} got away · ${log.shards} slab shards</div><div class="fx-log">${FX_FISH.map(f=>{const r=log.caught[f.id];return `<div>${r?`<img src="${FISH_ASSETS['fish_'+f.id]}" alt="">`:`<div style="height:34px;font-size:22px">?</div>`}<br>${r?f.name:'???'}<br>${r?`x${r.n} · best ${r.best} in${r.perfect?' · '+r.perfect+' perfect':''}`:''}</div>`}).join('')}</div><button data-a="logx" style="margin-top:12px;padding:8px 16px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer">Close</button></div>`;wrap.appendChild(d);S.logCard=d}
+ function showLog(){const d=document.createElement('div');d.className='fx-card';d.innerHTML=`<div><h3>Fishing log</h3><div>${Object.keys(log.caught).length} of 8 · ${log.casts} casts · ${log.escapes} got away · ${log.shards} slab shards · ${log.tolls||0} tolls paid</div><div class="fx-log">${FX_FISH.map(f=>{const r=log.caught[f.id];return `<div>${r?`<img src="${FISH_ASSETS['fish_'+f.id]}" alt="">`:`<div style="height:34px;font-size:22px">?</div>`}<br>${r?f.name:'???'}<br>${r?`x${r.n} · best ${r.best} in${r.perfect?' · '+r.perfect+' perfect':''}`:''}</div>`}).join('')}</div><button data-a="logx" style="margin-top:12px;padding:8px 16px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer">Close</button></div>`;wrap.appendChild(d);S.logCard=d}
  function close(){cancelAnimationFrame(S.raf);fxSnd.ambOff();window.removeEventListener('resize',fit);document.removeEventListener('click',S.navClose,true);document.removeEventListener('keydown',kd,true);document.removeEventListener('keyup',ku,true);root.remove();FSH=null}
  function down(){fxSnd.init();fxSnd.ambOn();if(S.card||S.logCard)return;
   if(S.st==='idle'){S.charging=true;S.power=0;S.pdir=1}else if(S.st==='bite'){hook()}else if(S.st==='fight'){S.hold=true}else if(S.st==='wait'){fleed('You reeled in too early.');}}
@@ -4753,8 +4763,8 @@ async function fishOpen(){
  const kd=e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();e.stopPropagation();if(!e.repeat){if(S.card){closeCard()}else down()}}if(e.code==='Escape'){e.stopPropagation();close()}};
  const ku=e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();e.stopPropagation();up()}};
  document.addEventListener('keydown',kd,true);document.addEventListener('keyup',ku,true);const navClose=e=>{if(e.target.closest('header.top,nav.tabs'))close()};document.addEventListener('click',navClose,true);S.navClose=navClose;
- cv.addEventListener('pointerdown',e=>{e.preventDefault();down()});window.addEventListener('pointerup',up);
- root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();down()});cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});root.addEventListener('contextmenu',e=>e.preventDefault());reelEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();reelEl.classList.add('act');down()});reelEl.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});['pointerup','pointercancel','pointerleave'].forEach(t=>reelEl.addEventListener(t,()=>{reelEl.classList.remove('act');up()}));window.addEventListener('pointerup',up);
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='reel')return;
   if(a==='close')close();else if(a==='snd'){fxSnd.on=!fxSnd.on;LS.set('pokerip-fish-snd',fxSnd.on);if(!fxSnd.on)fxSnd.ambOff();else{fxSnd.init();fxSnd.ambOn()}setBar()}
   else if(a==='rod'){rodI=+b.dataset.i;setBar()}else if(a==='log')showLog();else if(a==='logx'){S.logCard.remove();S.logCard=null}
   else if(a==='menu')toggleMenu();else if(a==='menux'){toggleMenu()}else if(a==='help'){if(!S.card&&!S.logCard&&S.st==='idle'){S.card=miniIntro(wrap,INTRO);if(menu)toggleMenu()}}else if(a==='again')closeCard();
@@ -4767,6 +4777,7 @@ async function fishOpen(){
   if(S.nibT>0)S.nibT-=dt;
   if(S.st==='bite'){S.hookT-=dt;if(S.hookT<=0)fleed('It spat the hook. Be quicker.')}
   if(S.st==='fight')fightStep(dt);
+  {const tgt=S.st==='fight'?(S.inb?.5:1):S.st==='bite'?.8:0;S.bendT=tgt;S.bend+=(S.bendT-S.bend)*Math.min(1,dt*8);const lab={idle:'CAST',fly:'...',wait:'WAIT',bite:'HOOK!',fight:'REEL',result:'...'}[S.st]||'CAST';if(reelEl.textContent!==lab)reelEl.textContent=lab;const tt='Toll: '+S.toll+'/3'+(S.toll>=3?'':(S.tollRare?' · rare ✓':' · need an Uncommon+'));if(tollEl.dataset.t!==tt){tollEl.dataset.t=tt;tollEl.innerHTML='<span>'+tt+'</span>'}}
   draw();S.raf=requestAnimationFrame(frame)}
  function draw(){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#05080d';g.fillRect(0,0,cw,ch);
   const sc=CAM.sc,ox=CAM.ox,oy=CAM.oy;
@@ -4784,7 +4795,7 @@ async function fishOpen(){
    g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.6;g.beginPath();g.moveTo(tipx,tipy);g.quadraticCurveTo((tipx+bx)/2,Math.min(tipy,by)-70+(S.st==='fight'?24:0),bx,by-10);g.stroke();
    const b=imgs.bobber;if(b){const bw=60,bh=bw*b.height/b.width;g.drawImage(b,bx-bw/2,by-bh*.72,bw,bh)}
    if(S.st==='bite'){g.fillStyle='#ffd24a';g.font='bold 64px system-ui';g.textAlign='center';g.fillText('!',bx,by-90)}}
-  g.restore();{const b=rodBox();if(b.r)g.drawImage(b.r,b.x,b.y,b.w,b.h)}
+  g.restore();drawRod()
   if(S.charging){const w=Math.min(220,cw*.4),x=(cw-w)/2,y=ch-40;g.fillStyle='rgba(10,16,26,.8)';g.fillRect(x-2,y-2,w+4,18);g.fillStyle=`hsl(${120-S.power*100},80%,55%)`;g.fillRect(x,y,w*S.power,14)}
   if(S.st==='fight')drawFight()}
  function drawFight(){g.fillStyle='rgba(58,36,21,.92)';g.fillRect(COL.x-14,COL.y-14,92,COL.h+28);g.strokeStyle='#ffd24a';g.lineWidth=2;g.strokeRect(COL.x-14,COL.y-14,92,COL.h+28);
