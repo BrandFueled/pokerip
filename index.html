@@ -3170,7 +3170,7 @@ TROPHIES2.push(
 function goalsHTML(){const done=Object.keys(game.sets||{}).filter(g=>game.sets[g].done).length,pr=Object.keys(game.prestiged||{}).length,s=game.streak||{n:0};
  const artDone=Object.keys(game.artistTiers||{}).length,bl=(wallData||[]).length||game.owned.filter(c=>c.black).length;
  const tile=(a,ic,t,sub)=>`<button class="goal" data-action="${a}"><span>${ic}</span><b>${t}</b><small>${sub}</small></button>`;
- return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-sets','📚','Sets complete',setsSub())}${tile('goal-chase','🎯','Chase sets',`${chaseCount()} / ${CHASE.length}`)}${tile('goal-bv','🗳️','Binder of the Week',bvEntered()?'Entered':'Vote now')}${isKyle()?tile('goal-diag','🛠️','Diagnostics','Speed check'):''}${isOwner()?tile('goal-lost','📜','The Lost Decks (test)','Owner only')+tile('goal-cp','🗺️','Campaign Lab (test)','Owner only')+tile('goal-fish','🎣','Fishing (test)','Owner only'):''}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-income','💰','Collection Income',incSub())}${tile('goal-show','🧩','Single Binder',showSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${tile('goal-mg','🏆','Master Grails',`${mgHeld()} / 151`)}${tile('goal-ash','🧢',"Ash's Collection",`${favHeld('a')} / 151${(game.ashPages||0)?` · 📜 ${game.ashPages}`:''}`)}${tile('goal-fav','🏷️',"Collector's Cabinet",`${favHeld('t')+favHeld('a')} / ${FAVS.length} owned`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
+ return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-sets','📚','Sets complete',setsSub())}${tile('goal-chase','🎯','Chase sets',`${chaseCount()} / ${CHASE.length}`)}${tile('goal-bv','🗳️','Binder of the Week',bvEntered()?'Entered':'Vote now')}${isKyle()?tile('goal-diag','🛠️','Diagnostics','Speed check'):''}${tile('goal-lost','📜','The Lost Decks',game.level>=40?'New campaign':'Unlocks at level 40')}${isOwner()?tile('goal-cp','🗺️','Campaign Lab (test)','Owner only')+tile('goal-fish','🎣','Fishing (test)','Owner only'):''}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-income','💰','Collection Income',incSub())}${tile('goal-show','🧩','Single Binder',showSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${tile('goal-mg','🏆','Master Grails',`${mgHeld()} / 151`)}${tile('goal-ash','🧢',"Ash's Collection",`${favHeld('a')} / 151${(game.ashPages||0)?` · 📜 ${game.ashPages}`:''}`)}${tile('goal-fav','🏷️',"Collector's Cabinet",`${favHeld('t')+favHeld('a')} / ${FAVS.length} owned`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
 function refreshGoals(){const el=$('#prestigeBox');if(el&&currentView==='collect'&&!collectSet)el.innerHTML=goalsHTML()}
 function prestigeModal(){const h=prestigeHTML();modal({icon:'⭐',title:'Prestige',html:h?`<div class="goalscroll">${h.replace(/<div class="section-head">.*?<\/div>/,'')}</div>`:'<p>Finish a master set first. Then come back and own every card in it as a 9 or 10 slab.</p>',buttons:[{label:'Close',primary:true}]})}
 function wallModal(){const box=document.createElement('div');box.id='wallBox';document.body.appendChild(box);renderWall();const html=box.innerHTML.replace(/<div class="section-head">.*?<\/div>/,'');box.remove();modal({icon:'🖤',title:'Black Label Wall',html:`<div class="goalscroll">${html}</div>`,buttons:[{label:'Close',primary:true}]});if(Cloud.on)loadWall().then(()=>{})}
@@ -4692,15 +4692,25 @@ const fxCss=`.fx{position:fixed;left:0;right:0;top:0;bottom:0;z-index:25;backgro
 .fx-card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
 .fx-card>div{background:#101826;border:2px solid #ffd24a;border-radius:14px;padding:12px 16px;max-width:min(94%,560px);max-height:94%;overflow:auto;text-align:center;color:#fff;font:13px/1.35 system-ui}
 .fx-card img{height:90px;image-rendering:pixelated}
+.fx-card.sti{background:radial-gradient(circle at 50% 30%,rgba(255,210,74,.18),rgba(5,8,16,.94) 70%)}
+.fx-card.sti>.sti-c{width:min(88%,340px);padding:22px 18px 18px;border-radius:18px;background:linear-gradient(180deg,#141c2e,#0a0f1a);border:2px solid #ffd24a;box-shadow:0 0 0 4px rgba(255,210,74,.12),0 0 40px rgba(255,210,74,.25),inset 0 0 30px rgba(255,210,74,.06);text-align:center;color:#fff;max-width:none;max-height:none}
+.fx-card.sti .sti-ic{font-size:54px;line-height:1;filter:drop-shadow(0 0 14px rgba(255,210,74,.7));margin-bottom:6px}
+.fx-card.sti h3{margin:2px 0 8px;font:900 19px/1.1 system-ui;letter-spacing:2px;text-transform:uppercase;color:#ffd24a}
+.fx-card.sti .sti-goal{font:700 15px/1.25 system-ui;padding:8px 10px;border-radius:10px;background:rgba(255,210,74,.12);border:1px solid rgba(255,210,74,.35);margin-bottom:12px}
+.fx-card.sti .sti-tips{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;text-align:left}
+.fx-card.sti .sti-tips div{display:flex;align-items:center;gap:10px;font:13px/1.25 system-ui;color:#d7e2f5}
+.fx-card.sti .sti-tips i{font-style:normal;font-size:20px;width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.fx-card.sti .sti-go{width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(180deg,#ffe27a,#f2b01e);color:#2a1a00;font:900 18px system-ui;letter-spacing:3px;cursor:pointer;box-shadow:0 4px 0 #a86f00,0 0 18px rgba(255,210,74,.5)}
+.fx-card.sti .sti-go:active{transform:translateY(3px);box-shadow:0 1px 0 #a86f00}
 .fx-card h3{margin:6px 0 2px;font-size:20px}
 .fx-card ul{text-align:left;margin:4px 0 8px;padding-left:18px}.fx-card li{margin:2px 0}.fx-card h3{font-size:18px}
 .fx-card .why{font-style:italic;opacity:.9;margin:6px 0}
 .fx-log{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 .fx-log div{background:#0b1220;border-radius:8px;padding:4px;font-size:10px}
 .fx-log img{height:34px;max-width:100%}`;
-function miniIntro(wrap,o){const d=document.createElement('div');d.className='fx-card';d.innerHTML=`<div><h3>${o.icon||'🎣'} ${o.title}</h3><p class="why">${o.why}</p><p style="color:#ffd24a;margin:6px 0"><b>Goal:</b> ${o.goal}</p><b>How to play</b><ul>${o.how.map(x=>`<li>${x}</li>`).join('')}</ul><button data-a="again" style="padding:9px 18px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer;font-size:15px">${o.btn||'Got it'}</button></div>`;wrap.appendChild(d);return d}
-async function fishOpen(){
- if(!isOwner()){toast('Fishing test is owner only.');return}
+function miniIntro(wrap,o){const d=document.createElement('div');d.className='fx-card';if(o.tips){d.classList.add('sti');d.innerHTML=`<div class="sti-c"><div class="sti-ic">${o.icon||'🎣'}</div><h3>${o.title}</h3><div class="sti-goal">${o.goal}</div><div class="sti-tips">${o.tips.map(x=>`<div><i>${x[0]}</i><span>${x[1]}</span></div>`).join('')}</div><button data-a="again" class="sti-go">GO</button></div>`;wrap.appendChild(d);return d}d.innerHTML=`<div><h3>${o.icon||'🎣'} ${o.title}</h3><p class="why">${o.why}</p><p style="color:#ffd24a;margin:6px 0"><b>Goal:</b> ${o.goal}</p><b>How to play</b><ul>${o.how.map(x=>`<li>${x}</li>`).join('')}</ul><button data-a="again" style="padding:9px 18px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer;font-size:15px">${o.btn||'Got it'}</button></div>`;wrap.appendChild(d);return d}
+async function fishOpen(opts){const ST=!!(opts&&opts.story);
+ if(!isOwner()&&!ST){toast('Fishing test is owner only.');return}
  if(FSH)return;const imgs=await fxImages();if(!imgs.scene)return;
  if(!document.getElementById('fxcss')){const s=document.createElement('style');s.id='fxcss';s.textContent=fxCss;document.head.appendChild(s)}
  const root=document.createElement('div');root.className='fx';root.innerHTML=`<div class="fx-wrap"><canvas></canvas><div class="fx-hud"><button data-a="close">✕ Leave</button><div class="r"><button data-a="snd"></button><button data-a="menu">☰</button></div></div><div class="fx-hint"></div><div class="fx-toll"></div><button class="fx-reel" data-a="reel"></button></div>`;{const hb=document.querySelector('header.top'),tb=document.querySelector('nav.tabs');root.style.top=(hb?Math.round(hb.getBoundingClientRect().bottom):0)+'px';root.style.bottom=(tb?Math.max(0,Math.round(innerHeight-tb.getBoundingClientRect().top)):0)+'px'}document.body.appendChild(root);
@@ -4724,6 +4734,7 @@ async function fishOpen(){
  function setBar(){root.querySelector('[data-a=snd]').textContent=fxSnd.on?'🔊':'🔇';if(menu){menu.innerHTML=`<button class="x" data-a="menux">✕</button>`+FX_RODS.map((r,i)=>`<button data-a="rod" data-i="${i}" class="${i===rodI?'on':''}">${r.name}</button>`).join('')+`<button data-a="log">📖 Log ${Object.keys(log.caught).length}/8</button><button data-a="help">❓ How to play</button>`}}
  function toggleMenu(){if(menu){menu.remove();menu=null;return}menu=document.createElement('div');menu.className='fx-menu';wrap.appendChild(menu);setBar()}
  const INTRO={icon:'🎣',title:'The Low Bridge toll',goal:'Land 3 fish for the keeper. At least one must be Uncommon or better.',why:'The old bridge keeper at Low Bridge only lowers the plank for travelers who bring him a fresh catch, and tonight the tide is out. The only way across is to fish from his pier until he is satisfied. Word is a Riverwyrm once swallowed a lost slab whole.',how:['Hold to charge your cast, release to throw. More power throws farther.','When the bobber dips and you see the !, tap right away to hook it.','Hold (mouse, Space or touch) to raise the green bar, let go to drop it. Keep it on the fish. The side meter fills while you are on it and drains when you are off.','Slab shards sometimes drift through the bar. Keep the green on them too.']};
+ if(ST)Object.assign(INTRO,{title:'The Long Bridge toll',goal:'Land 3 fish. One must be Uncommon or better.',tips:[['👆','Hold to charge, release to cast'],['❗','Tap fast when the bobber dips'],['🎚️','Hold to lift the bar. Keep it on the fish']]});
  setBar();
  const say=m=>{S.msg=m;hint.textContent=m};
  function reset(){S.st='idle';S.fish=null;S.shadow=null;S.charging=false;S.hold=false;say(isOwner()?'Hold to charge your cast, release to throw.':'')}
@@ -4754,9 +4765,9 @@ async function fishOpen(){
   const rec=log.caught[f.id]||{n:0,best:0,perfect:0};const isNew=rec.n===0,isBest=sz>rec.best;rec.n++;rec.best=Math.max(rec.best,sz);if(S.perfect)rec.perfect++;log.caught[f.id]=rec;if(S.gotChest)log.shards++;S.toll++;if(f.rar!=='Common')S.tollRare=true;S.tollPaid=S.toll>=3&&S.tollRare;if(S.tollPaid){log.tolls=(log.tolls||0)+1;S.toll=0;S.tollRare=false}fxSave(log);
   S.st='result';S.res={f,sz,isNew,isBest,perfect:S.perfect,shard:S.gotChest,paid:S.tollPaid};fxSnd.win(f.w<10);setBar();showCard()}
  function showCard(){const r=S.res,d=document.createElement('div'),RC={Common:'#9aa4b2',Uncommon:'#5fd16a',Rare:'#4aa8ff',Epic:'#b36bff',Legendary:'#ffc933'}[r.f.rar]||'#ffd24a';d.className='fx-card';d.innerHTML=`<div class="fx-fc" style="border-color:${RC};box-shadow:0 0 28px ${RC}66;background:linear-gradient(160deg,#16213a,#0c1322 60%,${RC}22)"><img src="${FISH_ASSETS['fish_'+r.f.id]}" alt="" style="height:96px"><h3>${r.f.name}</h3><div style="color:${RC};font-weight:700;letter-spacing:.6px">${r.f.rar.toUpperCase()}${r.isNew?' · NEW IN YOUR LOG':''}</div><div>${r.sz} in${r.isBest&&!r.isNew?' · new personal best':''}${r.perfect?' · Perfect catch':''}</div><p style="opacity:.8">${r.f.blurb}</p>${r.shard?'<p style="color:#c8a0ff">You also pulled up a slab shard.</p>':''}${r.paid?'<p style="color:#ffd24a;font-weight:700">Toll paid. The keeper nods and lowers the plank.</p>':''}<button data-a="again" style="padding:8px 16px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer">${r.paid?'Keep fishing':'Cast again'}</button></div>`;wrap.appendChild(d);S.card=d}
- function closeCard(){if(S.card){S.card.remove();S.card=null}reset()}
+ function closeCard(){if(S.card){S.card.remove();S.card=null}if(ST&&S.tollPaid&&opts.done&&!S.fin){S.fin=1;const d=opts.done;close();d({win:true});return}reset()}
  function showLog(){const d=document.createElement('div');d.className='fx-card';d.innerHTML=`<div><h3>Fishing log</h3><div>${Object.keys(log.caught).length} of 8 · ${log.casts} casts · ${log.escapes} got away · ${log.shards} slab shards · ${log.tolls||0} tolls paid</div><div class="fx-log">${FX_FISH.map(f=>{const r=log.caught[f.id];return `<div>${r?`<img src="${FISH_ASSETS['fish_'+f.id]}" alt="">`:`<div style="height:34px;font-size:22px">?</div>`}<br>${r?f.name:'???'}<br>${r?`x${r.n} · best ${r.best} in${r.perfect?' · '+r.perfect+' perfect':''}`:''}</div>`}).join('')}</div><button data-a="logx" style="margin-top:12px;padding:8px 16px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer">Close</button></div>`;wrap.appendChild(d);S.logCard=d}
- function close(){cancelAnimationFrame(S.raf);fxSnd.ambOff();window.removeEventListener('resize',fit);document.removeEventListener('click',S.navClose,true);document.removeEventListener('keydown',kd,true);document.removeEventListener('keyup',ku,true);root.remove();FSH=null}
+ function close(){if(ST&&opts.done&&!S.fin){S.fin=1;const d=opts.done;setTimeout(()=>d({abort:true}),0)}cancelAnimationFrame(S.raf);fxSnd.ambOff();window.removeEventListener('resize',fit);document.removeEventListener('click',S.navClose,true);document.removeEventListener('keydown',kd,true);document.removeEventListener('keyup',ku,true);root.remove();FSH=null}
  function down(){fxSnd.init();fxSnd.ambOn();if(S.card||S.logCard)return;
   if(S.st==='idle'){S.charging=true;S.power=0;S.pdir=1}else if(S.st==='bite'){hook()}else if(S.st==='fight'){S.hold=true}else if(S.st==='wait'){fleed('You reeled in too early.');}}
  function up(){if(S.st==='fight')S.hold=false;if(S.charging){S.charging=false;if(S.st==='idle')cast()}}
@@ -4813,7 +4824,7 @@ async function fishOpen(){
 /* ===== CAMPAIGN LAB (owner only test) ===== */
 const CPK='pokerip-cp-test-v1';
 const cpLoad=()=>{const d={starter:null,wins:0,hiBest:0,raceWins:0,trivBest:0,seen:{},lost:null};try{return Object.assign(d,JSON.parse(localStorage.getItem(CPK)||'{}'))}catch(e){return d}};
-const cpSave=s=>{try{localStorage.setItem(CPK,JSON.stringify(s))}catch(e){}};
+const cpSave=s=>{try{if(typeof game!=='undefined'&&s===game.camp){save();return}localStorage.setItem(CPK,JSON.stringify(s))}catch(e){}};
 const CPA=n=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${n}.png`;
 const CM=(n,d,c,fx)=>({name:n,dmg:d,cost:c,fx:fx||{}});
 const CP_MON={
@@ -4963,7 +4974,7 @@ const clCss2=`
 /* ===== END asset loader ===== */
 
 async function cpOpen(opts){
- if(!isOwner()){toast('Campaign Lab is owner only.');return}
+ if(!isOwner()&&!(opts&&opts.story)){toast('Campaign Lab is owner only.');return}
  if(window.CPL)return;
  for(const [id,css] of [['fxcss',fxCss],['clcss',clCss],['clcss2',clCss2]])if(!document.getElementById(id)){const s=document.createElement('style');s.id=id;s.textContent=css;document.head.appendChild(s)}
  const root=document.createElement('div');root.className='cl'+(opts&&opts.story?' st':'');root.style.background=`url("data:image/svg+xml,${encodeURIComponent(cpCrest.replace(/#ffd24a/g,'#ffd24a24'))}") center 42%/min(86%,380px) no-repeat,radial-gradient(circle at 50% 0,#1b2440,#070b12 70%)`;
@@ -4971,7 +4982,7 @@ async function cpOpen(opts){
  const top=hb?Math.round(hb.getBoundingClientRect().bottom):0,bot=tb?Math.max(0,Math.round(innerHeight-tb.getBoundingClientRect().top)):0;root.style.top=top+'px';root.style.bottom=bot+'px';
  root.innerHTML=`<div class="cl-hud"><button data-c="close">✕ Leave</button><b class="cl-t">${opts&&opts.story?'The Lost Decks':'Campaign Lab'}</b><button data-c="back" style="visibility:hidden">◀ Menu</button></div><div class="cl-body"></div>`;document.body.appendChild(root);
  const body=root.querySelector('.cl-body'),titleEl=root.querySelector('.cl-t'),backEl=root.querySelector('[data-c=back]');
- const S=cpLoad(),L={root,timers:[],S,dead:false};window.CPL=L;const story=!!(opts&&opts.story);L.story=story;
+ const story=!!(opts&&opts.story);const S=story?(game.camp=Object.assign({starter:null,wins:0,hiBest:0,raceWins:0,trivBest:0,seen:{}},game.camp||{})):cpLoad(),L={root,timers:[],S,dead:false};window.CPL=L;L.story=story;
  const later=(f,ms)=>{const t=setTimeout(()=>{if(!L.dead)f()},ms);L.timers.push(t);return t};
  const every=(f,ms)=>{const t=setInterval(()=>{if(!L.dead)f()},ms);L.timers.push(t);return t};
  const clearT=()=>{L.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});L.timers=[]};
@@ -5046,7 +5057,7 @@ async function cpOpen(opts){
   async function finish(){S.trivBest=Math.max(S.trivBest,ok);cpSave(S);await modal({icon:ok>=2?'📜':'🪨',title:ok>=2?'The oath keepers step aside':'The stone stays shut',html:`<p>${ok} of 3 right.${ok>=2?' In the real campaign this pays out cash and tickets, and the questions get harder each chapter.':''}</p>`,buttons:[{label:story?'Continue':'Back to the lab',primary:true,value:1}]});L.last={win:ok>=2};hub()}
   ask()}
  async function hl(){await intro({icon:'📈',title:"The Collector's ledger",goal:'Call 8 prices right before you run out of lives.',why:"The Collector's clerks price everything that passes his toll desk. To get through, you have to read the market better than they can. Card values are strange here, so expect some surprises.",how:['Two cards show. The left one shows its value.','Tap whether the right card is worth Higher or Lower.','You have 3 lives. A miss costs a life but the run goes on.','8 right calls clears it. The test uses prices from your own binder.']});
-  const pool=(game.owned||[]).filter(c=>c&&!c.grading&&(c.value||0)>0&&c.img);if(pool.length<6){await modal({icon:'📈',title:'Not enough cards',html:story?'<p>The clerk squints at your thin binder and waves you through. Open a few packs and the ledger gets harder next time.</p>':'<p>This test needs a few priced cards in your binder.</p>',buttons:[{label:'OK',primary:true,value:1}]});L.last={win:story};hub();return}
+  const pool=(game.owned||[]).filter(c=>c&&!c.grading&&(c.value||0)>0&&c.img);if(story&&pool.length<6){const SMP=[[25,'Pikachu',14.5],[6,'Charizard',186],[133,'Eevee',6.25],[143,'Snorlax',32],[150,'Mewtwo',54],[94,'Gengar',21.4],[1,'Bulbasaur',3.1],[7,'Squirtle',4.8],[39,'Jigglypuff',1.9],[130,'Gyarados',27.5]];for(const q of SMP){if(pool.length>=8)break;pool.push({name:q[1]+' (sample)',value:q[2],img:CPA(q[0])})}}if(pool.length<6){await modal({icon:'📈',title:'Not enough cards',html:story?'<p>The clerk squints at your thin binder and waves you through. Open a few packs and the ledger gets harder next time.</p>':'<p>This test needs a few priced cards in your binder.</p>',buttons:[{label:'OK',primary:true,value:1}]});L.last={win:story};hub();return}
   setScreen("The Collector's ledger",true);let good=0,lives=3,left=pool[Math.floor(Math.random()*pool.length)],right,miss=0;const GOAL=8;
   function round(){let t=0;do{right=pool[Math.floor(Math.random()*pool.length)];t++}while((right===left||right.value===left.value)&&t<50);body.innerHTML=`<div class="cl-msg">Right calls <b>${good}</b> of ${GOAL} · ${'❤️'.repeat(lives)}${'🖤'.repeat(3-lives)}</div><div class="cl-hl"><div class="c">${imgTag(left)}<b>${esc(left.name)}</b><br>${moneyS(left.value)}</div><div class="c">${imgTag(right)}<b>${esc(right.name)}</b><br><span style="font-size:22px">?</span></div></div><div class="cl-opts"><button class="cl-opt" data-h="1">⬆ Higher</button><button class="cl-opt" data-h="0">⬇ Lower</button></div>`}
   round();body.addEventListener('click',async function h(e){const b=e.target.closest('[data-h]');if(!b)return;body.removeEventListener('click',h);const hi=b.dataset.h==='1',ok=hi?right.value>=left.value:right.value<=left.value;body.querySelector('.cl-hl .c:last-child').innerHTML=`${imgTag(right)}<b>${esc(right.name)}</b><br>${moneyS(right.value)}`;b.classList.add(ok?'ok':'no');snd(ok?660:160,.15,ok?'square':'sawtooth');
@@ -5089,7 +5100,7 @@ async function cpOpen(opts){
   {k:'cave',t:'The Crystal Cave',x:.783,y:.177,ok:1,b:'Where Marlow vanished. The last slab is hidden here.'}];
  const TRO_NAMES={lab:'Archive Lab',forest:'Whispering Forest',mountain:'Mountain Lift',bridge:'Long Bridge',tower:'Watch Tower',city:'Market City',island:'Harbor Island',cave:'Crystal Cave',mewtwo:'The Mewtwo Lost Deck'};
  const SV=()=>{S.lost=S.lost||{};const l=S.lost;l.done=l.done||[];l.j=l.j||[];l.t=l.t||[];return l};
- const game=fn=>new Promise((res,rej)=>{L.res={res,rej};L.last=null;setScreen('The Lost Decks',false);fn()});
+ const mg=fn=>new Promise((res,rej)=>{L.res={res,rej};L.last=null;setScreen('The Lost Decks',false);fn()});
  const scene=(bg,l,r)=>`<div class="cs-bg" style="background-image:url(${cpaU(bg)})"></div><div class="cs-sh"></div>${cpaSp(l,'cs-sp l')}${cpaSp(r,'cs-sp r')}<img class="cs-prop" style="display:none" alt="">`;
  const nextCh=()=>{const d=SV().done;for(let i=1;i<=8;i++)if(!d.includes(i))return i;return 9};
  async function ensureArt(){
@@ -5117,24 +5128,38 @@ async function cpOpen(opts){
     {t:'His last message reached his apprentice. That is you, '+PN()+'.'}],scene('bg_lab',null,null))}
   if(!L.dead)mapScreen()}
  function mapScreen(){
-  setScreen('The Lost Decks',false);const l=SV(),cur=nextCh();
+  setScreen('The Lost Decks',false);musStart();const l=SV(),cur=nextCh();
   const st=i=>l.done.includes(i)?'done':i===cur?'cur':'lock';
   const nodes=CHS.map((c,i)=>{const s=st(i+1);const k=s==='done'?`n_${c.k}_done`:s==='cur'?`n_${c.k}`:`n_${c.k}_lock`;return `<button class="ln ${s}" data-m="ch" data-i="${i+1}" style="left:${c.x*100}%;top:${c.y*100}%">${cpaImg(k)}<i>${i+1}</i></button>`}).join('');
   const cc=CHS[cur-1];const mk=cc?`<img class="lm-mk" src="${cpaU('marker')}" style="left:${cc.x*100}%;top:${cc.y*100}%" alt="">`:'';
-  body.innerHTML=`<div class="lm-bar"><button class="cl-btn" data-m="journal">📖 Journal</button><small>${cur>8?'Every stop cleared.':`Next: ${cc.t}`}</small></div><div class="lm">${cpaImg('map','lm-map')}${nodes}${mk}</div><p style="color:#7f90ab;font-size:11px;text-align:center;margin:6px 0">Test build. No cash, tickets or cards are ever given. Only trophies are given.</p>`}
+  body.innerHTML=`<div class="lm-bar"><button class="cl-btn" data-m="journal">📖 Journal</button><button class="cl-btn" data-m="mus" style="margin-left:6px">${MUS.on?'🔊':'🔇'}</button><small>${cur>8?'Every stop cleared.':`Next: ${cc.t}`}</small></div><div class="lm">${cpaImg('map','lm-map')}${nodes}${mk}</div><p style="color:#7f90ab;font-size:11px;text-align:center;margin:6px 0">Each chapter pays out once. Replays pay nothing.</p>`}
  function chCard(i){
   const c=CHS[i-1],l=SV(),cur=nextCh(),done=l.done.includes(i),can=i<=cur;
-  let btn;if(!can)btn=`<button class="cl-btn" disabled>Locked: finish chapter ${i-1}</button>`;else if(!c.ok)btn=`<button class="cl-btn" disabled>Coming in the next build</button>`;else btn=`<button class="cl-btn" data-m="go" data-i="${i}">${done?'Replay chapter':'Enter'}</button>`;
+  let btn;if(!can)btn=`<button class="cl-btn" disabled>Locked: finish chapter ${i-1}</button>`;else if(gateLeft(i)>0)btn=`<button class="cl-btn" disabled>Opens in ${fmtT(gateLeft(i))}</button>`;else btn=`<button class="cl-btn" data-m="go" data-i="${i}">${done?'Replay chapter':'Enter'}</button>`;
   const o=document.createElement('div');o.className='lc';o.innerHTML=`<div class="lc-in"><div class="lc-ban">${cpaImg('ban_'+c.k)}<div class="lc-t"><small>CHAPTER ${i}</small><b>${c.t}</b></div></div><p>${c.b}</p>${btn}<button class="cl-opt" data-m="x">Close</button></div>`;root.appendChild(o)}
  function journal(){
   setScreen('Journal',true);const l=SV(),cur=nextCh(),cc=CHS[cur-1];
   const tro=['lab','forest','mountain','bridge','tower','city','island','cave','mewtwo'].map(k=>`<div class="${l.t.includes(k)?'':'no'}">${cpaImg('tro_'+k)}${l.t.includes(k)?TRO_NAMES[k]:'???'}</div>`).join('');
   const st=S.starter?mon(cpKey(S)):null;
   body.innerHTML=`<div class="jr"><h3>Current goal</h3><ul><li>${cc?(cur===1?'Reach the Archive Lab.':cur===2?'Cross the Whispering Forest and open the gate before Rook.':cur===3?'Get the Mountain Lift running again.':cur===4?'Cross the Long Bridge. Pay the toll with your market sense.':cur===5?'Find out where the Collector went from the Watch Tower.':cur===6?'Track the stolen slab cards in Market City.':cur===7?'Meet Vale on Harbor Island and reach the cave.':cur===8?'Enter the Crystal Cave and face the last slab.':'Next: '+cc.t+' (arrives in the next build).'):'The campaign is complete.'}</li></ul><h3>Notes</h3><ul>${l.j.length?l.j.slice().reverse().map(x=>`<li>${esc(x)}</li>`).join(''):'<li>Nothing yet.</li>'}</ul><h3>Trophies</h3><div class="jr-t">${tro}</div><h3>Partner</h3><ul><li>${st?st.n:'Not chosen yet'} · team level ${cpLv(S)+1} · ${S.wins} wins</li></ul></div>`}
- async function trophyPop(k){const l=SV();if(!l.t.includes(k)){l.t.push(k);cpSave(S)}
-  await modal({icon:'🏆',title:'Trophy: '+TRO_NAMES[k],html:`<div style="text-align:center"><img src="${cpaU('tro_'+k)}" style="width:150px;filter:drop-shadow(0 0 14px #ffd24a99)" alt=""><p>Saved in your Journal. (Test build: trophies are the only reward.)</p></div>`,buttons:[{label:'Continue',primary:true,value:1}]})}
+ const CAMP_RW={1:{cash:25000,tickets:5},2:{cash:50000,tickets:5},3:{whale:1,tickets:10},4:{whale:1,cash:100000},5:{megawhale:1,tickets:15},6:{megawhale:1,cash:250000},7:{leviathan:1,tickets:25},8:{cthulhu:1,cash:1000000,tickets:50}};
+ const GATE={5:2*3600e3,8:8*3600e3};
+ const rwText=r=>Object.entries(r).map(([k,n])=>k==='cash'?'$'+n.toLocaleString():k==='tickets'?n+' tickets':n+' free '+((TIERS.find(t=>t.id===k)||{}).name||k)).join(', ');
+ const payCh=i=>{if(!story)return '';const l=SV();l.paid=l.paid||{};if(l.paid[i]||!CAMP_RW[i])return '';l.paid[i]=Date.now();grant(CAMP_RW[i]);cpSave(S);return rwText(CAMP_RW[i])};
+ const fmtT=ms=>{const m=Math.ceil(ms/60000),h=Math.floor(m/60);return h?h+'h '+(m%60)+'m':m+'m'};
+ const gateLeft=i=>{if(!story||!GATE[i]||isOwner())return 0;const l=SV(),t=l.at&&l.at[i-1];return t?Math.max(0,t+GATE[i]-Date.now()):0};
+ const MUS={on:(()=>{try{return localStorage.getItem('pokerip-cp-music')!=='0'}catch(e){return true}})(),ctx:null,iv:null,step:0,next:0,g:null};
+ const MLEAD=[0,3,7,3,0,3,7,12,10,7,3,7,5,3,0,null,-2,0,3,0,-2,0,3,7,5,3,0,3,7,null,null,null],MBASS=[-24,-24,-28,-26];
+ const mf=n=>440*Math.pow(2,n/12);
+ function musNote(f,t,d,type,v){const c=MUS.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(MUS.g);o.start(t);o.stop(t+d+.05)}
+ function musStop(){if(MUS.iv){clearInterval(MUS.iv);MUS.iv=null}if(MUS.g&&MUS.ctx){try{MUS.g.gain.cancelScheduledValues(MUS.ctx.currentTime);MUS.g.gain.setTargetAtTime(0,MUS.ctx.currentTime,.15)}catch(e){}}}
+ function musStart(){if(!MUS.on||MUS.iv||L.dead)return;try{if(!MUS.ctx){MUS.ctx=new(window.AudioContext||window.webkitAudioContext)();MUS.g=MUS.ctx.createGain();MUS.g.connect(MUS.ctx.destination)}MUS.ctx.resume();MUS.g.gain.cancelScheduledValues(MUS.ctx.currentTime);MUS.g.gain.setTargetAtTime(1,MUS.ctx.currentTime,.3);MUS.next=MUS.ctx.currentTime+.1;MUS.step=0;
+  MUS.iv=setInterval(()=>{if(L.dead){musStop();return}const c=MUS.ctx;while(MUS.next<c.currentTime+.4){const i=MUS.step%32,n=MLEAD[i];if(n!==null)musNote(mf(n),MUS.next,.28,'square',.03);if(i%4===0)musNote(mf(MBASS[Math.floor(i/8)]+(i%8===4?7:0)),MUS.next,.5,'triangle',.07);MUS.next+=.2;MUS.step++}},100)}catch(e){}}
+ function musJingle(){if(!MUS.on)return;try{if(!MUS.ctx){MUS.ctx=new(window.AudioContext||window.webkitAudioContext)();MUS.g=MUS.ctx.createGain();MUS.g.connect(MUS.ctx.destination)}MUS.ctx.resume();MUS.g.gain.setTargetAtTime(1,MUS.ctx.currentTime,.05);const t=MUS.ctx.currentTime+.05;[0,4,7,12,16].forEach((n,k)=>musNote(mf(n),t+k*.12,.35,'square',.05));musNote(mf(-12),t,.9,'triangle',.08)}catch(e){}}
+ async function trophyPop(k,rw){const l=SV();if(!l.t.includes(k)){l.t.push(k);cpSave(S)}musJingle();
+  await modal({icon:'🏆',title:'Trophy: '+TRO_NAMES[k],html:`<div style="text-align:center"><img src="${cpaU('tro_'+k)}" style="width:150px;filter:drop-shadow(0 0 14px #ffd24a99)" alt="">${rw?`<p style="margin:8px 0 2px"><b>Reward:</b> ${rw}</p><p style="color:#9fb0c8;font-size:12px;margin:0">Free packs wait in your Shop.</p>`:'<p>Saved in your Journal.</p>'}</div>`,buttons:[{label:'Continue',primary:true,value:1}]})}
  const note=t=>{const l=SV();if(!l.j.includes(t)){l.j.push(t);cpSave(S)}};
- const finishCh=async(i,k)=>{const l=SV();if(!l.done.includes(i))l.done.push(i);cpSave(S);await trophyPop(k)};
+ const finishCh=async(i,k)=>{const l=SV();l.at=l.at||{};const first=!l.done.includes(i);if(first){l.done.push(i);l.at[i]=Date.now()}cpSave(S);const rw=payCh(i);await trophyPop(k,rw)};
  /* ---- chapter 1 ---- */
  async function ch1(){
   const sc=()=>scene('bg_lab',null,null);
@@ -5148,12 +5173,12 @@ async function cpOpen(opts){
    {who:PN(),b:'b_jun1',s:'l',t:'Then I reach the Cave first.'},
    {who:'Vale',b:'b_vale1',s:'r',t:'Eight stops to get there. You will not walk them alone. Choose a partner.'}],sc());
   if(L.dead)return;
-  if(!S.starter)await game(()=>starter());
+  if(!S.starter)await mg(()=>starter());
   const st=mon(S.starter);
   await talk([
    {who:'Vale',b:'b_vale2',s:'r',l:'c_jun',r:'c_vale',t:`${st.n}. Good choice. Now the oath keepers will test you.`}],sc());
   if(L.dead)return;
-  for(;;){const r=await game(()=>triv());if(r.win)break;await talk([{who:'Vale',b:'b_vale3',s:'r',l:'c_jun',r:'c_vale',t:'The stone stays shut. Breathe, think, and try again.'}],sc())}
+  for(;;){const r=await mg(()=>triv());if(r.win)break;await talk([{who:'Vale',b:'b_vale3',s:'r',l:'c_jun',r:'c_vale',t:'The stone stays shut. Breathe, think, and try again.'}],sc())}
   await talk([
    {who:'Vale',b:'b_vale2',s:'r',l:'c_jun',r:'c_vale',t:'Better than I expected.'},
    {t:'The door bangs open. Someone small and fast skids across the floor.',r:null},
@@ -5177,7 +5202,7 @@ async function cpOpen(opts){
     {t:'Staying on the path.',say:[{who:'Warden',b:'b_warden2',s:'r',t:'Smart. Off you go.'}]},
     {t:'What pile of money?',say:[{who:'Warden',b:'b_warden3',s:'r',t:'Exactly what he asked. Off you go.'}]}]}],sc());
   if(L.dead)return;
-  await game(()=>grass());
+  await mg(()=>grass());
   await talk([
    {who:'Warden',b:'b_warden2',s:'r',l:'c_jun',r:'c_warden',t:'Not bad. The gate is just ahead.'}],sc());
   if(L.dead)return;
@@ -5187,7 +5212,7 @@ async function cpOpen(opts){
    {who:'Rook',b:'b_rook2',s:'r',r:'c_rook',l:'c_jun',t:'Slow, but you made it. Name the carvings first and the chains fall.'},
    {who:PN(),b:'b_jun1',s:'l',t:'There is a first time for everything.'}],gs());
   if(L.dead)return;
-  for(;;){const r=await game(()=>race());if(r.win)break;
+  for(;;){const r=await mg(()=>race());if(r.win)break;
    await talk([{who:'Rook',b:'b_rook2',s:'r',r:'c_rook',l:'c_jun',t:'Too slow! Again?'}],gs())}
   await talk([
    {t:'The chains fall away. The gate swings open with a long, tired creak.',p:'gate_open',r:null},
@@ -5207,11 +5232,9 @@ async function cpOpen(opts){
   await talk([
    {t:'The Mountain Lift. A cable car hangs frozen halfway up the line, and the wind is cutting.'},
    {who:'Rook',b:'b_rook2',s:'r',r:'c_rook',t:'Do not look at me. The lift is dead and I am not climbing that.'},
-   {who:'Johnny',b:'b_johnny1',s:'r',r:null,t:'Hey! Quick question. Has anyone seen a hot dog fall off this mountain? It was my last one.'},
-   {who:'Rook',b:'b_rook1',s:'r',r:'c_rook',t:'Why are you inside the stuck gondola?'},
-   {who:'Johnny',b:'b_johnny2',s:'r',r:null,t:'I am not stuck. I am enjoying the view.'},
-   {who:'Rook',b:'b_rook2',s:'r',t:'You have been in there two hours.'},
-   {who:'Johnny',b:'b_johnny3',s:'r',r:null,t:'The view is excellent.'},
+   {who:'Johnny',b:'b_johnny1',s:'r',r:null,t:'Welcome aboard the Johnny Express! Fast Pass is twenty bucks. I also need your email, your phone number, and, for safety, all of your data.'},
+   {who:'Rook',b:'b_rook1',s:'r',r:'c_rook',t:'The lift is broken. And you are stuck in it.'},
+   {who:'Johnny',b:'b_johnny2',s:'r',r:null,t:'Which is why the Fast Pass is so valuable. Venmo works.'},
    {who:'Agent',s:'r',t:'The lift is closed by order of the Collector. Every key and every slab gets checked here.',r:null},
    {who:PN(),b:'b_jun1',s:'l',l:'c_jun',t:'You are not checking anything of mine.'},
    {who:'Agent',s:'r',t:'Then we do this the hard way.'}],sc());
@@ -5229,7 +5252,7 @@ async function cpOpen(opts){
    {who:'Captain',s:'r',t:'The Collector will hear about this. He always hears.'},
    {t:'The captain drops a folded order and leaves. The lift cable hums, then shudders back to life.'},
    {who:'Rook',b:'b_rook3',s:'r',r:'c_rook',l:'c_jun',t:'Okay, you are useful. I am taking the first car up.'},
-   {who:'Johnny',b:'b_johnny1',s:'r',r:null,t:'Wait, I was in the first car! Hey! Ha, found my hot dog.'}],sc());
+   {who:'Johnny',b:'b_johnny1',s:'r',r:null,t:'Wait, I was in the first car! Nobody paid for the Fast Pass! My data!'}],sc());
   if(L.dead)return;
   note('The Collector sent agents to the Mountain Lift to find Marlow\'s key.');
   note('The captain said the Collector is looking for Marlow\'s apprentice. That means you.');
@@ -5238,28 +5261,31 @@ async function cpOpen(opts){
   const sc=()=>scene('bg_bridge',null,null);
   await talk([
    {t:'The Long Bridge. One road across a deep gorge, one gate, and one clerk with a very large ledger.'},
-   {who:'Emily',b:'b_emily1',s:'r',r:null,t:'Lemonade! Toll free lemonade! Do not tell the clerk.'},
-   {who:'Clerk',s:'r',t:'I can hear you.',r:null},
-   {who:'Emily',b:'b_emily2',s:'r',t:'It is a very small stand.'},
+   {who:'Emily',b:'b_emily1',s:'r',r:null,t:'Lemonade! One dollar, plus a small data fee. Just your email. And your phone number.'},
+   {who:'Clerk',s:'r',t:'That is not a toll. That is a scam.',r:null},
+   {who:'Emily',b:'b_emily2',s:'r',t:'It is a tip. A very big tip.'},
    {who:'Clerk',s:'r',t:'Nobody crosses without paying. The Collector prices everything, and so do I.'},
    {who:PN(),b:'b_jun1',s:'l',l:'c_jun',t:'How much is the toll?'},
-   {who:'Clerk',s:'r',r:null,t:'Cash is useless here. Prove you can read the market. Call eight prices right and you cross.'}],sc());
+   {who:'Clerk',s:'r',r:null,t:'Cash is useless here. The tide is out and the plank is up. Bring me three fresh fish and I lower it.'},
+   {who:'Emily',b:'b_emily1',s:'r',r:null,t:'I am not touching the fish. I will be calculating the data.'},
+   {who:'Rook',b:'b_rook2',s:'r',r:'c_rook',t:'So you are just standing there.'},
+   {who:'Emily',b:'b_emily2',s:'r',r:null,t:'Standing there with a clipboard. Very important.'}],sc());
   if(L.dead)return;
-  for(;;){const r=await game(()=>hl());if(r.win)break;
-   await talk([{who:'Clerk',s:'r',l:'c_jun',r:null,t:'Not good enough. The ledger is patient. Try again.'}],sc());if(L.dead)return}
+  for(;;){const r=await new Promise(res=>fishOpen({story:true,done:res}));if(L.dead)return;if(r.abort)throw'abort';if(r.win)break}
   await talk([
+   {who:'Emily',b:'b_emily3',s:'r',r:null,t:'Three fish. Data confirmed. I did not touch a single one.'},
    {who:'Clerk',s:'r',l:'c_jun',r:null,t:'Fine. Stamped and paid. Go on.'},
    {t:'As the clerk turns the page, a faded line catches your eye. It is Marlow\'s handwriting.'},
    {who:PN(),b:'b_jun2',s:'l',t:'Marlow crossed here three weeks ago. He paid with a slab shard.'},
    {who:'Clerk',s:'r',t:'A man in a long coat came after him. Asked a lot of questions. Gave no name.'},
    {who:PN(),b:'b_jun3',s:'l',t:'The Collector.'},
-   {who:'Emily',b:'b_emily3',s:'r',r:null,t:'Free lemonade for anyone chasing the Collector. Go get him.'}],sc());
+   {who:'Emily',b:'b_emily1',s:'r',r:null,t:'Free lemonade for anyone chasing the Collector. Data fee still applies.'}],sc());
   if(L.dead)return;
   note('Marlow crossed the Long Bridge three weeks ago and paid with a slab shard.');
   note('A man in a long coat followed him across. The clerk never got a name.');
   await finishCh(4,'bridge')}
 
- CP_MON.mewtwo={n:'Slab Mewtwo',dex:150,t:'Psychic',hp:150,w:[],r:['Fighting'],emo:'🧬',atk:[CM('Confusion',20,['Psychic']),CM('Psychic Strike',50,['Psychic','Colorless']),CM('Slab Break',80,['Psychic','Psychic','Colorless'])]};
+ CP_MON.mewtwo={n:'Slab Mewtwo',dex:150,t:'Psychic',hp:320,w:[],r:['Water','Fire','Grass'],emo:'🧬',atk:[CM('Confusion',30,['Psychic']),CM('Psychic Strike',60,['Psychic','Colorless']),CM('Slab Break',90,['Psychic','Psychic','Colorless'])]};
  async function ch5(){
   const sc=()=>scene('bg_tower',null,null);
   await talk([
@@ -5271,7 +5297,7 @@ async function cpOpen(opts){
    {who:PN(),b:'b_jun1',s:'l',l:'c_jun',t:'Where did they go?'},
    {who:'Lookout',s:'r',r:null,t:'Answer my riddles and I will tell you. Then show me you can hold your own.'}],sc());
   if(L.dead)return;
-  for(;;){const r=await game(()=>triv());if(r.win)break;
+  for(;;){const r=await mg(()=>triv());if(r.win)break;
    await talk([{who:'Lookout',s:'r',l:'c_jun',r:null,t:'Wrong. The stone remembers. Again.'}],sc());if(L.dead)return}
   await talk([{who:'Lookout',s:'r',l:'c_jun',r:null,t:'Sharp. Now the second test.'}],sc());
   if(L.dead)return;
@@ -5287,24 +5313,24 @@ async function cpOpen(opts){
   const sc=()=>scene('bg_city',null,null);
   await talk([
    {t:'Market City. Every stall is packed, and half of it was not paid for.'},
-   {who:'Johnny',b:'b_johnny1',s:'r',r:null,t:'Do not look at the pile of money behind me. It is mine now.'},
+   {who:'Johnny',b:'b_johnny1',s:'r',r:null,t:'Do not look at the pile of money behind me. Unless you want to add to it. Venmo works.'},
    {who:PN(),b:'b_jun1',s:'l',l:'c_jun',t:'The warden said you followed it.'},
-   {who:'Johnny',b:'b_johnny2',s:'r',r:null,t:'And it followed me back. I live here now.'},
-   {who:'Rook',b:'b_rook2',s:'r',r:'c_rook',t:'He lives here now.'},
-   {who:'Fence',s:'r',r:null,t:'Stolen slab cards? Never heard of them. Beat the courier to the stall signs and I may remember.'},
-   {who:'Rook',b:'b_rook1',s:'r',r:'c_rook',t:'Finally, a fair race.'}],sc());
+   {who:'Johnny',b:'b_johnny2',s:'r',r:null,t:'And it followed me back. Now I sell Fast Passes. For your data.'},
+   {who:'Rook',b:'b_rook2',s:'r',r:'c_rook',t:'He lives here now. Do not give him anything.'},
+   {who:'Fence',s:'r',r:null,t:'Stolen slab cards? Never heard of them. Price my stock right and I may remember.'},
+   {who:'Rook',b:'b_rook1',s:'r',r:'c_rook',t:'Guess wrong and he laughs at you.'}],sc());
   if(L.dead)return;
-  for(;;){const r=await game(()=>race());if(r.win)break;
-   await talk([{who:'Rook',b:'b_rook2',s:'r',r:'c_rook',l:'c_jun',t:'Not this time. Again?'}],sc());if(L.dead)return}
+  for(;;){const r=await mg(()=>hl());if(r.win)break;
+   await talk([{who:'Fence',s:'r',l:'c_jun',r:null,t:'Wrong again. Try the ledger once more.'}],sc());if(L.dead)return}
   await talk([
-   {who:'Rook',b:'b_rook3',s:'r',r:'c_rook',l:'c_jun',t:'Fine. You win this one.'},
+   {who:'Rook',b:'b_rook3',s:'r',r:'c_rook',l:'c_jun',t:'You know your prices. I am impressed.'},
    {who:'Fence',s:'r',r:null,t:'A deal is a deal. But the Collector pays me to keep quiet, so you still have to get past my crew.'}],sc());
   if(L.dead)return;
   const ok=await sFight('The Fence\'s Crew','Market City',()=>[cpF('geodude',Math.max(0,cpLv(S)-1),.05),cpF('growlithe',Math.max(0,cpLv(S)-1),.05),cpF('machop',Math.max(0,cpLv(S)-1),.05)],sc);
   if(!ok||L.dead)return;
   await talk([
    {who:'Fence',s:'r',l:'c_jun',r:null,t:'Okay, okay. A harbor pass was in the Collector\'s ledger. The pass leads to Harbor Island.'},
-   {who:'Johnny',b:'b_johnny3',s:'r',r:null,t:'I found the pass under the money. Here. You are welcome.'},
+   {who:'Johnny',b:'b_johnny3',s:'r',r:null,t:'I found the pass under the money. It is free, but I will need your email.'},
    {who:PN(),b:'b_jun2',s:'l',t:'Marlow went to the island before the cave.'}],sc());
   if(L.dead)return;
   note('The Collector\'s ledger had a harbor pass. Marlow went to Harbor Island before the cave.');
@@ -5319,7 +5345,7 @@ async function cpOpen(opts){
    {who:PN(),b:'b_jun3',s:'l',t:'Marlow took the key to stop the Collector. Then he never came back.'},
    {who:'Vale',b:'b_vale1',s:'r',t:'I know. The Collector\'s guards wait at the cave mouth. One last oath, then the boat.'}],sc());
   if(L.dead)return;
-  for(;;){const r=await game(()=>triv());if(r.win)break;
+  for(;;){const r=await mg(()=>triv());if(r.win)break;
    await talk([{who:'Vale',b:'b_vale3',s:'r',l:'c_jun',r:'c_vale',t:'Slow down. Think it through.'}],sc());if(L.dead)return}
   await talk([
    {t:'The boat crosses the harbor. On the far shore, the Collector\'s guard blocks the path.',bg:'bg_beach'},
@@ -5360,8 +5386,8 @@ async function cpOpen(opts){
   const ok=await sFight('Slab Mewtwo','The last slab',()=>[cpF('mewtwo',Math.max(0,cpLv(S)),.12)],sa);
   if(!ok||L.dead)return;
   await talk([
-   {who:'Mewtwo',s:'r',run:mewOn,t:'You fought me and you did not grab. That is the difference.',l:'c_jun'},
-   {who:'Mewtwo',s:'r',t:'The slab can sleep again. Do you carry it, or leave it?',ch:[
+   {who:'Mewtwo',s:'r',run:mewOn,t:'Well fought. The slab will rest now.',l:'c_jun'},
+   {who:'Mewtwo',s:'r',t:'You did not try to own me. That is why it trusts you. Carry it, or leave it?',ch:[
     {t:'Carry it with care.',say:[{who:'Mewtwo',s:'r',t:'Then the Mewtwo Lost Deck is yours. It will only open for you.'}]},
     {t:'Leave it sleeping.',say:[{who:'Mewtwo',s:'r',t:'Then it stays here, and the Mewtwo Lost Deck is still yours. The slab trusts you.'}]}]},
    {t:'The aura fades. A capsule rises from the altar, glowing teal.',run:mewOff,p:'f_alt1',r:'c_capsule'},
@@ -5376,12 +5402,12 @@ async function cpOpen(opts){
   await finishCh(8,'cave');if(L.dead)return;
   await trophyPop('mewtwo');if(L.dead)return;
   await modal({icon:'📜',title:'The Lost Decks',html:'<p>That is the end of the test campaign. Thanks for playing.</p>',buttons:[{label:'Continue',primary:true,value:1}]})}
- async function runCh(i){try{if(i===1)await ch1();else if(i===2)await ch2();else if(i===3)await ch3();else if(i===4)await ch4();else if(i===5)await ch5();else if(i===6)await ch6();else if(i===7)await ch7();else if(i===8)await ch8()}catch(e){if(e!=='abort')console.error(e)}if(!L.dead)mapScreen()}
+ async function runCh(i){musStop();try{if(i===1)await ch1();else if(i===2)await ch2();else if(i===3)await ch3();else if(i===4)await ch4();else if(i===5)await ch5();else if(i===6)await ch6();else if(i===7)await ch7();else if(i===8)await ch8()}catch(e){if(e!=='abort')console.error(e)}if(!L.dead)mapScreen()}
  /* ===== END story shell ===== */
  /* ---- events ---- */
  root.addEventListener('click',async e=>{try{fxSnd.init()}catch(x){}
   const dl=e.target.closest('[data-d]');if(dl&&L.dl){const f=L.dl;L.dl=null;f();return}
-  const mm=e.target.closest('[data-m]');if(mm){const m=mm.dataset.m,i=+mm.dataset.i;if(m==='ch'){snd(520,.06);chCard(i)}else if(m==='x'){root.querySelector('.lc')&&root.querySelector('.lc').remove()}else if(m==='journal')journal();else if(m==='go'){root.querySelector('.lc')&&root.querySelector('.lc').remove();runCh(i)}return}
+  const mm=e.target.closest('[data-m]');if(mm){const m=mm.dataset.m,i=+mm.dataset.i;if(m==='ch'){snd(520,.06);chCard(i)}else if(m==='x'){root.querySelector('.lc')&&root.querySelector('.lc').remove()}else if(m==='journal')journal();else if(m==='mus'){MUS.on=!MUS.on;try{localStorage.setItem('pokerip-cp-music',MUS.on?'1':'0')}catch(x){}if(MUS.on)musStart();else musStop();mm.textContent=MUS.on?'🔊':'🔇'}else if(m==='go'){if(gateLeft(i)>0)return;root.querySelector('.lc')&&root.querySelector('.lc').remove();runCh(i)}return}
   const b=e.target.closest('[data-c],[data-g],[data-s]');if(!b)return;
   if(b.dataset.c==='close'){close();return}if(b.dataset.c==='back'){hub();return}
   if(b.dataset.s){S.starter=b.dataset.s;cpSave(S);snd(660,.1);L.last={win:true};hub();return}
@@ -5390,7 +5416,8 @@ async function cpOpen(opts){
 }
 /* ===== END CAMPAIGN LAB ===== */
 
-const EXTRA_ACTIONS17={'sets-manage':()=>setsManage(),'goal-fish':()=>fishOpen(),'goal-cp':()=>cpOpen(),'goal-lost':()=>cpOpen({story:true})};
+TROPHIES2.push({id:'lostdecks',icon:'📜',name:'The Last Slab',desc:'Finish The Lost Decks campaign.',test:g=>!!(g.camp&&g.camp.lost&&g.camp.lost.done&&g.camp.lost.done.includes(8)),reward:{god:3}});
+const EXTRA_ACTIONS17={'sets-manage':()=>setsManage(),'goal-fish':()=>fishOpen(),'goal-cp':()=>cpOpen(),'goal-lost':()=>{if(game.level>=40||isOwner())cpOpen({story:true});else toast('The Lost Decks unlock at level 40.')}};
 const ACTIONS={...EXTRA_ACTIONS17,...EXTRA_ACTIONS,...EXTRA_ACTIONS2,...EXTRA_ACTIONS3,...EXTRA_ACTIONS4,...EXTRA_ACTIONS5,...EXTRA_ACTIONS6,...EXTRA_ACTIONS7,...EXTRA_ACTIONS8,...EXTRA_ACTIONS9,...EXTRA_ACTIONS10,...EXTRA_ACTIONS11,...EXTRA_ACTIONS12,...EXTRA_ACTIONS13,...EXTRA_ACTIONS14,...EXTRA_ACTIONS15,...EXTRA_ACTIONS16,
  nav:el=>go(el.dataset.view),
  buy:el=>startRip(el.dataset.tier,{qty:ripQty,group:el.dataset.g||null}),
