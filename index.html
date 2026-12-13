@@ -3871,6 +3871,16 @@ async function runDadReward(){try{if(dadBusy||!game||!Cloud.s||!window.__booted|
  await modal({icon:'👨‍👧',title:'A Dad Reward',html:`<div class="dougpic">${dougImg(110)}</div><p><b>Kyle thinks you're a great dad (so far).</b> Here is a reward.</p><p>3 free <b>Whale Packs</b> are waiting in your Rewards on the Shop tab.</p>`,buttons:[{label:'👨‍👧 Thanks, Kyle',primary:true}]});
  dadBusy=false}catch(e){dadBusy=false;console.warn('dad-reward',e)}}
 setTimeout(runDadReward,10000);setInterval(runDadReward,15000);
+/* Dr. zug welcome: one popup per player, plus a one-time gift for each of the four */
+const ZW={id:'zug-welcome-2026-12',gift:{yonnydepp:{leviathan:1},kginth:{leviathan:1},kyleinsideme:{megawhale:1},zug:{mystery:5},dugzug:{mystery:5}}};var zwBusy=false;
+async function runZugWelcome(){try{if(zwBusy||!game||!Cloud.s||!window.__booted||!Cloud.ready||!Cloud.pulled||game.owner!==Cloud.user)return;game.audits=game.audits||{};if(game.audits[ZW.id])return;
+ if(document.getElementById('saw')||sawBusy||rip||spinning||document.querySelector('#modal:not([hidden])'))return;
+ const me=(Cloud.name||'').toLowerCase(),g=ZW.gift[me]||null,isZ=me==='zug'||me==='dugzug';if(isZ&&!game.audits['doug-game-zug-2026-12'])return;
+ zwBusy=true;game.audits[ZW.id]=Date.now();if(g)grant(g);save();try{Cloud.push()}catch(e){}render();
+ const gt=g?Object.entries(g).map(([k,n])=>n+' '+({leviathan:'Leviathan Pack',megawhale:'Mega Whale Pack',mystery:'Mystery Packs'})[k]).join(', '):'';
+ await modal({icon:'🎓',title:isZ?'Welcome, Dr. zug!':'Dr. zug has joined the game!',html:`<div class="dougpic"><img class="dougimg" src="anim/dugzach.png" width="150" height="150" alt="" onerror="this.style.display='none'"></div><p>${isZ?'Say hi to everyone. They have questions about your Tesla.':'Feel free to ask him about his Tesla.'}</p><p>${isZ?'The packs you found while surfing are already in your game, waiting.':'You will find the packs he found while surfing already in your game, waiting.'}${gt?` <b>${gt}</b> ${gt.indexOf(',')<0&&g&&Object.values(g)[0]===1?'is':'are'} in your Rewards on the Shop tab.`:''}</p><p><b>Everybody say hi!</b></p>`,buttons:[{label:'👋 Hi, Dr. zug',primary:true}]});
+ zwBusy=false}catch(e){zwBusy=false;console.warn('zug-welcome',e)}}
+setTimeout(runZugWelcome,12000);setInterval(runZugWelcome,15000);
 const DEVP={id:'dev-prize-2026-11-30',user:'kginth'};var devBusy=false;
 async function runDevPrize(){try{if(devBusy||!game||!Cloud.s||!window.__booted||!Cloud.ready||!Cloud.pulled||game.owner!==Cloud.user)return;if((Cloud.name||'').toLowerCase()!==DEVP.user)return;game.audits=game.audits||{};if(game.audits[DEVP.id])return;
  if(document.getElementById('saw')||sawBusy||rip||spinning||document.querySelector('#modal:not([hidden])'))return;
@@ -4178,7 +4188,7 @@ function sawGuard(){const cs=game.owned.filter(c=>c.id==='kyle-1');if(cs.length<
 async function runSaw(){let mine=false;try{
  if(sawBusy||!Cloud.s||!Cloud.ready||!game||!window.__booted||game.owner!==Cloud.user)return;
  game.audits=game.audits||{};
- if((Cloud.name||'').toLowerCase()==='zug'&&!game.audits['doug-game-zug-2026-12']){if(!$('#modal').hidden||rip||spinning)return;sawBusy=true;mine=true;await playSaw(false,true);return}
+ if(['zug','dugzug'].includes((Cloud.name||'').toLowerCase())&&!game.audits['doug-game-zug-2026-12']){if(!$('#modal').hidden||rip||spinning)return;sawBusy=true;mine=true;await playSaw(false,true);return}
  if((Cloud.name||'').toLowerCase()==='kginth'&&!game.audits['doug-game-preview-j']&&(game.sawTriesJ||0)<3){if(!$('#modal').hidden||rip||spinning)return;sawBusy=true;mine=true;await playSaw(true);return}
  if(!SAW.live)return;
  if(game.audits[SAW.id]){sawGuard();return}
