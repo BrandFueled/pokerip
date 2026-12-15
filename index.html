@@ -5287,9 +5287,10 @@ async function cpOpen(opts){
   note('The warden says the Collector\'s agents were spotted near the Mountain lift.');
   await actDone(2,1)}
 
- async function sFight(title,sub,mk,sc){for(;;){if(L.dead)return false;setScreen(title,false);const win=await fight({title,sub,trainer:'cp-wild',TA:cpTeam(S),TD:mk()});if(L.dead)return false;
+ async function sFight(title,sub,mk,sc){for(;;){if(L.dead)return false;setScreen(title,false);const lose=(S.lose&&S.lose[title])||0,mk2=Math.max(.5,1-.1*lose);const win=await fight({title,sub,trainer:'cp-wild',TA:cpTeam(S),TD:mk().map(f=>{if(mk2<1)f.hp=f.max=Math.round(f.max*mk2);return f})});if(L.dead)return false;
   if(win){const pv=cpStage(S);S.wins++;cpSave(S);await afterWin(pv);return true}
-  await talk([{t:'Your team is down. Catch your breath and go again.'}],sc())}}
+  S.lose=S.lose||{};S.lose[title]=(S.lose[title]||0)+1;cpSave(S);
+  await talk([{t:S.lose[title]>=2?'Your team is down. The foe looks a little weaker each time you stand back up. Go again.':'Your team is down. Catch your breath and go again.'}],sc())}}
  async function ch3(){
   const sc=()=>scene('bg_mountain',null,null);
   await talk([
@@ -5348,7 +5349,7 @@ async function cpOpen(opts){
   note('A man in a long coat followed him across. The clerk never got a name.');
   await actDone(4,1)}
 
- CP_MON.mewtwo={n:'Slab Mewtwo',dex:150,t:'Psychic',hp:320,w:[],r:['Water','Fire','Grass'],emo:'🧬',atk:[CM('Confusion',30,['Psychic']),CM('Psychic Strike',60,['Psychic','Colorless']),CM('Slab Break',90,['Psychic','Psychic','Colorless'])]};
+ CP_MON.mewtwo={n:'Slab Mewtwo',dex:150,t:'Psychic',hp:320,w:[],r:[],emo:'🧬',atk:[CM('Confusion',25,['Psychic']),CM('Psychic Strike',45,['Psychic','Colorless']),CM('Slab Break',60,['Psychic','Psychic','Colorless'])]};
  async function ch5(){
   const sc=()=>scene('bg_tower',null,null);
   await talk([
@@ -5446,7 +5447,7 @@ async function cpOpen(opts){
    {who:'Mewtwo',s:'r',t:'The Collector tried to own me. The slab answered.'},
    {who:'Mewtwo',s:'r',t:'You came for it too. Show me you are not like him.'}],sa());
   if(L.dead)return;
-  const ok=await sFight('Slab Mewtwo','The last slab',()=>[cpF('mewtwo',Math.max(0,cpLv(S)),.12)],sa);
+  const ok=await sFight('Slab Mewtwo','The last slab',()=>[cpF('mewtwo',Math.max(0,cpLv(S)),.06)],sa);
   if(!ok||L.dead)return;
   await talk([
    {who:'Mewtwo',s:'r',run:mewOn,t:'Well fought. The slab will rest now.',l:'c_jun'},
