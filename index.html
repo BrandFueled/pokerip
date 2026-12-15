@@ -3456,7 +3456,7 @@ const ST_NAME={par:'Paralyzed',slp:'Asleep',psn:'Poisoned',brn:'Burned',cnf:'Con
 function fxOf(text){const t=String(text||'').toLowerCase(),fx={};const st=/paralyz/.test(t)?'par':/asleep/.test(t)?'slp':/poison/.test(t)?'psn':/burned/.test(t)?'brn':/confused/.test(t)?'cnf':null;if(st){fx.st=st;fx.p=/flip a coin/.test(t)?.5:1}const h=t.match(/heal (\d+) damage/);if(h)fx.heal=Math.min(30,+h[1]);return fx}
 function canPay(f,cost){const have=f.energy.slice();for(const c of cost){if(c==='Colorless')continue;const i=have.indexOf(c);if(i<0)return false;have.splice(i,1)}return have.length>=cost.filter(c=>c==='Colorless').length}
 const canAct=f=>f.st!=='par'&&f.st!=='slp';
-function fighterFrom(c,s,cap,o={}){const slabB=c.slab?1+(c.grade||0)*.01+(c.black?.1:0):1,ty=(s.types||[])[0]||'Colorless';let hp=s.hp||60,atk=(s.attacks||[]).filter(a=>a.name).map(a=>({name:a.name,dmg:a.dmg||0,cost:(a.costT&&a.costT.length?a.costT:Array(Math.max(1,a.cost||1)).fill(ty)),fx:fxOf(a.text)}));
+function fighterFrom(c,s,cap,o={}){const slabB=c.slab?1+(c.grade||0)*.01+(c.black?.1:0):1,ty=(s.types||[])[0]||'Colorless';let hp=s.hp||60,atk=(s.attacks||[]).filter(a=>a.name).map(a=>({name:a.name,dmg:a.dmg||0,cost:(a.costT&&a.costT.length?a.costT:Array(Math.max(1,a.cost||1)).fill(ty)).map(t=>t==='Colorless'||(s.types||[]).includes(t)?t:'Colorless'),fx:fxOf(a.text)}));
  if(cap){hp=Math.min(hp,cap[0]);atk=atk.map(a=>({...a,dmg:Math.min(a.dmg,cap[1])}))}
  if(!atk.length){const mv=TYPE_MOVES[ty]||['Tackle','Slam'];atk=[{name:mv[0],dmg:Math.round(hp*.25),cost:[ty],fx:{}},{name:mv[1],dmg:Math.round(hp*.7),cost:[ty,'Colorless','Colorless'],fx:{}}]}
  atk=atk.map(a=>({...a,dmg:a.dmg>0?a.dmg:10,cost:a.cost.slice(0,3)}));
@@ -3918,6 +3918,32 @@ async function runZugWelcome(){try{if(zwBusy||!game||!Cloud.s||!window.__booted|
  await modal({icon:'🎓',title:isZ?'Welcome, Dr. zug!':'Dr. zug has joined the game!',html:`<div class="dougpic"><img class="dougimg" src="anim/dugzach.png" width="150" height="150" alt="" onerror="this.style.display='none'"></div><p>${isZ?'Say hi to everyone. They have questions about your Tesla.':'Feel free to ask him about his Tesla.'}</p><p>${isZ?'The packs you found while surfing are already in your game, waiting.':'You will find the packs he found while surfing already in your game, waiting.'}${gt?` <b>${gt}</b> ${gt.indexOf(',')<0&&g&&Object.values(g)[0]===1?'is':'are'} in your Rewards on the Shop tab.`:''}</p><p><b>Everybody say hi!</b></p>`,buttons:[{label:'👋 Hi, Dr. zug',primary:true}]});
  zwBusy=false}catch(e){zwBusy=false;console.warn('zug-welcome',e)}}
 setTimeout(runZugWelcome,12000);setInterval(runZugWelcome,15000);
+/* Doug-Mas: one gift a day Dec 15 to Dec 24, a Christmas Day finale on Dec 25. Missed days stay claimable until Dec 27. */
+const DM_DAYS=[{w:1},{w:1},{w:1,t:30},{w:1},{col:1},{w:1},{w:1,t:50,up:1},{w:1},{w:1},{w:2,t:100,up:1},{cash:50000,cth:1}];
+const DM_SAY=['Doug hung a sock on the fridge. It is full of packs.','Linda says this is back child support, not a gift. Doug disagrees.','Doug wrapped these himself. The tape is doing most of the work.','The elf on Doug\'s shelf moved again. It is holding a pack.','Doug found this under the couch cushion. It looks better on you.','Doug tried to regift this. Nobody wanted it. Lucky you.','Doug is on his sixth eggnog and feeling generous.','Doug drew your name for Secret Santa. He is taking it very seriously.','Doug wrapped this in last week\'s newspaper. It still counts.','Christmas Eve. Doug is wearing a Santa hat, which is somehow worse.','Merry Christmas. Doug is giving you the good stuff. Do not tell Linda.'];
+function dmIdx(){const d=new Date(),a=new Date(d.getFullYear(),d.getMonth(),d.getDate()),s0=new Date(2026,11,15);return Math.round((a-s0)/864e5)}
+var dmBusy=false;
+async function runDougMas(){try{if(dmBusy||!game||!Cloud.s||!window.__booted||!Cloud.ready||!Cloud.pulled||game.owner!==Cloud.user)return;game.audits=game.audits||{};if(!game.audits[ZW.id])return;
+ const idx=dmIdx();if(idx<0||idx>12)return;const dm=game.dm||(game.dm={c:{}});const pend=[];for(let i=0;i<=Math.min(idx,10);i++)if(!dm.c[i])pend.push(i);if(!pend.length)return;
+ if(document.getElementById('saw')||sawBusy||rip||spinning||document.querySelector('#modal:not([hidden])'))return;
+ const me=(Cloud.name||'').toLowerCase();if((me==='zug'||me==='dugzug')&&!game.audits['doug-game-zug-2026-12'])return;
+ dmBusy=true;const g={};let col=null,cashBonus=0;
+ for(const i of pend){dm.c[i]=Date.now();const d=DM_DAYS[i];
+  if(d.w){const L=game.level;if(L<14)g.mystery=(g.mystery||0)+5*d.w;else{let n=d.w;if(d.up&&L>=45){g.megawhale=(g.megawhale||0)+1;n--}if(n)g.whale=(g.whale||0)+n}}
+  if(d.t)g.tickets=(g.tickets||0)+d.t;if(d.cash)g.cash=(g.cash||0)+d.cash;if(d.cth){const L=game.level,k=L>=40?'leviathan':L>=17?'megawhale':L>=14?'whale':'mystery';g[k]=(g[k]||0)+(k==='mystery'?10:1)}
+  if(d.col){const miss=FAVS.filter(f=>!favHas(f.id)&&!(f.kind==='a'&&ASH_CHAMP.includes(f.dex))&&f.price<=(game.level>=45?400000:game.level>=30?250000:100000));
+   if(miss.length){const f=pick(miss);const x={...favCard(f),uid:uid(),at:Date.now(),from:'Doug-Mas'};game.owned.push(x);collect([x]);checkProgress([x]);col=f.name;try{favMilestones()}catch(e){}}else{g.cash=(g.cash||0)+100000;cashBonus=100000}}}
+ grant(g);save();try{Cloud.push()}catch(e){}render();
+ const last=pend[pend.length-1],xmas=last===10,txt=rewardText(g);
+ await modal({icon:xmas?'🎄':'🎁',title:xmas?'Doug-Mas: Christmas Day':`Doug-Mas: Day ${last+1} of 10`,html:`<div class="dougsay">${dougImg(110)}<div><b>Doug</b><p>"${DM_SAY[last]}"</p></div></div><p style="text-align:center"><b style="color:var(--gold)">${txt}</b>${col?`<br>and a Collector card: <b>${esc(col)}</b>`:''}</p>${pend.length>1?`<p class="muted" style="text-align:center;font-size:12px">You missed ${pend.length-1} day${pend.length>2?'s':''}. Doug saved ${pend.length>2?'them':'it'} for you.</p>`:''}<p class="muted" style="text-align:center;font-size:12px">Packs are waiting in your Rewards on the Shop tab.${xmas?'':' Come back tomorrow.'}</p>`,buttons:[{label:xmas?'🎄 Merry Christmas, Doug':'🎁 Thanks, Doug',primary:true}]});
+ dmBusy=false}catch(e){dmBusy=false;console.warn('dougmas',e)}}
+setTimeout(runDougMas,14000);setInterval(runDougMas,15000);
+/* Developer prize, kginth only, once */
+async function runDevPrize(){try{if(!game||!Cloud.s||!window.__booted||!Cloud.ready||!Cloud.pulled||game.owner!==Cloud.user)return;if((Cloud.name||'').toLowerCase()!=='kginth')return;game.audits=game.audits||{};const id='dev-prize-2026-12-15';if(game.audits[id])return;
+ if(document.getElementById('saw')||sawBusy||rip||spinning||document.querySelector('#modal:not([hidden])'))return;
+ game.audits[id]=Date.now();grant({leviathan:1});save();try{Cloud.push()}catch(e){}render();
+ await modal({icon:'🛠️',title:'Developer prize',html:'<p style="text-align:center">One more for the guy who keeps this place running.<br><b style="color:var(--gold)">1× Leviathan Pack</b> is in your Rewards on the Shop tab.</p>',buttons:[{label:'Nice',primary:true}]})}catch(e){console.warn('devprize',e)}}
+setTimeout(runDevPrize,16000);setInterval(runDevPrize,20000);
 const DEVP={id:'dev-prize-2026-11-30',user:'kginth'};var devBusy=false;
 async function runDevPrize(){try{if(devBusy||!game||!Cloud.s||!window.__booted||!Cloud.ready||!Cloud.pulled||game.owner!==Cloud.user)return;if((Cloud.name||'').toLowerCase()!==DEVP.user)return;game.audits=game.audits||{};if(game.audits[DEVP.id])return;
  if(document.getElementById('saw')||sawBusy||rip||spinning||document.querySelector('#modal:not([hidden])'))return;
@@ -4366,7 +4392,8 @@ function skPatience(i){if(Math.random()>=PATIENCE.p||!SK)return;const old=SK.car
 const SLOT={bet:1000,sym:{B:{n:'Bulbasaur',id:1,e:'🌿'},C:{n:'Charmander',id:4,e:'🔥'},S:{n:'Squirtle',id:7,e:'💧'},P:{n:'Pikachu',id:25,e:'⚡'},M:{n:'Magikarp',id:129,e:'🐟'}},
  // [key, chance, prize in base dollars, label]
  table:[['jack',.0015,50000,'⚡⚡⚡ Pikachu x3'],['two',.035,4000,'⚡⚡ Two Pikachu'],['triple',.045,6000,'Three of a starter'],['trio',.04,3000,'Bulbasaur + Charmander + Squirtle'],['pair',.25,1000,'Pair of starters'],['one',.17,1000,'One Pikachu']],daily:150};
-const slotBet=()=>r2(SLOT.bet*wealthMult());
+var slotHR=false;const HR_K=25,HR_CUT=.97,HR_DAILY=25;
+const slotBet=()=>r2(SLOT.bet*wealthMult()*(slotHR?HR_K:1));
 const slotShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function slotRoll(){let r=Math.random();for(const t of SLOT.table){if(r<t[1])return t[0];r-=t[1]}return 'lose'}
 function slotTriple(k){const ST=['B','C','S'],st=()=>pick(ST);
@@ -4381,22 +4408,22 @@ function slotEval(t){const n=c=>t.filter(x=>x===c).length;if(n('P')===3)return'j
  if(t[0]===t[1]&&t[1]===t[2]&&t[0]!=='M')return'triple';if(['B','C','S'].every(c=>n(c)===1))return'trio';
  for(const c of['B','C','S'])if(n(c)===2)return'pair';if(n('P')===1)return'one';return'lose'}
 const slotImg=k=>{const m=SLOT.sym[k];return `<img src="anim/slot_${m.n.toLowerCase()}.webp" alt="${m.n}" onerror="this.onerror=function(){this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${m.e}'}))};this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${m.id}.png'">`};
-const slotDoug=(k,px)=>dimg('doug_slots_'+k,px||120,k==='jackpot'?'🤑':k==='win'?'😏':k==='lose'?'🤷':'🎰');
-function slotsHTML(){const bet=slotBet(),wm=wealthMult(),st=game.slots||{};
- return `<div class="dougpic" id="slotDoug">${slotDoug('idle',110)}</div><p class="muted" style="font-size:13px;margin:0 0 8px">${esc(garyName())} used to work a casino. He still has the machine.</p>
- <div class="cab" id="cab"><div class="marq"><span class="bulbs"></span><b>DOUG'S SLOTS</b><span class="bulbs"></span></div><div class="cabrow"><div class="slwin"><div class="slreels">${['M','B','C'].map((k,i)=>`<div class="slreel" id="slreel${i}"><div class="slstrip"><div class="slcell">${slotImg(k)}</div></div></div>`).join('')}</div></div><div class="lever" id="lever"><i></i></div></div><div id="slotMsg" class="slotmsg">Pull the lever.</div></div>
+const slotDoug=(k,px)=>slotHR?dimg('linda',px||120,'🩷'):dimg('doug_slots_'+k,px||120,k==='jackpot'?'🤑':k==='win'?'😏':k==='lose'?'🤷':'🎰');
+function slotsHTML(){const bet=slotBet(),wm=wealthMult(),st=game.slots||{},hrOn=game.level>=40;
+ return `<div style="display:flex;gap:6px;margin:0 0 8px"><button class="${slotHR?'secondary':'primary'}" style="flex:1" data-action="slot-mode" data-m="doug">🎰 Doug's Slots</button><button class="${slotHR?'primary':'secondary'}" style="flex:1" ${hrOn?'':'disabled'} data-action="slot-mode" data-m="linda">${hrOn?"💎 Linda's High Roller":"💎 High Roller (Lv 40)"}</button></div><div class="dougpic" id="slotDoug">${slotDoug('idle',110)}</div><p class="muted" style="font-size:13px;margin:0 0 8px">${slotHR?'Linda runs the back room now. Bring a lot of money. She does not make change.':esc(garyName())+' used to work a casino. He still has the machine.'}</p>
+ <div class="cab" id="cab"><div class="marq"><span class="bulbs"></span><b>${slotHR?"LINDA'S HIGH ROLLER":"DOUG'S SLOTS"}</b><span class="bulbs"></span></div><div class="cabrow"><div class="slwin"><div class="slreels">${['M','B','C'].map((k,i)=>`<div class="slreel" id="slreel${i}"><div class="slstrip"><div class="slcell">${slotImg(k)}</div></div></div>`).join('')}</div></div><div class="lever" id="lever"><i></i></div></div><div id="slotMsg" class="slotmsg">Pull the lever.</div></div>
  <button class="primary" id="slotBtn" data-action="slot-pull" style="width:100%;margin:8px 0">🎰 Pull · ${money(bet)}</button>
- <details class="dg-more"><summary>Payouts</summary><div class="paytab">${SLOT.table.map(t=>`<div><span>${t[3]}</span><b>${money(t[2]*wm)}${t[0]==='jack'?' + a graded 10 Pikachu':''}</b></div>`).join('')}<div><span>Anything else</span><b>$0</b></div></div><p class="muted" style="font-size:11.5px">More than half of pulls pay something, and the odds lean your way. Doug caps the machine at 150 pulls a day so it can cool off.</p></details>
+ <details class="dg-more"><summary>Payouts</summary><div class="paytab">${SLOT.table.map(t=>`<div><span>${t[3]}</span><b>${money(slotHR?t[2]*wm*HR_K*HR_CUT:t[2]*wm)}${t[0]==='jack'?(slotHR?' + a top graded slab, sometimes a One of One':' + a graded 10 Pikachu'):''}</b></div>`).join('')}<div><span>Anything else</span><b>$0</b></div></div><p class="muted" style="font-size:11.5px">${slotHR?'Bets and payouts are 25 times bigger. Linda keeps a small cut and caps the table at 25 pulls a day.':'More than half of pulls pay something, and the odds lean your way. Doug caps the machine at 150 pulls a day so it can cool off.'}</p></details>
  <p class="muted" style="font-size:12px;text-align:center" id="slotStat">${st.pulls?`${st.pulls} pulls · won ${money(st.paid||0)} · spent ${money(st.spent||0)}`:'No pulls yet.'}</p>`}
 function slotsModal(){slotBusy=false;modal({icon:'🎰',title:"Doug's Slots",html:slotsHTML(),buttons:[{label:'Walk away',primary:true}]})}
 var slotBusy=false;
 async function slotPull(){if(slotBusy)return;const bet=slotBet();if(game.cash+1e-9<bet){toast(`The machine takes ${money(bet)} a pull. You're short.`);return}
- const g0=game.slots=game.slots||{pulls:0,paid:0,spent:0};if(g0.day!==today()){g0.day=today();g0.dn=0}if((g0.dn||0)>=SLOT.daily){toast('Doug unplugged it. The machine needs a rest. Back tomorrow.',3500);return}g0.dn=(g0.dn||0)+1;
+ const g0=game.slots=game.slots||{pulls:0,paid:0,spent:0};const dk=slotHR?'h':'d';if(g0[dk+'day']!==today()){g0[dk+'day']=today();g0[dk+'n']=0}if((g0[dk+'n']||0)>=(slotHR?HR_DAILY:SLOT.daily)){toast(slotHR?'Linda closed the table. Back tomorrow.':'Doug unplugged it. The machine needs a rest. Back tomorrow.',3500);return}g0[dk+'n']=(g0[dk+'n']||0)+1;
  slotBusy=true;const btn=$('#slotBtn');if(btn)btn.disabled=true;
- const k=slotRoll(),tri=slotTriple(k),wm=wealthMult(),row=SLOT.table.find(t=>t[0]===k),prize=row?r2(row[2]*wm):0;
+ const k=slotRoll(),tri=slotTriple(k),wm=wealthMult(),row=SLOT.table.find(t=>t[0]===k),prize=row?r2(row[2]*wm*(slotHR?HR_K*HR_CUT:1)):0;
  spend(bet);payTax(bet);const gs=game.slots=game.slots||{pulls:0,paid:0,spent:0};gs.pulls++;gs.spent=r2(gs.spent+bet);tv('slot');
  let slab=null;if(prize>0){game.cash=r2(game.cash+prize);gs.paid=r2(gs.paid+prize);gs.best=Math.max(gs.best||0,prize)}
- if(k==='jack'){tv('slotjack');const pp=activePool().filter(c=>/^pikachu\b/i.test(c.name)&&c.value>=3),src=pp.length?pick(pp):pick(activePool());slab=gradeIt(inst(src),[[10,100]]);slab.uid=uid();slab.at=Date.now();slab.from="Doug's Slots";game.owned.push(slab);collect([slab]);checkProgress([slab])}
+ if(k==='jack'&&slotHR){tv('slotjack');const hp=whalePool().filter(c=>c.value>=100000),src=pick(hp.length?hp:whalePool());slab={...src,uid:uid(),at:Date.now(),from:"Linda's High Roller Table"};game.owned.push(slab);collect([slab]);checkProgress([slab])}else if(k==='jack'){tv('slotjack');const pp=activePool().filter(c=>/^pikachu\b/i.test(c.name)&&c.value>=3),src=pp.length?pick(pp):pick(activePool());slab=gradeIt(inst(src),[[10,100]]);slab.uid=uid();slab.at=Date.now();slab.from="Doug's Slots";game.owned.push(slab);collect([slab]);checkProgress([slab])}
  if(k==='trio')tv('slottrio');
  save();render();
  const reels=[0,1,2].map(i=>$('#slreel'+i)),msg=$('#slotMsg');if(msg)msg.textContent='...';{const sd0=$('#slotDoug');if(sd0)sd0.innerHTML=slotDoug('idle',110)}
@@ -4407,12 +4434,12 @@ async function slotPull(){if(slotBusy)return;const bet=slotBet();if(game.cash+1e
  await stop(0,650);await stop(1,550);await stop(2,tease?1300:550);
  const sd=$('#slotDoug');if(sd)sd.innerHTML=slotDoug(k==='jack'?'jackpot':prize>0?'win':'lose',110);
  const T={jack:'💰 TRIPLE PIKACHU! JACKPOT!',two:'⚡ Two Pikachu!',triple:'🎉 Three of a kind!',trio:'🌈 The starter trio!',pair:'A pair. Not bad.',one:'One Pikachu. Small win.',lose:pick(['Splash. Nothing happens.','The house thanks you.','Magikarp used Splash.','So close. Not really.'])}[k];
- if(msg)msg.innerHTML=`${esc(T)}${prize>0?`<br><b style="color:var(--gold)">+${money(prize)}</b>`:''}${slab?`<br><small>And a graded 10 ${esc(slab.name)} (${money(slab.value)})</small>`:''}`;
+ if(msg)msg.innerHTML=`${esc(T)}${prize>0?`<br><b style="color:var(--gold)">+${money(prize)}</b>`:''}${slab?`<br><small>And ${slab.mythic?'a ONE OF ONE':'a graded '+slab.grade} ${esc(slab.name)} (${money(slab.value)})</small>`:''}`;
  if(k==='jack'){celebrate(6);try{Sound.hit(6)}catch(e){}buzz([80,40,80,40,200])}else if(prize>=bet*2.5){celebrate(4);try{Sound.hit(3)}catch(e){}}else if(prize>0){try{Sound.hit(1)}catch(e){}}
  const st=$('#slotStat');if(st)st.textContent=`${gs.pulls} pulls · won ${money(gs.paid||0)} · spent ${money(gs.spent||0)}`;
  if(cab)cab.classList.remove('run');render();trophy2Check();save();slotBusy=false;const b2=$('#slotBtn');if(b2){b2.disabled=false;b2.textContent=`🎰 Pull · ${money(slotBet())}`}}
 
-var EXTRA_ACTIONS8={'doug-slots':()=>slotsModal(),'slot-pull':()=>slotPull(),'trivia-go':()=>triviaGo(),'sk-flip':el=>skFlip(+el.dataset.i),'sk-all':()=>skAll()};
+var EXTRA_ACTIONS8={'doug-slots':()=>{slotHR=false;slotsModal()},'slot-mode':el=>{slotHR=el.dataset.m==='linda'&&game.level>=40;slotsModal()},'slot-pull':()=>slotPull(),'trivia-go':()=>triviaGo(),'sk-flip':el=>skFlip(+el.dataset.i),'sk-all':()=>skAll()};
 
 /* ---------- chunk 14: fresh rip dialogue (Kyle, Johnny, Emily) ---------- */
 (function(){
