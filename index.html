@@ -3204,7 +3204,7 @@ async function runAudit(){try{if(!Cloud.s||(Cloud.name||'').toLowerCase()!==AUDI
 /* ---------- Kyle's Luxury Tax: everything costs more once you're rich ---------- */
 const LUX_FLOOR=3000000;
 var luxCache={at:0,v:1};
-function wealthMult(){if(Date.now()-luxCache.at<1500)return luxCache.v;let v=1;try{const nw=networth();v=nw>LUX_FLOOR?Math.min(6,Math.sqrt(nw/LUX_FLOOR)):1;if(v>1)v=1+(v-1)*(1-fundCut())}catch(e){}luxCache={at:Date.now(),v:Math.round(v*100)/100};return luxCache.v}
+function wealthMult(){if(Date.now()-luxCache.at<1500)return luxCache.v;let v=1;try{const nw=networth();v=nw>LUX_FLOOR?Math.min(2,Math.sqrt(nw/LUX_FLOOR)):1;if(v>1)v=1+(v-1)*(1-fundCut())}catch(e){}luxCache={at:Date.now(),v:Math.round(v*100)/100};return luxCache.v}
 function luxHTML(){const m=wealthMult();if(m<=1)return '';return `<div class="luxbar">💸 <b>Kyle's Luxury Tax: ×${m.toFixed(2)}</b><span>You're worth over ${moneyS(LUX_FLOOR)}, so packs, spins, singles and grading all cost more. The richer you get, the more Kyle charges.${fundCut()>0?` Doug's Fund trims it by ${Math.round(fundCut()*100)}%.`:''}</span></div>`}
 
 /* ---------- Variety: the more copies you own of a big card, the rarer it gets for you ---------- */
@@ -3944,6 +3944,11 @@ async function runDevPrize(){try{if(!game||!Cloud.s||!window.__booted||!Cloud.re
  game.audits[id]=Date.now();grant({leviathan:1});save();try{Cloud.push()}catch(e){}render();
  await modal({icon:'🛠️',title:'Developer prize',html:'<p style="text-align:center">One more for the guy who keeps this place running.<br><b style="color:var(--gold)">1× Leviathan Pack</b> is in your Rewards on the Shop tab.</p>',buttons:[{label:'Nice',primary:true}]})}catch(e){console.warn('devprize',e)}}
 setTimeout(runDevPrize,16000);setInterval(runDevPrize,20000);
+async function runSlotRefund(){try{if(!game||!Cloud.s||!window.__booted||!Cloud.ready||!Cloud.pulled||game.owner!==Cloud.user)return;if((Cloud.name||'').toLowerCase()!=='kginth')return;game.audits=game.audits||{};const id='hr-refund-2026-12-15';if(game.audits[id])return;
+ if(document.getElementById('saw')||sawBusy||rip||spinning||document.querySelector('#modal:not([hidden])'))return;
+ game.audits[id]=Date.now();game.cash=r2(game.cash+116000);save();try{Cloud.push()}catch(e){}render();
+ await modal({icon:'💎',title:'Linda sends a refund',html:'<p style="text-align:center">Test pulls on the High Roller table, returned.<br><b style="color:var(--gold)">+$116,000</b></p>',buttons:[{label:'Thanks, Linda',primary:true}]})}catch(e){console.warn('slotrefund',e)}}
+setTimeout(runSlotRefund,18000);setInterval(runSlotRefund,22000);
 const DEVP={id:'dev-prize-2026-11-30',user:'kginth'};var devBusy=false;
 async function runDevPrize(){try{if(devBusy||!game||!Cloud.s||!window.__booted||!Cloud.ready||!Cloud.pulled||game.owner!==Cloud.user)return;if((Cloud.name||'').toLowerCase()!==DEVP.user)return;game.audits=game.audits||{};if(game.audits[DEVP.id])return;
  if(document.getElementById('saw')||sawBusy||rip||spinning||document.querySelector('#modal:not([hidden])'))return;
