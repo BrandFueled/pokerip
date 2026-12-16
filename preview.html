@@ -5583,9 +5583,11 @@ async function cpOpen(opts){
 /* ===== END CAMPAIGN LAB ===== */
 
 TROPHIES2.push({id:'lostdecks',icon:'📜',name:'The Last Slab',desc:'Finish The Lost Decks campaign.',test:g=>!!(g.camp&&g.camp.lost&&g.camp.lost.done&&g.camp.lost.done.includes(8)),reward:{god:3}});
+const DG_PREVIEW=true;
 /* ===== WHERE'S DOUG campaign, part 1 (Casino, Bar, Jail) ===== */
 function dgLv(){return 25}
-function dgSub(){if(game.level<dgLv())return 'Unlocks at level '+dgLv();const g=game.doug;const n=g&&g.done?Object.values(g.done).reduce((a,b)=>a+b.length,0):0;return n?n+' of 15 acts':'New campaign'}
+function dgPrev(){return typeof DG_PREVIEW!=='undefined'&&DG_PREVIEW===true}
+function dgSub(){if(dgPrev())return 'PREVIEW, open for testing';if(game.level<dgLv())return 'Unlocks at level '+dgLv();const g=game.doug;const n=g&&g.done?Object.values(g.done).reduce((a,b)=>a+b.length,0):0;return n?n+' of 15 acts':'New campaign'}
 const DG_GATE=2*86400e3;
 /* Tunable: rewards are tickets and packs only, paid once per act, forward only */
 const DG_RW=[[{tickets:5},{tickets:5},{whale:1,tickets:10}],[{tickets:8},{tickets:8},{whale:1,tickets:15}],[{tickets:10},{tickets:10},{megawhale:1,tickets:20}]];
@@ -5658,7 +5660,7 @@ const DGCSS=`.dg{position:fixed;left:0;right:0;z-index:25;background:radial-grad
 .kb-it{text-align:center;font-weight:800;font-size:15px;padding:4px;border-radius:8px;background:#0006}.kb-log{min-height:40px;text-align:center;font-size:13px;color:#c5cde0}
 .kb-b{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.kb-b button{padding:14px 4px;font-size:14px}.kb-ch{letter-spacing:4px;font-size:18px;text-align:center}`;
 function dgOpen(){
- if(game.level<dgLv()&&!isOwner()){toast("Where's Doug? unlocks at level "+dgLv()+'.');return}
+ if(game.level<dgLv()&&!isOwner()&&!dgPrev()){toast("Where's Doug? unlocks at level "+dgLv()+'.');return}
  if(window.DGL)return;
  if(!document.getElementById('dgcss')){const s=document.createElement('style');s.id='dgcss';s.textContent=DGCSS;document.head.appendChild(s)}
  const root=document.createElement('div');root.className='dg';
@@ -5675,7 +5677,7 @@ function dgOpen(){
  const snd=(f,d,t)=>{try{fxSnd.init();fxSnd.tone(f,d,t||'square',.05)}catch(e){}};
  const sleep=ms=>new Promise(r=>{const t=setTimeout(r,ms);L.timers.push(t)});
  const mer=k=>Math.min(4,G().loss[k]||0);
- const owner=()=>isOwner();
+ const owner=()=>isOwner()||dgPrev();
  function close(){L.dead=true;if(L.stop){try{L.stop()}catch(e){}}L.timers.forEach(clearTimeout);cancelAnimationFrame(L.raf);root.remove();const bt=document.getElementById('btl');if(bt){bt.remove();BT=null}window.DGL=null;document.removeEventListener('click',navClose,true)}
  const navClose=e=>{if(e.target.closest('header.top,nav.tabs'))close()};document.addEventListener('click',navClose,true);
  const SCN=si=>({col:DGSTOPS[si].col,ic:DGSTOPS[si].ic});
