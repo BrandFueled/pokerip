@@ -3750,6 +3750,26 @@ async function runV85(){try{if(v85Busy||!game||!Cloud.s||!window.__booted||!Clou
  v85Busy=false}catch(e){v85Busy=false;console.warn('v85',e)}}
 setTimeout(runV85,17000);setInterval(runV85,20000);
 
+var cpFixBusy=false;
+async function runCpFix(){try{if(cpFixBusy||!game||!Cloud.s||!window.__booted||!Cloud.ready||!Cloud.pulled||game.owner!==Cloud.user)return;game.audits=game.audits||{};if(!game.audits[ZW.id])return;
+ if(document.getElementById('saw')||sawBusy||rip||spinning||document.querySelector('#modal:not([hidden])'))return;
+ const nm=(Cloud.name||'').toLowerCase();
+ if(isOwner()&&!game.audits['dev-lev-1220']){cpFixBusy=true;game.audits['dev-lev-1220']=Date.now();grant({leviathan:1});save();await modal({icon:'🐙',title:'Developer hazard pay',html:'<p>One Leviathan Pack, for dealing with all of this. It is waiting in your Shop.</p>',buttons:[{label:'Thanks, me',primary:true,value:1}]});cpFixBusy=false;return}
+ if(game.audits['cp-reset-1220'])return;
+ const l=game.camp&&game.camp.lost;
+ if(!l){game.audits['cp-reset-1220']=Date.now();save();return}
+ const act=l.act||{};const past=(l.done||[]).some(c=>c>=2)||Object.keys(act).some(k=>+k>=2&&(act[k]||[]).length);
+ if(!past){game.audits['cp-reset-1220']=Date.now();save();return}
+ cpFixBusy=true;game.audits['cp-reset-1220']=Date.now();
+ l.act={1:[1,2,3]};l.done=[1];l.max=1;l.at={1:Date.now()};
+ if(l.p2){l.p2.act={};l.p2.done=[];l.p2.at={}}
+ const em=nm==='kyleinsideme';if(em){game.cash=r2(game.cash-250000);game.taxPaid=(game.taxPaid||0)+250000}
+ save();
+ await modal({icon:'🚨',title:em?'A letter from Kyle':'The Lost Decks: reset',html:em?`<p><b>Emily.</b></p><p>You blew through the Lost Decks like the stone tablets owed you money. The campaign is one stop a day. It says so right on the map. Nobody has ever read the map.</p><p>The Collector has been notified. Doug has been notified. Doug is thrilled.</p><p><b>Fine: $250,000</b>, paid to Doug's Retirement Fund (his words: "ha").</p><p>Your rewards stay. Your progress goes back to the start of Stop 2. Come back tomorrow like a normal person.</p>`:`<p>The Lost Decks is one stop a day, but some of you found a way around that. Your rewards are all still yours, but your progress is set back to the start of <b>Stop 2</b>. After this it is one stop per day for everyone.</p><p>The Collector says thanks for the extra visits.</p>`,buttons:[{label:em?'I regret nothing':'Fine',primary:true,value:1}]});
+ cpFixBusy=false}catch(e){cpFixBusy=false;console.warn('cpfix',e)}}
+setTimeout(runCpFix,19000);setInterval(runCpFix,20000);
+
+
 TROPHIES2.push(
  {id:'t2-case-10',icon:'🗄️',name:'Case Collector',desc:'Hold 10 Vault Cases, sealed.',test:g=>(g.cases||[]).length>=10,reward:{kraken:1}},
  {id:'t2-case-all',icon:'🗄️',name:'The Whole Vault',desc:'Hold all 30 Vault Cases at once, sealed.',test:g=>(g.cases||[]).length>=30,reward:{void:2,tickets:500}},
@@ -5287,7 +5307,7 @@ async function cpOpen(opts){
   const st=S.starter?mon(cpKey(S)):null;
   body.innerHTML=`<div class="jr"><h3>Current goal</h3><ul><li>${cc?(cur===1?'Reach the Archive Lab.':cur===2?'Cross the Whispering Forest and open the gate before Rook.':cur===3?'Get the Mountain Lift running again.':cur===4?'Cross the Long Bridge. Pay the toll with your market sense.':cur===5?'Find out where the Collector went from the Watch Tower.':cur===6?'Track the stolen slab cards in Market City.':cur===7?'Meet Vale on Harbor Island and reach the cave.':cur===8?'Enter the Crystal Cave and face the last slab.':'Next: '+cc.t+' (arrives in the next build).'):'The campaign is complete.'}</li></ul><h3>Notes</h3><ul>${l.j.length?l.j.slice().reverse().map(x=>`<li>${esc(x)}</li>`).join(''):'<li>Nothing yet.</li>'}</ul><h3>Trophies</h3><div class="jr-t">${tro}</div><h3>Partner</h3><ul><li>${st?st.n:'Not chosen yet'} · team level ${cpLv(S)+1} · ${S.wins} wins</li></ul></div>`}
  const CAMP_RW={1:{cash:25000,tickets:5},2:{cash:50000,tickets:5},3:{whale:1,tickets:10},4:{whale:1,cash:100000},5:{megawhale:1,tickets:15},6:{megawhale:1,cash:250000},7:{leviathan:1,tickets:25},8:{cthulhu:1,cash:1000000,tickets:50}};
- const GATE={3:3*3600e3,4:3*3600e3,5:3*3600e3,6:3*3600e3,7:3*3600e3,8:8*3600e3};
+ const GATE={2:24*3600e3,3:24*3600e3,4:24*3600e3,5:24*3600e3,6:24*3600e3,7:24*3600e3,8:24*3600e3};
  const rwText=r=>Object.entries(r).map(([k,n])=>k==='cash'?'$'+n.toLocaleString():k==='tickets'?n+' tickets':n+' free '+((TIERS.find(t=>t.id===k)||{}).name||k)).join(', ');
  const payCh=i=>{if(!story)return '';const l=SV();l.paid=l.paid||{};if(l.paid[i]||!CAMP_RW[i])return '';l.paid[i]=Date.now();grant(CAMP_RW[i]);cpSave(S);return rwText(CAMP_RW[i])};
  const fmtT=ms=>{const m=Math.ceil(ms/60000),h=Math.floor(m/60);return h?h+'h '+(m%60)+'m':m+'m'};
@@ -5633,7 +5653,7 @@ async function cpOpen(opts){
  const p2Open=()=>SV().done.includes(8);
  const unl2=i=>i===1||SV2().done.includes(i-1);
  const nextCh2=()=>{const d=SV2().done;for(let i=1;i<=8;i++)if(!d.includes(i))return i;return 9};
- const GATE2=2*3600e3;
+ const GATE2=24*3600e3;
  const gateLeft2=i=>{if(i<2)return 0;const t=SV2().at[i-1];return t?Math.max(0,t+GATE2-Date.now()):0};
  const ACTT2={1:['The Hat Hums','The Ledger Ghost','Echo of the Archive'],2:['Johnny Follows The Money','The Hawk Returns','Echo of the Forest'],3:['The Snow Day That Never Ended','Fast Pass Fraud','Echo of the Summit'],4:['Doug Goes Fishing','The Toll Goes Up','Echo of the Bridge'],5:['The Stones Have Notes','The Lantern Oil Mystery','Echo of the Tower'],6:['Doug\'s Pawn Counter','Price Check','Echo of the Market'],7:['Beach Day, Allegedly','Emily Touches The Ocean','Echo of the Harbor'],8:['The Door Is Humming','Everybody Is Here','The Collector Himself']};
  const CHB2={1:'The Collector\'s hat will not stop humming. It points at the Lab drawers.',2:'The forest is quiet in a suspicious way. Johnny is already there.',3:'Somebody turned the snow back on. The lift operator is not saying who.',4:'The bridge toll went up. Doug is fishing under it.',5:'The tower stones have started taking requests.',6:'Doug opened a branch of his pawn counter. Nobody asked.',7:'The harbor beach is full of tourists and one echo.',8:'The altar. The hat. The slab. Everybody showed up, which is never a good sign.'};
