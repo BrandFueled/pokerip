@@ -1120,8 +1120,8 @@ const TROPHIES=[
 ];
 // XP = dollars spent. XP_AT[level] = XP needed.
 const XP_AT=[0,0,50,150,400,800,1500,2500,4000,6500,10000,15000,22000,32000,45000,65000,90000,120000,160000,210000,275000];
-// Levels 21 to 65: each step costs 15% more than the last (19% more after 30, 12% more after 50), so the top gets brutal.
-(()=>{let step=65000,x=XP_AT[20];for(let l=21;l<=85;l++){step*=l<=30?1.15:l<=50?1.19:1.12;x+=step;XP_AT.push(x<1e6?Math.round(x/5000)*5000:x<5e6?Math.round(x/25000)*25000:Math.round(x/100000)*100000)}})();
+// Levels 86 to 150 grow 6.5% a step. Levels 21 to 65: each step costs 15% more than the last (19% more after 30, 12% more after 50), so the top gets brutal.
+(()=>{let step=65000,x=XP_AT[20];for(let l=21;l<=150;l++){step*=l<=30?1.15:l<=50?1.19:l<=85?1.12:1.065;x+=step;XP_AT.push(x<1e6?Math.round(x/5000)*5000:x<5e6?Math.round(x/25000)*25000:Math.round(x/100000)*100000)}})();
 const MAX_LVL=XP_AT.length-1;
 const LVL_REWARDS={2:{booster:2},3:{slab:1},4:{hit:2,mystery:1},5:{vintage:3},6:{chase:2},7:{first:1},8:{god:1},9:{grail:2},10:{first:2,god:1},11:{slab:2},12:{god:1},13:{first:2},14:{vintage:10},15:{god:2},16:{first:3},17:{god:2},18:{first:4},19:{god:3},20:{god:5,first:5}};
 Object.assign(LVL_REWARDS,{21:{whale:1},22:{whale:1,god:1},23:{whale:2},24:{asc:1},25:{megawhale:1,god:2},26:{whale:2,tickets:5},27:{megawhale:1},28:{megawhale:1,asc:1},29:{whale:3},30:{leviathan:1,myth:1},
@@ -1129,6 +1129,13 @@ Object.assign(LVL_REWARDS,{21:{whale:1},22:{whale:1,god:1},23:{whale:2},24:{asc:
  41:{leviathan:1},42:{asc:3,megawhale:1},43:{leviathan:1,megawhale:2},44:{myth:3},45:{cthulhu:1,asc:5},46:{leviathan:2},47:{myth:4},48:{leviathan:2,megawhale:3},49:{leviathan:2,asc:5},50:{cthulhu:2,myth:5,tickets:25}});
 Object.assign(LVL_REWARDS,{51:{leviathan:2,megawhale:2},52:{asc:5,myth:2},53:{leviathan:2,myth:2},54:{megawhale:4,asc:3},55:{cthulhu:1,leviathan:2,tickets:10},56:{myth:4},57:{leviathan:3},58:{asc:6,megawhale:4},59:{leviathan:3,myth:3},60:{cthulhu:2,myth:5,tickets:25},61:{leviathan:3},62:{asc:6,myth:4},63:{leviathan:3,megawhale:5},64:{myth:6,asc:6},65:{cthulhu:3,myth:8,tickets:50}});
 Object.assign(LVL_REWARDS,{66:{cthulhu:2},67:{cthulhu:2,myth:3},68:{cthulhu:2,tickets:100},69:{cthulhu:3},70:{kraken:1,tickets:100},71:{cthulhu:3,myth:10},72:{cthulhu:4},73:{cthulhu:4,myth:8},74:{kraken:1},75:{void:1,tickets:150},76:{cthulhu:6},77:{kraken:1,myth:10},78:{cthulhu:8},79:{kraken:1,cthulhu:3},80:{void:1,cthulhu:3,tickets:200},81:{kraken:2},82:{void:1,cthulhu:6},83:{kraken:2,cthulhu:3},84:{void:2},85:{void:2,kraken:1,tickets:500}});
+(()=>{const NOM=[['eternal',5e8,6],['titan',1e8,10],['void',2.5e7,12],['kraken',8e6,12]],BONUS={100:{eternal:1,tickets:1500},125:{eternal:3,tickets:4000},150:{eternal:6,titan:6,tickets:10000,cash:1e9}};
+ for(let l=86;l<=MAX_LVL;l++){let b=(XP_AT[l]-XP_AT[l-1])*.12*(l%10===0?1.5:1);const r={};
+  for(const[k,p,cap]of NOM){const n=Math.min(cap,Math.floor(b/p));if(n>0){r[k]=n;b-=n*p}}
+  if(l%5===0)r.tickets=(l-80)*10;
+  if(!Object.keys(r).length)r.kraken=1;
+  for(const[k,n]of Object.entries(BONUS[l]||{}))r[k]=(r[k]||0)+n;
+  LVL_REWARDS[l]=r}})();
 const UNLOCKS={10:'Evolution Pack',19:'Leviathan',25:'Cthulhu Pack',30:'Mythic wheel',3:'Slab Pack',4:'Mystery Pack',14:'Whale Packs',16:'Ascended reel',17:'Mega Whale',5:'Vintage Pack',7:'1st Edition Pack',8:'God Tier spins'};
 const GLOW={1:'#8fa2ba',2:'#57d6d0',3:'#a983ff',4:'#f5c451',5:'#ff5fd2'};
 const RAINBOW=['#ff5fd2','#ffd36b','#6bffd8','#6bb5ff','#ffffff','#a983ff'], GOLDS=['#f5c451','#fff3c4','#ffb347','#ffffff'];
@@ -1718,7 +1725,7 @@ function normalize(d){if(d.xp==null)d.xp=r2((d.spent||0)+(d.grabSpent||0));if(d.
  if(!d.best){let b=null;for(const c of[...d.owned,...d.history.flatMap(h=>h.cards)])if(!b||c.value>b.value)b=c;d.best=b?{value:b.value,name:fullName(b)}:{value:0,name:''}}
  return d}
 function load(){const d=LS.get(SAVE_KEY);if(d&&(d.v===3||d.v===4)&&typeof d.cash==='number')return normalize(d);return fresh()}
-function save(){if(window.__booted){for(const f of[mgMilestones,favMilestones,cstatsUpdate,prestigeScan,eeveeBadgeCheck,eeveeDoneCheck,weekTick,artistCheck,champCheck,fileCheck,genCheck,bvRefresh])try{f()}catch(e){console.warn(e)}}levelCheck();milestoneCheck();trophy2Check();game.showcase=vaultCards().sort((a,b)=>b.value-a.value).map(c=>({name:c.name,value:c.value,img:c.img,grade:c.grade,first:!!c.first,setName:c.setName,slab:!!c.slab}));game.history.length=Math.min(game.history.length,150);game.savedAt=Date.now();
+function save(){if(window.__booted){for(const f of[wtMilestones,trunkMilestones,mgMilestones,favMilestones,cstatsUpdate,prestigeScan,eeveeBadgeCheck,eeveeDoneCheck,weekTick,artistCheck,champCheck,fileCheck,genCheck,bvRefresh])try{f()}catch(e){console.warn(e)}}levelCheck();milestoneCheck();trophy2Check();game.showcase=vaultCards().sort((a,b)=>b.value-a.value).map(c=>({name:c.name,value:c.value,img:c.img,grade:c.grade,first:!!c.first,setName:c.setName,slab:!!c.slab}));game.history.length=Math.min(game.history.length,150);game.savedAt=Date.now();
  if(!LS.set(SAVE_KEY,game)){game.history.length=Math.min(game.history.length,40);pruneSetCache();LS.set(SAVE_KEY,game)}Cloud.queue();render()}
 const boxDef=id=>SEALED.find(b=>b.id===id);
 const boxValue=b=>{const d=boxDef(b.box);if(!d)return 0;const days=(Date.now()-b.at)/864e5;return r2(Math.min(b.cost*BOX_CAP,b.cost*Math.pow(1+d.rate,days)))};
@@ -1979,7 +1986,7 @@ function slabOf(c,g,raw,first){const x=inst(c);x.slab=true;x.grade=g;x.raw=r2(ra
 function generate(t,pool){const used=new Set(),out=[],take=c=>{used.add(c.name);const x=inst(c);out.push(x);return x};
  if(t.kind==='eevee')return generateEevee(t,pool);
  if(t.kind==='mystery'){out.push(kyleRoll()?KYLE_CARD():mysteryPull());return out}
- if(t.kind==='whale'){const gp=t.pool==='mega'?whalePoolM():whalePool();whaleMode=true;try{for(let i=0;i<t.n;i++){const x={...bandPick(gp,t.bands,used)};used.add(x.name);if(t.black&&Math.random()<t.black*etbBlackMult())blackify(x);out.push(x)}if(!simMode||retSim)whaleAssist(t,out)}finally{whaleMode=false}if(!simMode)noteWhale(out);return out}
+ if(t.kind==='whale'){const gp=poolFor(t);whaleMode=true;try{for(let i=0;i<t.n;i++){const x={...bandPick(gp,t.bands,used)};used.add(x.name);if(t.black&&Math.random()<t.black*etbBlackMult())blackify(x);out.push(x)}if(!simMode||retSim)whaleAssist(t,out)}finally{whaleMode=false}if(!simMode)noteWhale(out);return out}
  if(t.kind==='evo'){const L=pick(evoLines());for(const st of L.stages)out.push(slabOf(pick(st),10,0,false));out.forEach((x,i)=>{const src=L.stages[i].find(c=>c.id===x.id)||x;x.raw=src.value;x.value=r2(src.value*GRADE_MULT[eraOf(x)][10])});return out}
  if(t.id==='booster'&&Math.random()<GOD_ODDS){for(let i=0;i<5;i++)take(bandPick(pool,GOD_BANDS,used));out.god=true;return out}
  if(t.kind==='pack'){const cap=t.first?8:t.vintage?3:1.5;for(let i=0;i<t.bulk;i++)take(kyleRoll()?KYLE_CARD():pickBulk(pool,used,cap));for(const s of t.slots){const x=take(bandPick(pool,SLOTS[s],used));if(t.slabRare&&Math.random()<t.slabRare)gradeIt(x,t.vintage?VINT_GRADES:PACK_GRADES)}}
@@ -2015,7 +2022,7 @@ function chainMean(gp,t,ref,N=5000){const S=bandSampler(gp,t.bands,t.black),fl=r
   const pity=streak>=PITY_N;lift(fl);if(pity)lift(ref*PITY_G);
   const sm=sum(cs);tot+=sm;streak=pity?0:(sm<ref*PITY_WEAK?streak+1:0)}
  return tot/N}
-function whaleAssist(t,out){if(!WT.has(t.id)||!t.ref||!out.length)return;const gp=t.pool==='mega'?whalePoolM():whalePool(),ref=t.ref,fl=ref*(t.id==='cthulhu'||t.solo?.2:FLOOR_F),st=t.id==='cthulhu'||t.solo?0:pityGet(t.id),lo=()=>out.reduce((m,c,i)=>c.value<out[m].value?i:m,0);
+function whaleAssist(t,out){if(!WT.has(t.id)||!t.ref||!out.length)return;const gp=poolFor(t),ref=t.ref,fl=ref*(t.id==='cthulhu'||t.solo?.2:FLOOR_F),st=t.id==='cthulhu'||t.solo?0:pityGet(t.id),lo=()=>out.reduce((m,c,i)=>c.value<out[m].value?i:m,0);
  const rep=(j,min)=>{const x={...bandPick(gp,truncBands(t.bands,min),new Set(out.map(c=>c.name)))};if(t.black&&Math.random()<t.black*etbBlackMult())blackify(x);if(x.value>out[j].value)out[j]=x;return x.value>0};
  const lift=g=>{for(let k=0;k<out.length;k++){const sm=sum(out.map(c=>c.value));if(sm>=g)break;const j=lo();rep(j,out[j].value+(g-sm)/(out.length-k))}};
  const pity=st>=PITY_N;lift(fl);if(pity){const b4=sum(out.map(c=>c.value));lift(ref*PITY_G);if(sum(out.map(c=>c.value))>b4)out.pity=true}
@@ -2034,7 +2041,7 @@ function calibrate(){simMode=true;const R=Math.random,pity0=typeof game!=='undef
 // Prices a one-pick tier by actually rolling it (picks, thin-band mixing, Black Label, floor and pity), so the price matches what it really pays.
 function exactMean(t,gp,N){let tot=0;for(let i=0;i<N;i++)tot+=sum(generate(t,[]).map(c=>c.value));return tot/N}
 function calibrate0(){if(!catalog.ready)return;cached('cal',()=>{let gp=whalePool();if(gp.length<50)return 0;
- for(const t of TIERS)if(t.kind==='whale'){gp=t.pool==='mega'?whalePoolM():whalePool();let ev;if(t.id==='cthulhu'||t.solo){retSim=false;t.ref=0;ev=exactMean(t,gp,700)/t.n;const ref=ev*t.n;t.ref=ref;retSim=true;let m=0;try{m=exactMean(t,gp,900)}finally{retSim=false}t.price=nice((m>0?m:ref)/(t.ret||RETURN_WHALE),t.step||50000,t.pmin||1000000);continue}if(t.black>=1)ev=bandEV(gp,t.bands,x=>(x.raw||x.value)*GRADE_MULT[eraOf(x)][10]*BLACK_MULT);else if(t.black){let v=0;const N=240;for(let i=0;i<N;i++){const used=new Set();for(let k=0;k<t.n;k++){const x={...bandPick(gp,t.bands,used)};used.add(x.name);if(Math.random()<t.black)blackify(x);v+=x.value}}ev=v/N/t.n}else ev=bandEV(gp,t.bands);{const ref=ev*t.n;let pr=ref;if(WT.has(t.id)){t.ref=ref;try{const m=chainMean(gp,t,ref);if(m>0)pr=m}catch(e){console.warn('chain',e)}}t.price=nice(pr/(t.ret||RETURN_WHALE),t.step||(t.id==='cthulhu'?50000:t.id==='leviathan'?10000:t.id==='megawhale'?2500:500),t.pmin||(t.id==='cthulhu'?1000000:t.id==='leviathan'?100000:t.id==='megawhale'?15000:3000))}}
+ for(const t of TIERS)if(t.kind==='whale'){gp=poolFor(t);let ev;if(t.id==='cthulhu'||t.solo){retSim=false;t.ref=0;ev=exactMean(t,gp,700)/t.n;const ref=ev*t.n;t.ref=ref;retSim=true;let m=0;try{m=exactMean(t,gp,900)}finally{retSim=false}t.price=nice((m>0?m:ref)/(t.ret||RETURN_WHALE),t.step||50000,t.pmin||1000000);continue}if(t.black>=1)ev=bandEV(gp,t.bands,x=>(x.raw||x.value)*GRADE_MULT[eraOf(x)][10]*BLACK_MULT);else if(t.black){let v=0;const N=240;for(let i=0;i<N;i++){const used=new Set();for(let k=0;k<t.n;k++){const x={...bandPick(gp,t.bands,used)};used.add(x.name);if(Math.random()<t.black)blackify(x);v+=x.value}}ev=v/N/t.n}else ev=bandEV(gp,t.bands);{const ref=ev*t.n;let pr=ref;if(WT.has(t.id)){t.ref=ref;try{const m=chainMean(gp,t,ref);if(m>0)pr=m}catch(e){console.warn('chain',e)}}t.price=nice(pr/(t.ret||RETURN_WHALE),t.step||(t.id==='cthulhu'?50000:t.id==='leviathan'?10000:t.id==='megawhale'?2500:500),t.pmin||(t.id==='cthulhu'?1000000:t.id==='leviathan'?100000:t.id==='megawhale'?15000:3000))}}
  gp=whalePool();
  {const L=evoLines(),et=tierById('evo');if(L.length&&et){const ev=sum(L.map(l=>sum(l.stages.map(st=>sum(st.map(c=>c.value*GRADE_MULT[eraOf(c)][10]))/st.length))))/L.length;et.price=nice(ev/.92,50,100)}}
  const crate=SEALED.find(d=>d.id==='crate'),wt=tierById('whale');if(crate&&wt)crate.price=wt.price*9;
@@ -2082,10 +2089,10 @@ function tuneWhale(t,gp){const w0=(t.bands0||(t.bands0=t.bands.map(b=>b.slice())
 function safeCard(c){if(!c)return false;if(c.vault)return true;const bs=(typeof game!=='undefined'&&game.binders)||[];for(const b of bs)if(b.uids&&b.uids.includes(c.uid))return true;const gb=(typeof game!=='undefined'&&game.genB);if(gb)for(const k in gb){const sl=gb[k];for(const d in sl)if(sl[d]===c.uid)return true}return false}
 
 /* ---------- image helpers ---------- */
-function imgTag(c,hi=false,eager=false){if(c&&c.fav)return favFace(c);if(c&&c.mg)return mgFace(c);const lo=c.img||'';return `<img src="${esc(hi?large(lo):lo)}" data-lo="${esc(lo)}" alt="${esc(c.name)}" ${eager?'':'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" draggable="false" onerror="imgFail(this)">`}
+function imgTag(c,hi=false,eager=false){if(c&&(c.wt||c.wd))return wtFace(c);if(c&&c.fav)return favFace(c);if(c&&c.mg)return mgFace(c);const lo=c.img||'';return `<img src="${esc(hi?large(lo):lo)}" data-lo="${esc(lo)}" alt="${esc(c.name)}" ${eager?'':'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" draggable="false" onerror="imgFail(this)">`}
 window.imgFail=function(img){const lo=img.dataset.lo;if(lo&&img.getAttribute('src')!==lo){img.src=lo;return}const d=document.createElement('div');d.className='img-missing';d.innerHTML=`<div>${esc(img.alt||'Pokémon card')}<span>ARTWORK UNAVAILABLE</span></div>`;img.replaceWith(d)};
 const certNo=c=>{let h=7;for(const ch of String(c.uid||c.id||c.name))h=(h*31+ch.charCodeAt(0))>>>0;return String(10000000+h%89999999)};
-const slabHTML=(c,hi)=>`<div class="slab g${c.grade}${c.black?' bl':''}"><div class="slab-label"><span>${c.leader?'GYM LEADER EDITION':c.mg?'MASTER GRAIL':c.fav?esc(c.favLabel||'COLLECTOR'):'POKÉ RIP GRADED'}</span><b>${c.grade}</b><small>${esc(c.name)}${c.first?' · 1st Ed':''}</small><em>${gradeName(c)} · #${certNo(c)}</em></div><div class="slab-win">${imgTag(c,hi,true)}</div><div class="slab-foot"><i></i><span>AUTHENTIC · ${esc((c.setName||'').toUpperCase())}</span></div></div>`;
+const slabHTML=(c,hi)=>`<div class="slab g${c.grade}${c.black?' bl':''}"><div class="slab-label"><span>${c.leader?'GYM LEADER EDITION':c.wt?'WORLD TOUR':c.wd?'WONDERS OF THE WORLD':c.mg?'MASTER GRAIL':c.fav?esc(c.favLabel||'COLLECTOR'):'POKÉ RIP GRADED'}</span><b>${c.grade}</b><small>${esc(c.name)}${c.first?' · 1st Ed':''}</small><em>${gradeName(c)} · #${certNo(c)}</em></div><div class="slab-win">${imgTag(c,hi,true)}</div><div class="slab-foot"><i></i><span>AUTHENTIC · ${esc((c.setName||'').toUpperCase())}</span></div></div>`;
 const CARD_BACK='single.webp';
 const BACK=`<div class="cardback img"><img src="${CARD_BACK}" alt="" draggable="false" onerror="this.remove()"></div>`;
 (()=>{const i=new Image();i.src=CARD_BACK})();
@@ -3176,7 +3183,7 @@ TROPHIES2.push(
 function goalsHTML(){const done=Object.keys(game.sets||{}).filter(g=>game.sets[g].done).length,pr=Object.keys(game.prestiged||{}).length,s=game.streak||{n:0};
  const artDone=Object.keys(game.artistTiers||{}).length,bl=(wallData||[]).length||game.owned.filter(c=>c.black).length;
  const tile=(a,ic,t,sub)=>`<button class="goal" data-action="${a}"><span>${ic}</span><b>${t}</b><small>${sub}</small></button>`;
- return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-sets','📚','Sets complete',setsSub())}${tile('goal-chase','🎯','Chase sets',`${chaseCount()} / ${CHASE.length}`)}${tile('goal-bv','🗳️','Binder of the Week',bvEntered()?'Entered':'Vote now')}${isKyle()?tile('goal-diag','🛠️','Diagnostics','Speed check'):''}${tile('goal-lost','📜','The Lost Decks',game.level>=40?'New campaign':'Unlocks at level 40')}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-income','💰','Collection Income',incSub())}${tile('goal-show','🧩','Single Binder',showSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${game.level>=40?tile('goal-case','🗄️','Vault Cases',`${caseList().length} / ${CASES.length} held`):''}${tile('goal-mg','🏆','Master Grails',`${mgHeld()} / 151`)}${tile('goal-ash','🧢',"Ash's Collection",`${favHeld('a')} / 151${(game.ashPages||0)?` · 📜 ${game.ashPages}`:''}`)}${tile('goal-fav','🏷️',"Collector's Cabinet",`${favHeld('t')+favHeld('a')} / ${FAVS.length} owned`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
+ return `<div class="goals">${tile('goal-prestige','⭐','Prestige',`${pr} / ${done} sets`)}${tile('goal-sets','📚','Sets complete',setsSub())}${tile('goal-chase','🎯','Chase sets',`${chaseCount()} / ${CHASE.length}`)}${tile('goal-bv','🗳️','Binder of the Week',bvEntered()?'Entered':'Vote now')}${isKyle()?tile('goal-diag','🛠️','Diagnostics','Speed check'):''}${tile('goal-lost','📜','The Lost Decks',game.level>=40?'New campaign':'Unlocks at level 40')}${tile('goal-artists','🎨','Artists',`${artDone} rewards`)}${tile('goal-wall','🖤','Black Label Wall',`${bl} in the game`)}${tile('goal-gary',dougImg(30),'Doug',esc(garyName()))}${tile('eh-open','🐾','Eevee House',eeveeReady()?esc(eeveeMood()[1]+' Pet, rip, Dex'):'Eevee fans only')}${tile('goal-patience','🧘','Patience',patSub())}${tile('goal-income','💰','Collection Income',incSub())}${tile('goal-show','🧩','Single Binder',showSub())}${tile('goal-streak','🔥','Streak',`${s.n||0} day${(s.n||0)===1?'':'s'}`)}${tile('goal-champs','🏆','Set Champions',`${Object.keys(game.champs||{}).length} earned`)}${tile('goal-gyms','🏟️','Kanto Gyms',`${Object.values(game.ladder||{}).filter(l=>l.done).length} / 8 cleared · ${Object.keys(game.gymDef||{}).length} held`)}${tile('goal-sealed','📦','Sealed Vault',`${(game.shelf||[]).length} on your shelf`)}${tile('goal-etb','🎁','ETB Shop',`${etbHeld()} / ${ETBS.length} held`)}${game.level>=40?tile('goal-case','🗄️','Vault Cases',`${caseList().length} / ${CASES.length} held`):''}${game.level>=60?tile('goal-passport','🛂','World Passport',`${wtHeld()+wdHeld()} / ${WCARDS.length}`):''}${game.level>=60?tile('goal-trunk','🧳','Souvenir Trunks',`${trunkList().length} / ${TRUNKS.length} held`):''}${tile('goal-mg','🏆','Master Grails',`${mgHeld()} / 151`)}${tile('goal-ash','🧢',"Ash's Collection",`${favHeld('a')} / 151${(game.ashPages||0)?` · 📜 ${game.ashPages}`:''}`)}${tile('goal-fav','🏷️',"Collector's Cabinet",`${favHeld('t')+favHeld('a')} / ${FAVS.length} owned`)}${tile('goal-charity','💝',"Doug's Charity",`${(game.goodwill||0).toFixed(1)}% goodwill`)}</div>`}
 function refreshGoals(){const el=$('#prestigeBox');if(el&&currentView==='collect'&&!collectSet)el.innerHTML=goalsHTML()}
 function prestigeModal(){const h=prestigeHTML();modal({icon:'⭐',title:'Prestige',html:h?`<div class="goalscroll">${h.replace(/<div class="section-head">.*?<\/div>/,'')}</div>`:'<p>Finish a master set first. Then come back and own every card in it as a 9 or 10 slab.</p>',buttons:[{label:'Close',primary:true}]})}
 function wallModal(){const box=document.createElement('div');box.id='wallBox';document.body.appendChild(box);renderWall();const html=box.innerHTML.replace(/<div class="section-head">.*?<\/div>/,'');box.remove();modal({icon:'🖤',title:'Black Label Wall',html:`<div class="goalscroll">${html}</div>`,buttons:[{label:'Close',primary:true}]});if(Cloud.on)loadWall().then(()=>{})}
@@ -3699,7 +3706,7 @@ const REROLL_COST=400;
 const rerollUsed=()=>game.reDay===today()||game.etbRe===today()||game.favRe===today();
 const rerollBtn=w=>{const used=rerollUsed();return `<div style="text-align:center;margin:6px 0"><button class="smallbtn" data-m-value="reroll:${w}" ${used?'disabled':''} style="color:var(--gold)">${used?'🔄 Reroll used today':'🔄 Reroll shelf · '+REROLL_COST+' 🎟'}</button><div class="muted" style="font-size:11px;margin-top:2px">One reroll a day, for either shelf.</div></div>`};
 function rerollShelf(w){if(rerollUsed()){toast('One reroll a day. Come back tomorrow.',2500);return}if(game.tickets<REROLL_COST){toast(`You need ${REROLL_COST} 🎟 to reroll.`,2500);return}
- game.tickets-=REROLL_COST;game.reDay=today();if(w==='etb')game.etbShift=(game.etbShift||0)+1;else game.favShift=(game.favShift||0)+1;save();render();toast('🔄 New shelf.',2000)}
+ game.tickets-=REROLL_COST;game.reDay=today();if(w==='etb')game.etbShift=(game.etbShift||0)+1;else if(w==='trunk')game.trunkShift=(game.trunkShift||0)+1;else game.favShift=(game.favShift||0)+1;save();render();toast('🔄 New shelf.',2000)}
 const SECRET_ETB=['secret',"Doug's Secret Stash",2000000,4];
 async function secretEtbOpen(){const S=game.secretEtb;if(!S||S.opened||rip||spinning)return;
  const ok=await modal({icon:'🎁',title:"Open Doug's Secret Stash?",html:`<p style="text-align:center;font-size:42px;margin:6px 0">🎁</p><p>$500,000 comes out first. Then 9 graded pulls and a promo from the top shelf, with a real chance at a <b>Black Label</b>. There is only one, and only you get it.</p>`,buttons:[{label:'Not yet',value:false},{label:'Open it',primary:true,value:true}]});if(!ok||S.opened)return;
@@ -3709,7 +3716,7 @@ async function secretEtbOpen(){const S=game.secretEtb;if(!S||S.opened||rip||spin
  await etbShow(SECRET_ETB,cards,r.jack,500000)}
 function etbPeriod(){return Math.max(0,Math.floor((Date.now()-ETB_LAUNCH)/(ETB_HOURS*36e5)))}
 function etbShelf(per=etbPeriod()){per+=(game.etbShift||0)*5;const per_cycle=Math.ceil(ETBS.length/ETB_SHELF),cyc=Math.floor(per/per_cycle),k=per%per_cycle;
- const idx=ETBS.map((_,i)=>i).sort((a,b)=>hashStr(cyc+':'+a)-hashStr(cyc+':'+b));return idx.slice(k*ETB_SHELF,k*ETB_SHELF+ETB_SHELF).map(i=>ETBS[i])}
+ const idx=ETBS.map((_,i)=>i).sort((a,b)=>hashStr(cyc+':'+a)-hashStr(cyc+':'+b));const a=idx.slice(k*ETB_SHELF,k*ETB_SHELF+ETB_SHELF);for(let j=0;a.length<ETB_SHELF&&j<idx.length;j++)if(!a.includes(idx[j]))a.push(idx[j]);return a.map(i=>ETBS[i])}
 const etbNext=()=>new Date(ETB_LAUNCH+(etbPeriod()+1)*ETB_HOURS*36e5);
 function etbImg(e,cls=''){return `<img ${cls?`class="${cls}" `:''}src="etb/${encodeURIComponent(e[0])}.webp" alt="" loading="lazy" onerror="this.outerHTML='<div class=etbph>🎁</div>'">`}
 function etbMilestonesOld(){if(!game.etbClaims)game.etbClaims={};const n=etbHeld();for(const[m,r]of ETB_MILES){const k='m'+m;if(n>=m&&!game.etbClaims[k]){game.etbClaims[k]=Date.now();game.cash=r2(game.cash+r);ashPage('ETB');note({icon:'🎁',fx:m===ETBS.length?5:3,title:m===ETBS.length?'EVERY ETB. ALL OF THEM.':`${m} Elite Trainer Boxes`,html:`${m===ETBS.length?'You hold the complete set, closed. ':'Doug is impressed. '}<b style="color:var(--gold)">+${money(r)}</b>`,buttons:[{label:'Nice',primary:true}]})}}}
@@ -3785,6 +3792,9 @@ async function runCpFix(){try{if(cpFixBusy||!game||!Cloud.s||!window.__booted||!
  if(document.getElementById('saw')||sawBusy||rip||spinning||document.querySelector('#modal:not([hidden])'))return;
  const nm=(Cloud.name||'').toLowerCase();
  if(isOwner()&&!game.audits['dev-lev-1220']){cpFixBusy=true;game.audits['dev-lev-1220']=Date.now();grant({leviathan:1});save();await modal({icon:'🐙',title:'Developer hazard pay',html:'<p>One Leviathan Pack, for dealing with all of this. It is waiting in your Shop.</p>',buttons:[{label:'Thanks, me',primary:true,value:1}]});cpFixBusy=false;return}
+ if(!game.audits['cp-p2-1223']&&(game.level||1)>=50){cpFixBusy=true;const t0=Date.now();game.audits['cp-p2-1223']=t0;game.audits['cp-reset-1220']=game.audits['cp-reset-1220']||t0;game.camp=game.camp||{};const lp=game.camp.lost=game.camp.lost||{};
+  lp.act=lp.act||{};lp.at=lp.at||{};lp.done=[1,2,3,4,5,6,7,8];lp.max=8;for(let i=1;i<=8;i++){lp.act[i]=[1,2,3];lp.at[i]=lp.at[i]&&lp.at[i]<t0-864e5?lp.at[i]:t0-3*864e5}
+  save();await modal({icon:'🎩',title:'The Lost Decks: Part 2 is open',html:'<p>Kyle heard you. Replaying Part 1 one stop a day was no way to treat a collector.</p><p>Anyone level 50 or higher now starts on <b>Part 2</b>. Everything you already earned in Part 1 is still yours.</p><p>The Collector says the hat is humming again.</p>',buttons:[{label:'To Part 2',primary:true,value:1}]});cpFixBusy=false;return}
  if(game.audits['cp-reset-1220'])return;
  const l=game.camp&&game.camp.lost;
  if(!l){game.audits['cp-reset-1220']=Date.now();save();return}
@@ -5317,12 +5327,12 @@ async function cpOpen(opts){
     {t:'His last message reached his apprentice. That is you, '+PN()+'.'}],scene('bg_lab',null,null))}
   if(!L.dead)mapScreen()}
  function mapScreen(){
-  setScreen('The Lost Decks',false);musStart();const l=SV(),cur=P2?nextCh2():nextCh();
-  const st=i=>P2?(SV2().done.includes(i)?'done':unl2(i)?'cur':'lock'):(l.done.includes(i)?'done':unl(i)?'cur':'lock');
+  setScreen('The Lost Decks',false);musStart();const l=SV(),cur=P3?nextCh3():P2?nextCh2():nextCh();
+  const st=i=>P3?(SV3().done.includes(i)?'done':unl3(i)?'cur':'lock'):P2?(SV2().done.includes(i)?'done':unl2(i)?'cur':'lock'):(l.done.includes(i)?'done':unl(i)?'cur':'lock');
   const nodes=CHS.map((c,i)=>{const s=st(i+1);const k=s==='done'?`n_${c.k}_done`:s==='cur'?`n_${c.k}`:`n_${c.k}_lock`;return `<button class="ln ${s}" data-m="ch" data-i="${i+1}" style="left:${c.x*100}%;top:${c.y*100}%">${cpaImg(k)}<i>${i+1}</i></button>`}).join('');
   const cc=CHS[cur-1];const mk=cc?`<img class="lm-mk" src="${cpaU('marker')}" style="left:${cc.x*100}%;top:${cc.y*100}%" alt="">`:'';
-  body.innerHTML=`<div class="lm-bar"><button class="cl-btn" data-m="journal">📖 Journal</button><button class="cl-btn" data-m="mus" style="margin-left:6px">${MUS.on?'🔊':'🔇'}</button><button class="cl-btn" data-m="dex" data-i="${cur>8?8:cur}" style="margin-left:6px">📕 ${dexCount()}/151</button>${p2Open()?`<button class="cl-btn" data-m="part" style="margin-left:6px;color:#ffd24a">${P2?'Part 1':'⭐ Part 2'}</button>`:''}<small>${P2?'PART 2 · ':''}${cur>8?'Every stop cleared.':`Next: ${cc.t}`}</small></div><div class="lm" style="${P2?'filter:hue-rotate(150deg) saturate(1.25) brightness(.9)':''}">${cpaImg('map','lm-map')}${nodes}${mk}</div><p style="color:#7f90ab;font-size:11px;text-align:center;margin:6px 0">Every act pays out once. Replays pay nothing.</p>`}
- function chCard(i){if(P2)return chCard2(i);
+  body.innerHTML=`<div class="lm-bar"><button class="cl-btn" data-m="journal">📖 Journal</button><button class="cl-btn" data-m="mus" style="margin-left:6px">${MUS.on?'🔊':'🔇'}</button><button class="cl-btn" data-m="dex" data-i="${cur>8?8:cur}" style="margin-left:6px">📕 ${dexCount()}/151</button>${p2Open()?`<button class="cl-btn" data-m="part" style="margin-left:6px;color:#ffd24a">${P2?'Part 1':'⭐ Part 2'}</button>`:''}${p3Open()?`<button class="cl-btn" data-m="part3" style="margin-left:6px;color:#ffb347">${P3?'Part 1':'🌍 Part 3'}</button>`:''}<small>${P3?'PART 3 · ':P2?'PART 2 · ':''}${cur>8?'Every stop cleared.':`Next: ${(P3?CHS3[cur-1]:cc).t}`}</small></div><div class="lm" style="${P3?'filter:hue-rotate(300deg) saturate(1.35) brightness(.95)':P2?'filter:hue-rotate(150deg) saturate(1.25) brightness(.9)':''}">${cpaImg('map','lm-map')}${nodes}${mk}</div><p style="color:#7f90ab;font-size:11px;text-align:center;margin:6px 0">Every act pays out once. Replays pay nothing.</p>`}
+ function chCard(i){if(P3)return chCard3(i);if(P2)return chCard2(i);
   const c=CHS[i-1],l=SV(),a=l.act[i]||[],can=unl(i);
   let body2;
   if(!can)body2=`<button class="cl-btn" disabled>Locked: finish stop ${i-1}</button>`;
@@ -5341,7 +5351,7 @@ async function cpOpen(opts){
  const rwText=r=>Object.entries(r).map(([k,n])=>k==='cash'?'$'+n.toLocaleString():k==='tickets'?n+' tickets':n+' free '+((TIERS.find(t=>t.id===k)||{}).name||k)).join(', ');
  const payCh=i=>{if(!story)return '';const l=SV();l.paid=l.paid||{};if(l.paid[i]||!CAMP_RW[i])return '';l.paid[i]=Date.now();grant(CAMP_RW[i]);cpSave(S);return rwText(CAMP_RW[i])};
  const fmtT=ms=>{const m=Math.ceil(ms/60000),h=Math.floor(m/60);return h?h+'h '+(m%60)+'m':m+'m'};
- const gateLeft=i=>{if(P2)return gateLeft2(i);if(!story||!GATE[i]||i<=(SV().max||1))return 0;const l=SV(),t=l.at&&l.at[i-1];return t?Math.max(0,t+GATE[i]-Date.now()):0};
+ const gateLeft=i=>{if(P3)return gateLeft3(i);if(P2)return gateLeft2(i);if(!story||!GATE[i]||i<=(SV().max||1))return 0;const l=SV(),t=l.at&&l.at[i-1];return t?Math.max(0,t+GATE[i]-Date.now()):0};
  const MUS={on:(()=>{try{return localStorage.getItem('pokerip-cp-music')!=='0'}catch(e){return true}})(),ctx:null,iv:null,step:0,next:0,g:null};
  const MLEAD=[0,3,7,3,0,3,7,12,10,7,3,7,5,3,0,null,-2,0,3,0,-2,0,3,7,5,3,0,3,7,null,null,null],MBASS=[-24,-24,-28,-26];
  const mf=n=>440*Math.pow(2,n/12);
@@ -5354,7 +5364,7 @@ async function cpOpen(opts){
   await modal({icon:'🏆',title:'Trophy: '+TRO_NAMES[k],html:`<div style="text-align:center"><img src="${cpaU('tro_'+k)}" style="width:150px;filter:drop-shadow(0 0 14px #ffd24a99)" alt="">${rw?`<p style="margin:8px 0 2px"><b>Reward:</b> ${rw}</p><p style="color:#9fb0c8;font-size:12px;margin:0">Free packs wait in your Shop.</p>`:'<p>Saved in your Journal.</p>'}</div>`,buttons:[{label:'Continue',primary:true,value:1}]})}
  const note=t=>{const l=SV();if(!l.j.includes(t)){l.j.push(t);cpSave(S)}};
  const ACT_RW=(i,p)=>p<3?{cash:20000*i,tickets:2+i}:null;
- async function actDone(i,p){if(P2)return actDone2(i,p);const l=SV();const a=l.act[i]=l.act[i]||[];const first=!a.includes(p);if(first)a.push(p);let rw='';
+ async function actDone(i,p){if(P3)return actDone3(i,p);if(P2)return actDone2(i,p);const l=SV();const a=l.act[i]=l.act[i]||[];const first=!a.includes(p);if(first)a.push(p);let rw='';
   if(first&&story){const key='a'+i+'_'+p,r=ACT_RW(i,p);if(r&&!l.paid[key]){l.paid[key]=Date.now();grant(r);rw=rwText(r)}}
   const full=a.length>=3&&!l.done.includes(i);if(full){l.done.push(i);l.at[i]=Date.now()}
   cpSave(S);const k=CHS[i-1].k;
@@ -5603,7 +5613,7 @@ async function cpOpen(opts){
   await actDone(8,3);if(L.dead)return;
   if(!SV().t.includes('mewtwo'))await trophyPop('mewtwo');if(L.dead)return;
   await modal({icon:'📜',title:'The Lost Decks',html:'<p>That is the end of the test campaign. Thanks for playing.</p>',buttons:[{label:'Continue',primary:true,value:1}]})}
- async function runCh(i,p){musStop();try{await (P2?ACTS2:ACTS)[i][(p||1)-1]()}catch(e){if(e!=='abort')console.error(e)}if(!L.dead)mapScreen()}
+ async function runCh(i,p){musStop();try{await (P3?ACTS3:P2?ACTS2:ACTS)[i][(p||1)-1]()}catch(e){if(e!=='abort')console.error(e)}if(!L.dead)mapScreen()}
  /* ===== END story shell ===== */
 
  /* ===== ACTS + DEX ===== */
@@ -5678,7 +5688,7 @@ async function cpOpen(opts){
  const ACTS={1:[ch1,()=>runAct(1,2),()=>runAct(1,3)],2:[ch2,()=>runAct(2,2),()=>runAct(2,3)],3:[ch3,()=>runAct(3,2),()=>runAct(3,3)],4:[ch4,()=>runAct(4,2),()=>runAct(4,3)],5:[ch5,()=>runAct(5,2),()=>runAct(5,3)],6:[ch6,()=>runAct(6,2),()=>runAct(6,3)],7:[ch7,()=>runAct(7,2),()=>runAct(7,3)],8:[()=>runAct(8,1),()=>runAct(8,2),ch8fin]};
  /* ===== END ACTS ===== */
  /* ===== THE LOST DECKS: PART 2 ===== */
- let P2=false;
+ let P2=false,P3=false;
  const SV2=()=>{const l=SV();l.p2=l.p2||{act:{},done:[],paid:{},at:{}};l.p2.paid=l.p2.paid||{};l.p2.at=l.p2.at||{};l.p2.act=l.p2.act||{};l.p2.done=l.p2.done||[];return l.p2};
  const p2Open=()=>SV().done.includes(8);
  const unl2=i=>i===1||SV2().done.includes(i-1);
@@ -5737,7 +5747,7 @@ async function cpOpen(opts){
   else{const rows=[1,2,3].map(p=>{const dn=a.includes(p),ok=!dn&&(p===1||a.includes(p-1));return `<div class="ac${dn?' d':''}"><span><small>ACT ${p}</small> ${ACTT2[i][p-1]}</span>${dn?'<i>✓</i>':ok?`<button class="cl-btn" data-m="go" data-i="${i}" data-a="${p}">Play</button>`:'<small>Locked</small>'}</div>`}).join('');
    body2=`<div class="lc-acts">${rows}</div><p style="color:#ffd24a;font-size:11px;margin:6px 0 0">Stop reward: ${rwText(CAMP2_RW[i])}</p>`}
   const o=document.createElement('div');o.className='lc';o.innerHTML=`<div class="lc-in"><div class="lc-ban">${cpaImg('ban_'+c.k)}<div class="lc-t"><small>PART 2 · STOP ${i}</small><b>${c.t}</b></div></div><p>${CHB2[i]}</p>${body2}<button class="cl-opt" data-m="x">Close</button></div>`;root.appendChild(o)}
- async function togglePart(){
+ async function togglePart(){P3=false;
   if(!P2){const l=SV2();P2=true;
    if(!l.intro){l.intro=1;cpSave(S);
     await talk([{t:'Weeks later. The Archive Lab is quiet. Too quiet. The Collector\'s hat is on the workbench and it is humming.',p:'logo',bg:'bg_lab'},
@@ -5748,10 +5758,84 @@ async function cpOpen(opts){
   }else P2=false;
   if(!L.dead)mapScreen()}
  /* ===== END PART 2 ===== */
+ /* ===== THE LOST DECKS: PART 3 (THE WORLD TOUR) ===== */
+ const SV3=()=>{const l=SV();l.p3=l.p3||{act:{},done:[],paid:{},at:{}};l.p3.paid=l.p3.paid||{};l.p3.at=l.p3.at||{};l.p3.act=l.p3.act||{};l.p3.done=l.p3.done||[];return l.p3};
+ const p3Open=()=>SV2().done.includes(8);
+ const unl3=i=>i===1||SV3().done.includes(i-1);
+ const nextCh3=()=>{const d=SV3().done;for(let i=1;i<=8;i++)if(!d.includes(i))return i;return 9};
+ const GATE3=24*3600e3;
+ const gateLeft3=i=>{if(i<2)return 0;const t=SV3().at[i-1];return t?Math.max(0,t+GATE3-Date.now()):0};
+ const CHS3=CHS.map((c,i)=>({...c,t:['Paris','New York','Rio de Janeiro','Cairo','Tokyo','Sydney','Reykjavik','Mount Everest'][i]}));
+ const ACTT3={1:['The Missing Floor','The Stamped Croissant','The Paris Postmaster'],2:['The Torch Dispute','The Mailed Bridge','The New York Postmaster'],3:['The Mail Statue','The Flag Collector','The Rio Postmaster'],4:['The Lost Key','The Stamped Sphinx','The Cairo Postmaster'],5:['The Slow Crossing','The Stamp Vending Machine','The Tokyo Postmaster'],6:['The Folded Sails','The Harbour Stamp','The Sydney Postmaster'],7:['The Lights Went Out','The Hot Spring Heist','The Reykjavik Postmaster'],8:['The Last Climb','Summit Post Office','The Collector, Frequent Flyer']};
+ const CHB3={1:'Meowth lost a floor of the Eiffel Tower. It is in the mail.',2:'Someone tried to mail a bridge. Mewtwo wants his torch back.',3:'A statue is holding the mail and Dragonite is taking it personally.',4:'Psyduck lost the key to a pyramid. It was in his head.',5:'Pikachu is stuck at a crossing. Everything is a stamp now.',6:'The harbour sails have been folded into something.',7:'The Northern Lights went out. The Collector mailed them.',8:'The top of the world. The Collector has a post office up here.'};
+ const CAMP3_RW={1:{cash:5000000,void:1,tickets:100},2:{cash:8000000,void:1,tickets:120},3:{cash:10000000,void:2,tickets:140},4:{cash:12000000,titan:1,tickets:160},5:{cash:15000000,void:1,titan:1,tickets:200},6:{cash:20000000,void:2,titan:1,tickets:250},7:{cash:25000000,titan:2,tickets:300},8:{cash:30000000,void:2,titan:2,tickets:500}};
+ const FIN3_RW={cash:75000000,titan:1,eternal:1,tickets:1500};
+ const ACT3_RW=(i,p)=>p<3?{cash:2000000*i,tickets:10+5*i}:null;
+ const FOES3={1:[['wartortle','charmeleon','pidgeotto'],3,.3],2:[['raichu','machop','alakazam'],3,.35],3:[['growlithe','venusaur','poliwag'],4,.35],4:[['geodude','gengar','dragonite'],4,.4],5:[['pikachu','alakazam','magnemite'],4,.45],6:[['blastoise','wartortle','poliwag'],4,.45],7:[['gastly','gengar','abra'],5,.5],8:[['charizard','blastoise','venusaur'],5,.55]};
+ const pay3=i=>{const l=SV3();if(l.paid['s'+i]||!CAMP3_RW[i])return '';l.paid['s'+i]=Date.now();grant(CAMP3_RW[i]);cpSave(S);return rwText(CAMP3_RW[i])};
+ const fo3=(i,n,sub)=>({f:FOES3[i][0],n,sub,d:FOES3[i][1],b:FOES3[i][2]});
+ const ACT_DEF3={
+  1:{1:{bg:'bg_tower',tint:'dawn',pre:[N_('Paris. Doug Air landed on the wrong runway and the pilot says it was on purpose. A Meowth is standing next to the Eiffel Tower with his arms crossed.'),Xx('Meowth','They took the top floor. I live up there. I pay rent. In coins.'),Ky('Rent for a floor of a tower is a really clean model.',1),Jn('Why would anyone steal a floor?')],steps:[{g:'triv'}],post:[Xx('Meowth','That was not a clue. But you are smart. I respect that. Slightly.')],note:'Meowth lost the top floor of the Eiffel Tower.'},
+     2:{bg:'bg_tower',tint:'dusk',pre:[Xx('Baker','Someone paid for croissants with stamps. Stamps! I said, sir, this is a bakery.'),Jn('Did he say who he was?'),Xx('Baker','He wore a hat. Several hats. He said he was "collecting."'),Em('So the Collector is collecting stamps. That is the whole plan.',2)],steps:[{g:'race'}],post:[Xx('Baker','Take a croissant. Take two. Take the stamps. I do not want them.')],note:'The Collector paid a baker in stamps.'},
+     3:{bg:'bg_tower',tint:'night',pre:[N_('At the top of the tower, the Paris Postmaster is stamping a floor. A whole floor. Into an envelope.'),Xx('Postmaster','This floor is in the mail. Please do not call it stolen. It is being delivered.'),Xx('Meowth','To WHERE?!')],steps:[fo3(1,'The Paris Postmaster','Eiffel Tower')],post:[Xx('Meowth','My floor! It has a stamp on it. This is going to be a whole thing.')],note:'You beat the Paris Postmaster. Meowth got his floor back, stamped.'}},
+  2:{1:{bg:'bg_bridge',tint:'dusk',pre:[N_('New York. Doug Air parked on a bridge. That is not allowed and there is already a ticket on the wing.'),Xx('Mewtwo','The Statue lost her torch. I have been meditating about it all week and I am angry.'),Jo('I can sell you a torch. I have lots of torches.',1),Xx('Mewtwo','No.')],steps:[{g:'hl'}],post:[Xx('Mewtwo','You priced it right. Fine. That torch was fake anyway.')],note:'Mewtwo is angry about the torch.'},
+     2:{bg:'bg_bridge',tint:'night',pre:[Xx('Cabbie','A guy tried to mail the Brooklyn Bridge. At the post office. He had a form.'),Jn('Was he wearing a hat?'),Xx('Cabbie','Nine hats. Stacked.'),Ky('A man of structure.',3)],steps:[{g:'race'}],post:[Xx('Cabbie','You beat the traffic. In this city. That is a miracle and also a lie.')],note:'Someone tried to mail a bridge.'},
+     3:{bg:'bg_bridge',tint:'night',pre:[N_('Under the bridge, the New York Postmaster is weighing something very large on a very small scale.'),Xx('Postmaster','It is overweight. It is a torch. It is overweight by one torch.'),Xx('Mewtwo','Give it back.')],steps:[fo3(2,'The New York Postmaster','Brooklyn Bridge')],post:[Xx('Mewtwo','The torch is home. I forgive the city. I do not forgive the cabbies.')],note:'You beat the New York Postmaster.'}},
+  3:{1:{bg:'bg_beach',tint:'dawn',pre:[N_('Rio de Janeiro. The statue on the mountain has its arms out and a very full mailbag on one of them.'),Xx('Dragonite','He is holding the mail. That is not his job. I am the delivery guy. I am Dragonite.'),Em('You are in a labor dispute with a statue.',1)],steps:[{g:'fish'}],post:[Xx('Dragonite','Good catch. Do not tell the statue I said that. He gets competitive.')],note:'A Dragonite is feuding with a statue about the mail.'},
+     2:{bg:'bg_beach',tint:'dusk',pre:[Xx('Lifeguard','A man in many hats bought every flag on the beach. He is stamping them. One by one.'),Jo('Can I stamp one? I have no reason.',2)],steps:[{g:'triv'}],post:[Xx('Lifeguard','Correct. The flags are going on eBay. Do not tell Doug.')],note:'The Collector bought every flag on the beach.'},
+     3:{bg:'bg_mountain',tint:'dusk',pre:[N_('At the top of the mountain, the Rio Postmaster is trying to stamp a cloud.'),Xx('Postmaster','Clouds are free. I plan to change that.')],steps:[fo3(3,'The Rio Postmaster','Corcovado')],post:[Xx('Dragonite','The mail is moving again. The statue is pretending he did nothing.')],note:'You beat the Rio Postmaster.'}},
+  4:{1:{bg:'bg_cave',tint:'night',pre:[N_('Cairo. A small Psyduck is guarding a very large pyramid and has completely lost the key.'),Xx('Psyduck','The key was in my head. Then it was not. Then it was.'),Em('That is not how heads work.',2)],steps:[{g:'grass'}],post:[Xx('Psyduck','Found it. It was in my head. I am not going to talk about it.')],note:'Psyduck lost the key to a pyramid. It was in his head.'},
+     2:{bg:'bg_cave',tint:'dusk',pre:[Xx('Guide','Someone stamped the Sphinx. On the nose. She is not pleased.'),Ky('I am not saying I drywalled that nose. I am saying the finish is very smooth.',1),Jn('Kyle.'),Ky('I will wait outside.',3)],steps:[{g:'hl'}],post:[Xx('Guide','You priced the stamp correctly. It is worth less than the nose.')],note:'Someone stamped the Sphinx.'},
+     3:{bg:'bg_cavealtar',tint:'night',pre:[N_('Deep in the pyramid, the Cairo Postmaster has sealed a mummy in an envelope. It is still waving.'),Xx('Postmaster','It is first class. It paid extra.')],steps:[fo3(4,'The Cairo Postmaster','Great Pyramid')],post:[Xx('Psyduck','I would like to go home now. Is home in my head too?')],note:'You beat the Cairo Postmaster.'}},
+  5:{1:{bg:'bg_city',tint:'night',pre:[N_('Tokyo. Everything is bright, and a Pikachu has been waiting at a crossing for forty minutes because nobody told him the light changed.'),Xx('Pikachu','Pika. Pi. Pikachu.'),Jn('He says it is a very long light.')],steps:[{g:'race'}],post:[Xx('Pikachu','Pika pika. (Thank you. I am going to be late forever.)')],note:'A Pikachu has been at one crossing for forty minutes.'},
+     2:{bg:'bg_city',tint:'night',pre:[Xx('Shopkeeper','The vending machine sells stamps now. Only stamps. Someone swapped the drinks.'),Jo('Is anything else in there? Asking for investment.',2)],steps:[{g:'triv'}],post:[Xx('Shopkeeper','You knew your cards. Take a stamp. Take every stamp. I am tired of stamps.')],note:'Every vending machine in the block sells stamps.'},
+     3:{bg:'bg_city',tint:'dusk',pre:[N_('On top of the Tokyo Tower, the Tokyo Postmaster is trying to mail the tower to itself.'),Xx('Postmaster','It will arrive at the same address. This is the future.')],steps:[fo3(5,'The Tokyo Postmaster','Tokyo Tower')],post:[Xx('Pikachu','Pika! (The light changed. Finally.)')],note:'You beat the Tokyo Postmaster.'}},
+  6:{1:{bg:'bg_island',tint:'dawn',pre:[N_('Sydney. The sails of the Opera House have been folded into paper planes, and an Eevee is trying to unfold them.'),Xx('Eevee','Eev. Eevee.'),Em('She says this is a one-person job and she is one person.',1)],steps:[{g:'fish'}],post:[Xx('Eevee','Eevee! (Almost. Do not tell the architect.)')],note:'The Opera House sails were folded into paper planes.'},
+     2:{bg:'bg_beach',tint:'dusk',pre:[Xx('Ferry Captain','The harbour is full of stamped boats. They all say "return to sender."'),Jn('Sender being?'),Xx('Ferry Captain','The sea. I think. It is a rough week.')],steps:[{g:'race'}],post:[Xx('Ferry Captain','You beat the tide. No one has done that. I will tell no one.')],note:'Every boat in the harbour got stamped.'},
+     3:{bg:'bg_island',tint:'night',pre:[N_('On the bridge, the Sydney Postmaster has stacked every stamped boat into a very wobbly tower.'),Xx('Postmaster','It is a mail fort. It is structurally sound.'),Ky('It is not.',2)],steps:[fo3(6,'The Sydney Postmaster','Harbour Bridge')],post:[Xx('Eevee','Eevee! (The sails are back. One is upside down. I love it.)')],note:'You beat the Sydney Postmaster.'}},
+  7:{1:{bg:'bg_forest',tint:'night',pre:[N_('Reykjavik. It is the middle of the night and the sky is completely, rudely dark. The Northern Lights are gone.'),Xx('Dewgong','Dew. Gong.'),Jn('He says someone took them. Rolled them up. In a tube.')],steps:[{g:'triv'}],post:[Xx('Dewgong','Dewgong. (The tube was on a ship. Go find the ship.)')],note:'The Northern Lights were rolled up and mailed.'},
+     2:{bg:'bg_forest',tint:'night',pre:[Xx('Guide','The hot springs are full of stamps. They are not dissolving. The Collector is a very good stamp.'),Em('Please do not call a man a good stamp.',1),Doug3('I would call him a good stamp.')],steps:[{g:'grass'}],post:[Xx('Guide','It is clean now. Mostly. The lights are on a boat. Go.')],note:'The hot springs were full of stamps.'},
+     3:{bg:'bg_forest',tint:'dawn',pre:[N_('On a boat in the dark, the Reykjavik Postmaster is holding a very long tube. The tube glows green.'),Xx('Postmaster','Postage due. The sky owes eleven dollars.')],steps:[fo3(7,'The Reykjavik Postmaster','Harbour')],post:[N_('The tube opened. The sky lit up green and pink and the whole harbour went quiet.'),Xx('Dewgong','Dewgong. (There. Home.)')],note:'You beat the Reykjavik Postmaster. The lights are back.'}},
+  8:{1:{bg:'bg_mountain',tint:'storm',pre:[N_('Mount Everest. Doug Air could not land, so it circled and dropped everyone off by a method Doug calls "a very nice parachute."'),Xx('Doug','You are all on the same rope. I have never seen the rope before.'),Xx('Linda','He told me it was a gift shop. I said no.')],steps:[{g:'race'}],post:[Xx('Doug','Fine. Climb. I will wait down here with the snacks.')],note:'Everyone climbed Everest on a rope Doug found.'},
+     2:{bg:'bg_mountain',tint:'storm',pre:[N_('Near the top there is a small hut with a flag. The flag says POST OFFICE. It is very badly spelled.'),Jo('I would like to mail myself home.',1),Xx('Clerk','That is $4. Plus the stamp. The stamp is $40,000,000.')],steps:[{g:'hl'}],post:[Xx('Clerk','You priced it right. Please do not go in the back.')],note:'There is a post office on top of Everest.'},
+     3:{bg:'bg_cavealtar',tint:'night',pre:[N_('In the back of the post office, the Collector is sitting on a very large pile of stamps and a very tall pile of hats.'),Xx('The Collector','I have collected the whole world. It fits on a postcard.'),Jn('Give the cards back.'),Xx('The Collector','They are not cards. They are memories. With stamps on.'),Xx('Doug','He is not wrong.')],steps:[fo3(8,'The Collector, Frequent Flyer','Summit Post Office')],post:[Xx('The Collector','Fine. Fine! Keep the world. It was heavy anyway.')],note:'You beat the Collector, Frequent Flyer.'}}
+ };
+ function Doug3(t){return Xx('Doug',t)}
+ const ACTS3={};for(let i=1;i<=8;i++)ACTS3[i]=[()=>runAct(i,1,ACT_DEF3),()=>runAct(i,2,ACT_DEF3),()=>runAct(i,3,ACT_DEF3)];
+ async function trophyPop3(i,rw){const k=CHS[i-1].k;musJingle();
+  await modal({icon:'🛂',title:'Part 3 cleared: '+CHS3[i-1].t,html:`<div style="text-align:center"><img src="${cpaU('tro_'+k)}" style="width:140px;filter:drop-shadow(0 0 14px #ffb34799) hue-rotate(300deg)" alt="">${rw?`<p style="margin:8px 0 2px"><b>Reward:</b> ${rw}</p><p style="color:#9fb0c8;font-size:12px;margin:0">Free packs wait in your Shop.</p>`:''}</div>`,buttons:[{label:'Continue',primary:true,value:1}]})}
+ async function finale3(){const l=SV3();if(l.paid.fin)return;l.paid.fin=Date.now();grant(FIN3_RW);cpSave(S);
+  await talk([{t:'The Collector hands over the last stamp. It is the size of a dinner plate.'},{who:'Vale',b:'b_vale1',s:'r',r:'c_vale',l:'c_jun',t:'Every postcard goes back where it came from. Marlow says thank you. He also says to stop mailing landmarks.'},{who:'Doug',s:'r',r:null,t:'I would like to buy the stamp collection. For nothing. As a favor.'},{who:PN(),b:'b_jun1',s:'l',t:'We are never telling Doug where the stamps are.'}],scene('bg_cavealtar',null,null));if(L.dead)return;
+  await modal({icon:'🌍',title:'The Lost Decks: Part 3 complete',html:`<p>Paris has its floor, New York has its torch, and the sky over Iceland is on again. The Collector is sending postcards from a small island.</p><p><b>Reward:</b> ${rwText(FIN3_RW)}</p><p style="color:#9fb0c8;font-size:12px">Free packs wait in your Shop.</p>`,buttons:[{label:'Finish',primary:true,value:1}]})}
+ async function actDone3(i,p){const l=SV3();const a=l.act[i]=l.act[i]||[];const first=!a.includes(p);if(first)a.push(p);let rw='';
+  if(first&&story){const key='a'+i+'_'+p,r=ACT3_RW(i,p);if(r&&!l.paid[key]){l.paid[key]=Date.now();grant(r);rw=rwText(r)}}
+  const full=a.length>=3&&!l.done.includes(i);if(full){l.done.push(i);l.at[i]=Date.now()}
+  cpSave(S);
+  if(full){const r2=pay3(i);const txt=[rw,r2].filter(Boolean).join(', ');await trophyPop3(i,txt);if(L.dead)return;if(l.done.length>=8)await finale3()}
+  else if(rw)await modal({icon:'⭐',title:'Act '+p+' complete',html:'<p><b>Reward:</b> '+rw+'</p><p style="color:#9fb0c8;font-size:12px">Free packs wait in your Shop.</p>',buttons:[{label:'Continue',primary:true,value:1}]})}
+ function chCard3(i){
+  const c=CHS3[i-1],l=SV3(),a=l.act[i]||[],can=unl3(i);let body2;
+  if(!can)body2=`<button class="cl-btn" disabled>Locked: finish stop ${i-1}</button>`;
+  else if(gateLeft3(i)>0)body2=`<button class="cl-btn" disabled>Opens in ${fmtT(gateLeft3(i))}</button>`;
+  else{const rows=[1,2,3].map(p=>{const dn=a.includes(p),ok=!dn&&(p===1||a.includes(p-1));return `<div class="ac${dn?' d':''}"><span><small>ACT ${p}</small> ${ACTT3[i][p-1]}</span>${dn?'<i>✓</i>':ok?`<button class="cl-btn" data-m="go" data-i="${i}" data-a="${p}">Play</button>`:'<small>Locked</small>'}</div>`}).join('');
+   body2=`<div class="lc-acts">${rows}</div><p style="color:#ffd24a;font-size:11px;margin:6px 0 0">Stop reward: ${rwText(CAMP3_RW[i])}</p>`}
+  const o=document.createElement('div');o.className='lc';o.innerHTML=`<div class="lc-in"><div class="lc-ban">${cpaImg('ban_'+c.k)}<div class="lc-t"><small>PART 3 · STOP ${i}</small><b>${c.t}</b></div></div><p>${CHB3[i]}</p>${body2}<button class="cl-opt" data-m="x">Close</button></div>`;root.appendChild(o)}
+ async function togglePart3(){
+  if(!P3){const l=SV3();P3=true;P2=false;
+   if(!l.intro){l.intro=1;cpSave(S);
+    await talk([{t:'Weeks later. Doug Air is idling on a runway with one wing painted gold. Doug is wearing a captain\'s hat that is clearly the Collector\'s hat.',p:'logo',bg:'bg_tower'},
+     {who:'Vale',b:'b_vale1',s:'r',r:'c_vale',l:'c_jun',t:'The Collector did not go home. He went on a world tour. He is stamping everything he can reach and mailing it somewhere.'},
+     {who:PN(),b:'b_jun1',s:'l',t:'Mailing what, exactly?'},
+     {who:'Vale',b:'b_vale3',s:'r',t:'Landmarks. Floors. A torch. One bridge, which they sent back, because it did not fit.'},
+     {who:'Doug',s:'r',r:null,t:'I booked us a plane. It has wings. I am almost sure.'},
+     {who:'Johnny',b:'b_johnny1',s:'r',r:null,t:'Is there a gift shop? I heard there are gift shops.'}],scene('bg_tower',null,null))}
+  }else P3=false;
+  if(!L.dead)mapScreen()}
+ /* ===== END PART 3 ===== */
  /* ---- events ---- */
  root.addEventListener('click',async e=>{try{fxSnd.init()}catch(x){}
   const dl=e.target.closest('[data-d]');if(dl&&L.dl){const f=L.dl;L.dl=null;f();return}
-  const mm=e.target.closest('[data-m]');if(mm){const m=mm.dataset.m,i=+mm.dataset.i;if(m==='ch'){snd(520,.06);chCard(i)}else if(m==='x'){root.querySelector('.lc')&&root.querySelector('.lc').remove()}else if(m==='journal')journal();else if(m==='mus'){MUS.on=!MUS.on;try{localStorage.setItem('pokerip-cp-music',MUS.on?'1':'0')}catch(x){}if(MUS.on)musStart();else musStop();mm.textContent=MUS.on?'🔊':'🔇'}else if(m==='dex'){dexScreen(i)}else if(m==='dx'){dexScreen(i,true)}else if(m==='part'){snd(520,.06);togglePart()}else if(m==='survey'){root.querySelector('.lc')&&root.querySelector('.lc').remove();survey(i)}else if(m==='go'){if(gateLeft(i)>0)return;root.querySelector('.lc')&&root.querySelector('.lc').remove();runCh(i,+mm.dataset.a||1)}return}
+  const mm=e.target.closest('[data-m]');if(mm){const m=mm.dataset.m,i=+mm.dataset.i;if(m==='ch'){snd(520,.06);chCard(i)}else if(m==='x'){root.querySelector('.lc')&&root.querySelector('.lc').remove()}else if(m==='journal')journal();else if(m==='mus'){MUS.on=!MUS.on;try{localStorage.setItem('pokerip-cp-music',MUS.on?'1':'0')}catch(x){}if(MUS.on)musStart();else musStop();mm.textContent=MUS.on?'🔊':'🔇'}else if(m==='dex'){dexScreen(i)}else if(m==='dx'){dexScreen(i,true)}else if(m==='part'){snd(520,.06);togglePart()}else if(m==='part3'){snd(520,.06);togglePart3()}else if(m==='survey'){root.querySelector('.lc')&&root.querySelector('.lc').remove();survey(i)}else if(m==='go'){if(gateLeft(i)>0)return;root.querySelector('.lc')&&root.querySelector('.lc').remove();runCh(i,+mm.dataset.a||1)}return}
   const b=e.target.closest('[data-c],[data-g],[data-s]');if(!b)return;
   if(b.dataset.c==='close'){close();return}if(b.dataset.c==='back'){hub();return}
   if(b.dataset.s){S.starter=b.dataset.s;cpSave(S);snd(660,.1);L.last={win:true};hub();return}
@@ -5882,6 +5966,227 @@ if(window.visualViewport){let vvT;visualViewport.addEventListener('resize',()=>{
 addEventListener('orientationchange',()=>setTimeout(navNudge,300));
 let lastFocusPull=0;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(Cloud.timer)Cloud.push()}else if(Date.now()-lastFocusPull>20000){lastFocusPull=Date.now();cloudRefresh()}});
+
+/* ========== LATE GAME: Titan and Eternal packs, World Tour and Wonders cards, Souvenir Trunks ========== */
+(()=>{const s=document.createElement('style');s.textContent=`
+.wtf{container-type:inline-size;position:relative;width:100%;aspect-ratio:63/88;border-radius:6%/4.3%;overflow:hidden;color:#fff;background:linear-gradient(180deg,var(--a),var(--b));box-shadow:inset 0 0 0 2px #ffffff66;isolation:isolate}
+.wtf svg.sc{position:absolute;inset:0;width:100%;height:100%}
+.wtf .m{fill:rgba(7,9,26,.82)}.wtf .l{fill:var(--c)}.wtf .w{fill:#fff;fill-opacity:.88}.wtf .a{fill:#fff;fill-opacity:.2}.wtf .g{fill:rgba(0,0,0,.5)}
+.wtf .s{fill:none;stroke:rgba(7,9,26,.82);stroke-width:1.8;stroke-linecap:round}.wtf .sl{fill:none;stroke:var(--c);stroke-width:1.4;stroke-linecap:round}.wtf .sw{fill:none;stroke:#fff;stroke-opacity:.8;stroke-width:1.2;stroke-linecap:round}
+.wtf-art{position:absolute;left:30%;right:-6%;bottom:13%;height:47%;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 1.6cqw 2cqw #000a) drop-shadow(0 0 3cqw var(--c))}
+.wtf-art img{height:100%;width:auto;max-width:100%;object-fit:contain}
+.wtf-top{position:absolute;top:3.2%;left:5%;right:5%;display:flex;justify-content:space-between;font:800 5cqw/1 system-ui,sans-serif;letter-spacing:.16em;text-shadow:0 1px 3px #000b}
+.wtf-top b{color:var(--c)}
+.wtf-name{position:absolute;left:0;right:0;bottom:0;padding:9cqw 5cqw 4.4cqw;background:linear-gradient(0deg,#000e 62%,#0000);font:900 8.4cqw/1.06 system-ui,sans-serif;text-shadow:0 2px 6px #000}
+.wtf-name small{display:flex;justify-content:space-between;font:700 4.8cqw/1.2 system-ui,sans-serif;color:var(--c);letter-spacing:.12em;text-transform:uppercase;margin-top:1.6cqw}
+.wtf-stamp{position:absolute;left:5%;top:15%;transform:rotate(-10deg);border:.9cqw solid var(--c);color:var(--c);border-radius:50%;width:19cqw;height:19cqw;display:flex;align-items:center;justify-content:center;text-align:center;font:900 3.8cqw/1.05 system-ui,sans-serif;letter-spacing:.05em;background:#0004;padding:1cqw;box-sizing:border-box}
+.wtf-holo{position:absolute;inset:0;z-index:3;background:linear-gradient(115deg,transparent 28%,#ffffff44 44%,#ff7ad944 50%,#7affff44 56%,transparent 72%);background-size:260% 100%;mix-blend-mode:screen;animation:wtfs 5s linear infinite;pointer-events:none}
+@keyframes wtfs{0%{background-position:160% 0}100%{background-position:-110% 0}}
+.wtf::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:4;pointer-events:none;box-shadow:inset 0 0 0 1.6cqw var(--c),inset 0 0 0 2.2cqw #0008,inset 0 0 0 2.8cqw #fff9}
+.wtf.wd::before{content:"WONDER OF THE WORLD";position:absolute;z-index:5;top:9.5%;left:0;right:0;text-align:center;font:900 3.6cqw/1 system-ui,sans-serif;letter-spacing:.3em;color:#fff;text-shadow:0 0 6px var(--c),0 1px 2px #000}
+.trk{width:100%;aspect-ratio:5/4;display:flex;align-items:center;justify-content:center}
+.trk svg{width:88%;height:auto;filter:drop-shadow(0 4px 6px #0008)}
+.lm-bar .cl-btn[data-m=part],.lm-bar .cl-btn[data-m=part3]{background:#1b2440;border:1px solid currentColor}
+.lm-bar{flex-wrap:wrap;gap:6px}.lm-bar .cl-btn{padding:7px 10px;font-size:13px;white-space:nowrap;margin-left:0!important}.lm-bar small{flex:1 1 100%;order:9}
+.pp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pp-grid>div{position:relative}.pp-grid>div.off .wtf{filter:grayscale(1) brightness(.35);opacity:.55}
+.pp-grid>div small{display:block;text-align:center;font-size:9.5px;line-height:1.15;margin-top:2px;color:#9fb0c8}
+`;document.head.appendChild(s)})();
+
+/* ---------- scenery: little landmark silhouettes drawn in a 100 x 80 box, ground at y=80 ---------- */
+const WP=(d,c='m')=>`<path class="${c}" d="${d}"/>`,WR=(x,y,w,h,c='m')=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`,WC=(x,y,r,c='m')=>`<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`,WL=(d,c='s',w)=>`<path class="${c}" d="${d}"${w?` style="stroke-width:${w}"`:''}/>`,WE=(x,y,rx,ry,c='m')=>`<ellipse class="${c}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+const wLoop=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const wPeaks=(pts,c='m')=>WP(`M0 80 L${pts.map(p=>p.join(' ')).join(' L')} L100 80Z`,c);
+const WSCENE={
+ eiffel:()=>WP('M50 2 L53 18 L57 36 L63 56 L74 80 L64 80 C62 70 57 66 50 66 C43 66 38 70 36 80 L26 80 L37 56 L43 36 L47 18Z')+WR(41,36,18,3,'l')+WR(36,54,28,3,'l')+WR(48.6,-4,2.8,8),
+ tokyo:()=>WR(49.2,0,1.6,14)+WP('M50 12 L54 36 L60 56 L70 80 L30 80 L40 56 L46 36Z')+WR(41,33,18,5,'l')+WR(36,54,28,4,'l')+WL('M42 80 L50 58 L58 80 M45 56 L55 40 M55 56 L45 40','sw'),
+ liberty:()=>WR(36,64,28,16)+WR(40,58,20,7,'l')+WP('M44 58 L46 34 Q50 28 54 34 L56 58Z')+WL('M55 38 L63 22 L63 14')+WC(63,10,4,'l')+WL('M44 31 L40 25 M47 28 L45 21 M50 27 L50 19 M53 28 L55 21 M56 31 L60 25','sl'),
+ bigben:()=>WP('M38 30 L50 2 L62 30Z')+WR(40,30,20,50)+WR(18,56,22,24)+WR(60,60,24,20)+WC(50,42,6.5,'w')+WL('M50 42 V37 M50 42 L54 44','s')+WR(44,64,12,2,'l'),
+ colosseum:()=>WP('M4 80 V48 Q50 30 96 48 V80Z')+wLoop(2,r=>wLoop(9,i=>WP(`M${11+i*9} ${r?76:62} v-9 a3 3 0 0 1 6 0 v9z`,'a')))+WR(4,48,92,2,'l'),
+ pyramid:()=>WP('M2 80 L36 26 L70 80Z')+WP('M52 80 L74 44 L98 80Z')+WP('M36 26 L36 80 L70 80Z','g')+WC(86,18,6,'w'),
+ stepp:()=>wLoop(6,i=>WR(18+i*4,74-i*9,64-i*8,9))+WR(44,18,12,6,'l')+wLoop(5,i=>WR(18+i*4,74-i*9,64-i*8,1.2,'l')),
+ opera:()=>WP('M6 80 Q14 34 36 40 Q34 60 38 80Z')+WP('M32 80 Q40 26 62 34 Q58 58 62 80Z')+WP('M58 80 Q68 36 90 46 Q84 62 86 80Z')+WR(2,74,96,6,'l'),
+ goldengate:()=>WR(24,18,5,62)+WR(71,18,5,62)+WR(22,28,9,3)+WR(69,28,9,3)+WR(0,60,100,3)+WL('M0 52 Q26 18 26.5 18 Q50 62 73.5 18 Q74 18 100 52','s')+wLoop(14,i=>WL(`M${6+i*6.7} ${62} V${48-Math.abs(6.7*i-44)*.4}`,'sl')),
+ taj:()=>WP('M32 54 Q50 6 68 54Z')+WR(49,2,2,9)+WR(22,54,56,26)+WR(10,28,6,52)+WR(84,28,6,52)+WC(13,25,4)+WC(87,25,4)+WP('M44 80 v-14 a6 6 0 0 1 12 0 v14z','a')+WR(10,50,80,2,'l'),
+ greatwall:()=>wPeaks([[0,58],[18,44],[34,54],[52,34],[70,46],[86,30],[100,40]])+WR(14,38,9,9)+WR(48,28,9,9)+WR(82,24,9,9)+WL('M0 56 L18 44 L34 54 L52 34 L70 46 L86 30 L100 40','sl'),
+ christ:()=>WP('M0 80 L28 56 Q50 46 72 56 L100 80Z')+WP('M46 56 L48 24 L52 24 L54 56Z')+WL('M32 28 H68','s',3.2)+WC(50,19,3.4)+WL('M50 4 V0','sl'),
+ burj:()=>WP('M50 0 L52 22 L55 48 L61 80 H39 L45 48 L48 22Z')+WR(30,80-24,7,24)+WR(63,80-30,7,30)+WR(20,80-14,8,14)+WR(72,80-18,8,18)+WL('M50 22 V70','sw'),
+ spaceneedle:()=>WL('M43 80 L47 40 M57 80 L53 40','s',2.6)+WP('M47 40 L53 40 L51 66 L49 66Z')+WE(50,32,19,4.6)+WP('M42 30 Q50 18 58 30Z','l')+WR(49.2,6,1.6,14)+WE(50,66,7,2),
+ pisa:()=>`<g transform="rotate(-7 50 80)">`+WR(41,20,16,60)+WR(39,16,20,5,'l')+wLoop(5,i=>WR(41,28+i*10,16,1.4,'l'))+`</g>`+WR(66,56,26,24)+WP('M68 56 Q79 40 90 56Z'),
+ brandenburg:()=>WR(10,42,80,6)+WR(8,36,84,6,'l')+wLoop(6,i=>WR(14+i*13.4,48,6.4,32))+WR(8,76,84,4)+WP('M40 36 L42 26 H58 L60 36Z')+WP('M44 26 Q50 12 56 26Z','l')+WL('M50 12 V6','sl'),
+ sagrada:()=>wLoop(5,i=>{const h=[44,58,66,58,44][i],x=12+i*17;return WP(`M${x} 80 V${80-h+14} L${x+4} ${80-h} L${x+8} ${80-h+14} V80Z`)})+WR(8,64,84,16)+wLoop(5,i=>WC(16+i*17,80-[44,58,66,58,44][i]-2,2,'l')),
+ fuji:()=>wPeaks([[34,32],[44,22],[56,22],[66,32]]).replace('M0 80','M-6 80').replace('L100 80Z','L106 80Z')+WP('M44 22 Q50 18 56 22 L60 29 L54 26 L50 32 L46 26 L40 30Z','w'),
+ windmill:()=>WP('M42 80 L46 34 H54 L58 80Z')+`<g transform="rotate(18 50 34)">`+wLoop(4,i=>`<g transform="rotate(${i*90} 50 34)">${WP('M49 34 L47.5 4 H52.5 L51 34Z')}${WR(47.6,8,4.8,1.2,'l')}${WR(47.6,16,4.8,1.2,'l')}${WR(47.6,24,4.8,1.2,'l')}</g>`)+`</g>`+WC(50,34,2.4,'l')+WR(8,66,20,14)+WP('M6 66 L18 56 L30 66Z')+WR(74,64,20,16)+WP('M72 64 L84 54 L96 64Z'),
+ stbasil:()=>[[50,26,0],[24,38,1],[76,38,1],[36,50,2],[64,50,2]].map(([x,y,k])=>WR(x-5,y,10,80-y)+WP(`M${x-7} ${y} Q${x-12} ${y-14} ${x} ${y-24} Q${x+12} ${y-14} ${x+7} ${y}Z`,k?'l':'m')+WR(x-.7,y-30,1.4,8)).join('')+WR(0,72,100,8),
+ machu:()=>WP('M52 56 L70 10 Q80 2 90 20 L100 56Z')+WP('M0 80 L0 66 H16 V60 H32 V54 H48 V48 H64 V54 H80 V62 H100 V80Z')+wLoop(5,i=>WR(i*16,66-i*0,16,1.1,'l')),
+ table:()=>WP('M0 80 V46 L6 36 H94 L100 46 V80Z')+WP('M6 36 Q18 44 28 36 T50 36 T72 36 T94 36 V31 Q50 40 6 31Z','w'),
+ cntower:()=>WP('M49 80 L48.4 30 H51.6 L51 80Z')+WE(50,34,9,3.6)+WR(49.2,0,1.6,32)+WE(50,22,4,2,'l')+WP('M44 80 L48.4 30 M56 80 L51.6 30','s'),
+ rushmore:()=>WP('M0 80 L18 34 Q50 12 82 34 L100 80Z')+[[30,42],[43,38],[57,38],[70,42]].map(([x,y])=>WC(x,y,6.2,'a')+WR(x-2.5,y+5,5,10,'a')).join(''),
+ arch:()=>WP('M20 80 Q22 10 50 6 Q78 10 80 80 H72 Q70 22 50 16 Q30 22 28 80Z')+WR(0,76,100,4),
+ arch2:()=>WR(16,50,68,30)+WP('M34 80 v-26 a16 16 0 0 1 32 0 v26z','a')+WR(10,44,80,6,'l')+WR(24,36,6,8)+WR(70,36,6,8)+WC(50,32,5,'l'),
+ skyline:()=>wLoop(11,i=>{const h=18+((i*37)%41),x=i*9.2;return WR(x,80-h,8.4,h)+wLoop(Math.floor(h/9),k=>WR(x+1.4,80-h+3+k*8,1.6,2.4,'l')+WR(x+4.6,80-h+3+k*8,1.6,2.4,'l'))}),
+ vegas:()=>wLoop(9,i=>{const h=16+((i*29)%34),x=i*11;return WR(x,80-h,10,h)+WR(x+2,80-h+3,2,2,'l')+WR(x+6,80-h+8,2,2,'l')})+WP('M50 2 L53 9 L61 9 L55 14 L57 22 L50 17 L43 22 L45 14 L39 9 L47 9Z','l'),
+ pagoda:()=>wLoop(5,i=>{const w=26-i*4,y=72-i*13;return WR(50-w*.6,y,w*1.2,9)+WP(`M${50-w-6} ${y} Q${50-w} ${y-3} 50 ${y-9} Q${50+w} ${y-3} ${50+w+6} ${y}Z`)})+WR(49.4,-6,1.2,12)+WR(30,76,40,4),
+ castle:()=>WR(36,34,28,46)+WP('M32 34 L50 8 L68 34Z')+[[18,46],[82,46]].map(([x,y])=>WR(x-7,y,14,80-y)+WP(`M${x-9} ${y} L${x} ${y-20} L${x+9} ${y}Z`,'l')).join('')+WP('M44 80 v-12 a6 6 0 0 1 12 0 v12z','a')+wLoop(5,i=>WR(36+i*6,31,3.6,4)),
+ angkor:()=>[[50,6,9],[30,24,6],[70,24,6],[14,40,5],[86,40,5]].map(([x,y,w])=>WP(`M${x-w} 80 V${y+10} Q${x-w} ${y+4} ${x} ${y-4} Q${x+w} ${y+4} ${x+w} ${y+10} V80Z`)+WL(`M${x-w} ${y+14} H${x+w}`,'sl')).join('')+WR(0,72,100,8)+WL('M0 78 H100','sl'),
+ palm:()=>WP('M0 80 Q50 72 100 80Z')+[[26,12],[72,22]].map(([x,top])=>WL(`M${x} 78 Q${x+6} 44 ${x+2} ${top+10}`,'s',3)+wLoop(6,i=>WL(`M${x+2} ${top+10} Q${x+2+Math.cos(i*1.05)*12} ${top+Math.sin(i*1.05)*8-4} ${x+2+Math.cos(i*1.05)*20} ${top+10+Math.abs(Math.sin(i*1.05))*10}`,'s',2.6))).join(''),
+ spire:()=>WP('M42 80 V30 L50 2 L58 30 V80Z')+WR(26,54,16,26)+WR(58,54,16,26)+WR(12,66,14,14)+WR(74,66,14,14)+WR(47,34,6,4,'l'),
+ spires:()=>[[22,56,3],[40,66,2],[60,72,1],[78,54,4]].map(([x,h])=>WR(x-4,80-h,8,h)+WP(`M${x-6} ${80-h} L${x} ${80-h-18} L${x+6} ${80-h}Z`,'m')+WC(x,80-h-20,1.4,'l')).join(''),
+ minaret:()=>WR(38,14,24,66)+WR(36,10,28,5,'l')+WR(44,2,12,8)+WC(50,0,3,'l')+wLoop(3,i=>WP(`M42 ${70-i*16} v-8 a4 4 0 0 1 8 0 v8z`,'a')+WP(`M52 ${70-i*16} v-8 a4 4 0 0 1 8 0 v8z`,'a')),
+ mosque:()=>WP('M24 54 Q50 6 76 54Z')+WR(22,54,56,26)+WR(6,22,7,58)+WR(87,22,7,58)+WP('M4 22 L9.5 6 L15 22Z','l')+WP('M85 22 L90.5 6 L96 22Z','l')+WR(49,0,2,10)+WR(22,50,56,2.4,'l'),
+ dome:()=>WR(22,52,56,28)+WP('M24 52 Q50 4 76 52Z','l')+WR(48.5,6,3,12)+WC(50,5,2.4)+wLoop(4,i=>WR(28+i*13,60,7,16,'a')),
+ cathedral:()=>[[24,3],[64,3]].map(([x])=>WR(x,34,12,46)+WP(`M${x-1} 34 L${x+6} 6 L${x+13} 34Z`)).join('')+WR(36,48,28,32)+WC(50,56,6,'a')+WP('M44 80 v-10 a6 6 0 0 1 12 0 v10z','a'),
+ obelisk:()=>WP('M45 80 V22 L50 4 L55 22 V80Z')+WR(36,76,28,4)+WR(0,78,100,2,'l')+WL('M10 79 Q50 74 90 79','sw'),
+ pearl:()=>WL('M44 80 L50 56 L56 80 M50 56 V6','s',2.4)+WC(50,58,9)+WC(50,34,6.4)+WC(50,14,3.6)+WC(50,58,4,'l')+WC(50,34,2.6,'l'),
+ marina:()=>[[18],[44],[70]].map(([x])=>WP(`M${x} 80 L${x+2} 24 H${x+10} L${x+12} 80Z`)).join('')+WP('M8 22 Q50 14 92 22 L88 29 Q50 22 12 29Z','l')+WR(0,76,100,4)+WP('M8 22 Q50 14 92 22 L92 24 Q50 17 8 24Z'),
+ bigsign:()=>WP('M0 80 L0 52 Q30 34 58 46 Q80 38 100 48 V80Z')+`<text x="50" y="40" font-size="10.5" font-weight="900" text-anchor="middle" fill="#fff" fill-opacity=".92" font-family="Impact,system-ui" letter-spacing="1.2">HOLLYWOOD</text>`,
+ volcano:()=>WP('M0 80 L36 36 L44 30 H56 L64 36 L100 80Z')+WP('M44 30 L47 22 L50 28 L53 20 L56 30Z','l')+WL('M50 30 Q46 48 40 66 M52 30 Q58 50 62 70','sl')+WC(46,12,5,'a')+WC(54,5,7,'a'),
+ lighthouse:()=>WP('M42 80 L46 24 H54 L58 80Z')+WR(44,16,12,8,'l')+WP('M43 16 L50 6 L57 16Z')+WP('M50 20 L104 4 V38Z','a')+WR(0,76,100,4),
+ bamboo:()=>wLoop(11,i=>{const x=6+i*9,h=40+((i*23)%38);return WR(x,80-h,3,h)+wLoop(Math.floor(h/12),k=>WR(x-.6,80-h+6+k*12,4.2,1.2,'l'))})+WP('M0 80 Q50 74 100 80Z'),
+ torii:()=>WR(24,26,6,54)+WR(70,26,6,54)+WP('M12 26 Q50 16 88 26 L88 32 Q50 24 12 32Z','l')+WR(18,36,64,5)+WR(47,26,6,10)+WP('M12 26 Q50 16 88 26 L88 28 Q50 19 12 28Z'),
+ venice:()=>WR(28,46,44,34)+WP('M30 46 Q50 8 70 46Z','l')+WR(49,6,2,8)+WP('M0 80 L100 80 L100 74 Q50 68 0 74Z','g')+WP('M10 74 Q30 80 50 74 Q36 70 10 74Z')+WR(72,60,22,20)+WP('M70 60 L83 48 L96 60Z'),
+ parthenon:()=>WR(14,64,72,4)+WR(10,68,80,5,'l')+WR(12,73,76,7)+wLoop(8,i=>WR(18+i*9,38,5,26))+WR(14,34,72,5)+WP('M10 34 L50 14 L90 34Z')+WP('M26 32 L50 20 L74 32Z','a'),
+ temple:()=>WP('M30 80 V56 Q30 36 40 30 L50 4 L60 30 Q70 36 70 56 V80Z')+WR(14,60,16,20)+WP('M12 60 L22 42 L32 60Z')+WR(70,60,16,20)+WP('M68 60 L78 42 L88 60Z')+WP('M44 80 v-10 a6 6 0 0 1 12 0 v10z','a'),
+ aurora:()=>WP('M0 14 Q20 -2 40 14 T80 14 T100 8 V34 Q80 44 60 32 T20 40 T0 34Z','l').replace('class="l"','class="l" opacity=".35"')+WP('M0 26 Q25 8 50 24 T100 18 V44 Q70 54 45 42 T0 46Z','w').replace('class="w"','class="w" opacity=".16"')+wPeaks([[10,56],[24,40],[36,60],[54,36],[70,58],[84,44],[100,60]])+wLoop(9,i=>WP(`M${6+i*11} 80 L${10+i*11} ${58-((i*7)%9)} L${14+i*11} 80Z`)),
+ reef:()=>WP('M0 80 Q50 66 100 80Z')+wLoop(7,i=>WP(`M${8+i*13} 76 Q${4+i*13} 56 ${10+i*13} ${40-((i*13)%14)} Q${14+i*13} 56 ${12+i*13} 76Z`,i%2?'l':'m'))+WP('M70 22 q8 -6 14 0 q-6 6 -14 0z M74 22 l-6 -4 v8z','l')+WP('M22 30 q8 -6 14 0 q-6 6 -14 0z M26 30 l-6 -4 v8z','w')+wLoop(5,i=>WC(40+i*5,16+i*7,1.4+i*.2,'a')),
+ everest:()=>wPeaks([[8,56],[26,28],[34,36],[52,4],[62,24],[72,16],[88,50],[100,60]])+WP('M52 4 L45 22 L50 18 L54 26 L58 16 L62 24Z','w')+WP('M26 28 L21 40 L27 36 L32 44Z','w'),
+ ice:()=>WP('M0 80 L6 56 L16 70 L28 44 L40 72 L52 58 L66 74 L80 50 L92 70 L100 62 V80Z')+WP('M28 44 L22 62 L30 58Z','w')+WP('M80 50 L74 66 L82 62Z','w')+wLoop(5,i=>WC(10+i*20,12+((i*17)%20),1.1,'w')),
+ falls:()=>WP('M0 80 V30 H34 V80Z')+WP('M66 30 H100 V80 H66Z')+WP('M34 30 Q50 26 66 30 V80 H34Z','w').replace('class="w"','class="w" opacity=".8"')+wLoop(7,i=>WL(`M${38+i*4} 34 V${70+(i%3)*3}`,'sw'))+wLoop(5,i=>WC(36+i*7,76,5+i%2*2,'a')),
+ falls2:()=>wLoop(6,i=>WP(`M${i*17-4} 80 V${34+(i%2)*6} H${i*17+12} V80Z`))+wLoop(12,i=>WP(`M${i*8} ${38+(i%3)*4} h5 V76 h-5z`,'w').replace('class="w"','class="w" opacity=".7"'))+WP('M0 80 Q50 70 100 80Z','a'),
+ uluru:()=>WP('M0 80 Q4 54 22 48 Q36 40 50 42 Q70 40 84 48 Q98 54 100 80Z')+WP('M16 52 Q40 44 60 46','sl')+wLoop(3,i=>WP(`M${8+i*38} 80 q4 -10 8 0z`,'a')),
+ canyon:()=>wLoop(6,i=>WP(`M0 ${20+i*12} Q${20+i*8} ${14+i*12} 38 ${24+i*12} L38 80 L0 80Z`,i%2?'m':'l').replace('class="l"','class="l" opacity=".55"'))+wLoop(6,i=>WP(`M100 ${22+i*12} Q${76-i*6} ${16+i*12} 62 ${26+i*12} L62 80 L100 80Z`,i%2?'m':'l').replace('class="l"','class="l" opacity=".55"')),
+ deep:()=>WP('M0 80 L0 20 Q20 40 30 60 L42 70 L58 70 L70 60 Q80 40 100 20 V80Z')+WC(50,52,2.4,'l')+WC(50,52,6,'a')+wLoop(10,i=>WC(8+((i*37)%84),8+((i*19)%50),.9,'a')),
+ dunes:()=>wLoop(4,i=>WP(`M0 ${44+i*10} Q${24} ${30+i*10} 50 ${46+i*10} T100 ${42+i*10} V80 H0Z`,i%2?'m':'l').replace('class="l"','class="l" opacity=".5"')),
+ jungle:()=>wLoop(9,i=>WR(6+i*11,34,2.4,46)+WC(7+i*11,30,10+(i%3)*2))+wLoop(5,i=>WL(`M${14+i*18} 36 Q${10+i*18} 52 ${14+i*18} 64`,'sl'))+WP('M70 20 q6 -4 12 2 q-6 6 -12 -2z','l'),
+ stars:()=>WP('M0 80 L0 62 Q30 52 50 60 T100 56 V80Z')+WR(70,40,14,20)+WP('M68 40 Q77 26 86 40Z')+WL('M77 33 L90 20','sl')+WP('M-4 6 Q50 30 104 0 L104 16 Q50 44 -4 22Z','w').replace('class="w"','class="w" opacity=".28"')+wLoop(24,i=>WC(((i*43)%98)+1,((i*29)%42)+2,.7+(i%3)*.3,'w')),
+ balloons:()=>wLoop(4,i=>`${WP(`M${20+i*20} ${22+(i%2)*10} q-9 -2 -9 -12 a9 9 0 0 1 18 0 q0 10 -9 12z`,i%2?'l':'m')}${WR(19.2+i*20,22+(i%2)*10,1.6,6)}${WR(17.5+i*20,28+(i%2)*10,5,3)}`)+wLoop(5,i=>WP(`M${6+i*20} 80 L${14+i*20} ${54-(i%2)*8} L${22+i*20} 80Z`)),
+ pillars:()=>wLoop(9,i=>{const x=4+i*11,h=34+((i*31)%40);return WP(`M${x} 80 V${80-h} Q${x+2.5} ${80-h-3} ${x+5} ${80-h} V80Z`)+WP(`M${x-1} ${80-h+4} q3 -2 7 0 v2 q-4 -2 -7 0z`,'l')})+WP('M0 80 Q50 64 100 80Z','a'),
+ stonehenge:()=>wLoop(4,i=>WR(12+i*22,38,8,42)+WR(8+i*22,34,50-i*0,7).replace('width="50"','width="26"'))+WR(0,76,100,4,'l'),
+ matterhorn:()=>WP('M0 80 L40 20 L47 6 L54 14 L62 24 L100 80Z')+WP('M47 6 L40 24 L46 20 L50 30 L54 14Z','w'),
+ petra:()=>WP('M0 80 V10 L12 2 H88 L100 10 V80Z')+WR(30,30,40,50,'l')+wLoop(4,i=>WR(34+i*9,44,4,36))+WP('M30 44 L50 30 L70 44Z')+WR(44,56,12,24,'a')+WC(50,36,3.4,'a'),
+ lagoon:()=>WP('M30 80 L44 22 Q50 14 56 22 L70 80Z')+wLoop(5,i=>WR(6+i*10,70,8,3)+WP(`M${5+i*10} 70 L${10+i*10} 65 L${15+i*10} 70Z`,'l'))+WL('M0 78 Q25 74 50 78 T100 78','sw'),
+ karst:()=>[[14,40,10],[34,54,9],[58,34,11],[80,48,10]].map(([x,h,w])=>WP(`M${x-w} 80 Q${x-w+2} ${80-h} ${x} ${80-h-4} Q${x+w-2} ${80-h} ${x+w} 80Z`)).join('')+WP('M60 24 L60 12 L76 22Z','l')+WR(59.4,10,1.2,16)+WL('M0 78 Q25 74 50 78 T100 78','sw'),
+ geyser:()=>WP('M0 80 Q50 70 100 80Z')+WP('M44 76 Q50 70 56 76Z')+wLoop(5,i=>WC(50+(i%2?5:-5),64-i*10,4+i*2.6,'a'))+WL('M50 72 Q48 40 52 8','sw')+WC(22,70,6,'a')+WC(80,68,5,'a'),
+ moai:()=>[[18,26],[44,34],[70,30]].map(([x,h])=>WP(`M${x-7} 80 V${80-h} Q${x-8} ${80-h-8} ${x-4} ${80-h-14} H${x+5} Q${x+9} ${80-h-8} ${x+8} ${80-h} V80Z`)+WR(x-5,80-h-8,10,1.6,'l')).join('')+WP('M0 80 Q50 70 100 80Z','a'),
+ blossoms:()=>WR(12,26,4,54)+WR(84,24,4,56)+WP('M0 20 Q20 -2 40 20 Q30 36 0 30Z','l')+WP('M60 18 Q82 -4 104 20 Q90 36 62 30Z','l')+wLoop(16,i=>WC(((i*47)%96)+2,40+((i*23)%38),1.3,'l'))+WR(40,52,20,28)+WP('M34 52 L50 38 L66 52Z'),
+ baikal:()=>WP('M0 80 V50 L14 34 L26 48 L40 30 L56 50 L70 36 L86 52 L100 40 V80Z')+WL('M10 78 L30 66 L22 60 L44 54 M60 78 L72 64 L90 70','sw')+wLoop(6,i=>WC(8+i*17,10+((i*13)%20),.9,'w')),
+ causeway:()=>wLoop(16,i=>{const x=i*6.4,h=50-Math.abs(8-i)*3;return WP(`M${x} 80 V${80-h} L${x+3.2} ${80-h-2} L${x+6.4} ${80-h} V80Z`,i%3?'m':'l').replace('class="l"','class="l" opacity=".6"')})+WL('M0 78 Q25 74 50 78 T100 78','sw'),
+ kili:()=>WP('M0 80 L14 60 L34 40 Q46 32 62 36 L84 56 L100 80Z')+WP('M34 40 Q46 32 62 36 L56 44 L48 40 L40 46Z','w')+wLoop(5,i=>WC(6+i*20,70+(i%2)*3,5,'a')),
+ torres:()=>[[26,54,7],[44,66,7],[62,46,7]].map(([x,h,w])=>WP(`M${x-w-3} 80 L${x-w} ${80-h} L${x-1} ${80-h-4} L${x+w} ${80-h} L${x+w+3} 80Z`)).join('')+WP('M0 80 Q50 68 100 80Z','a'),
+ meteora:()=>[[16,54,8],[42,66,7],[68,48,9],[90,40,6]].map(([x,h,w])=>WP(`M${x-w} 80 Q${x-w-2} ${80-h} ${x-w+2} ${80-h-4} H${x+w-2} Q${x+w+2} ${80-h} ${x+w} 80Z`)+WR(x-w+2,80-h-9,w*2-4,5,'l')+WP(`M${x-w+1} ${80-h-9} L${x} ${80-h-14} L${x+w-1} ${80-h-9}Z`)).join(''),
+ dolomites:()=>wPeaks([[8,50],[20,22],[30,30],[40,10],[50,28],[62,6],[72,30],[84,20],[94,44],[100,50]])+wPeaks([[8,50],[20,22],[26,34]],'a'),
+ mount:()=>WP('M0 80 L40 30 L60 50 L80 20 L100 80Z')
+};
+const WT_PAL={dawn:['#ff9966','#3b2a6b','#ffe08a'],dusk:['#5b36c8','#ff7a59','#ffe08a'],day:['#3c9bff','#d4efff','#fff3a8'],night:['#080d33','#38307d','#9fd8ff'],neon:['#17062f','#ff3d9a','#7afcff'],sand:['#f2a85a','#ffeec2','#ffd98a'],jade:['#0d5a48','#7ee0b0','#fff1a8'],ice:['#76b2e6','#effaff','#bfe6ff'],fire:['#2c0a0a','#ff6a2a','#ffd76a'],aurora:['#04112a','#0d6a6a','#7affb2'],sea:['#0a4a90','#4fe0d8','#fff1a8'],rose:['#7a1f5c','#ff9ab0','#fff0a0']};
+const WT_DATA=[
+ [52,'Meowth','Paris','France','eiffel','dusk',56],[25,'Pikachu','Tokyo','Japan','tokyo','neon',64],[6,'Charizard','Rome','Italy','colosseum','fire',70],[150,'Mewtwo','New York','USA','liberty','night',60],
+ [94,'Gengar','London','England','bigben','night',52],[133,'Eevee','Sydney','Australia','opera','sea',50],[149,'Dragonite','Rio de Janeiro','Brazil','christ','day',48],[131,'Lapras','Venice','Italy','venice','sea',46],
+ [143,'Snorlax','Kyoto','Japan','torii','rose',44],[59,'Arcanine','Beijing','China','greatwall','dawn',42],[9,'Blastoise','Amsterdam','Netherlands','windmill','day',38],[3,'Venusaur','Barcelona','Spain','sagrada','jade',36],
+ [54,'Psyduck','Cairo','Egypt','pyramid','sand',34],[68,'Machamp','Moscow','Russia','stbasil','ice',33],[65,'Alakazam','Dubai','UAE','burj','dusk',32],[130,'Gyarados','Hong Kong','China','skyline','neon',31],
+ [39,'Jigglypuff','Las Vegas','USA','vegas','neon',30],[18,'Pidgeot','San Francisco','USA','goldengate','dawn',29],[26,'Raichu','Seattle','USA','spaceneedle','sea',28],[79,'Slowpoke','Pisa','Italy','pisa','day',27],
+ [76,'Golem','Athens','Greece','parthenon','sand',26],[78,'Rapidash','Berlin','Germany','brandenburg','dusk',25],[37,'Vulpix','Seoul','South Korea','pagoda','rose',24],[38,'Ninetales','Agra','India','taj','dawn',23],
+ [129,'Magikarp','Honolulu','Hawaii','palm','sea',22],[7,'Squirtle','Toronto','Canada','cntower','sea',21],[1,'Bulbasaur','Singapore','Singapore','marina','jade',20],[4,'Charmander','Edinburgh','Scotland','castle','fire',19],
+ [132,'Ditto','Mexico City','Mexico','stepp','sand',18],[95,'Onix','Mount Rushmore','USA','rushmore','day',17],[142,'Aerodactyl','Cape Town','South Africa','table','dusk',16],[122,'Mr. Mime','Prague','Czechia','spires','night',15],
+ [107,'Hitmonchan','Buenos Aires','Argentina','obelisk','day',14.5],[106,'Hitmonlee','Bangkok','Thailand','temple','dusk',14],[108,'Lickitung','Vienna','Austria','cathedral','rose',13.5],[115,'Kangaskhan','Melbourne','Australia','skyline','dawn',13],
+ [123,'Scyther','Marrakech','Morocco','minaret','sand',12.5],[127,'Pinsir','Istanbul','Turkey','mosque','dusk',12],[124,'Jynx','Florence','Italy','dome','rose',11.5],[125,'Electabuzz','Chicago','USA','skyline','night',11],
+ [126,'Magmar','Naples','Italy','volcano','fire',10.5],[128,'Tauros','Madrid','Spain','arch2','dawn',10],[87,'Dewgong','Reykjavik','Iceland','spire','ice',9.5],[73,'Tentacruel','Santorini','Greece','dome','sea',9],
+ [92,'Gastly','Transylvania','Romania','castle','night',8.8],[93,'Haunter','New Orleans','USA','cathedral','night',8.5],[83,"Farfetch'd",'Shanghai','China','pearl','neon',8.2],[40,'Wigglytuff','Hollywood','USA','bigsign','dusk',8]];
+const WD_DATA=[
+ [151,'Mew','the Northern Lights','aurora','aurora',880],[249,'Lugia','the Great Barrier Reef','reef','sea',760],[250,'Ho-Oh','Mount Fuji at Dawn','fuji','dawn',700],[384,'Rayquaza','Mount Everest','everest','ice',650],
+ [144,'Articuno','Antarctica','ice','ice',560],[145,'Zapdos','Niagara Falls','falls','night',520],[146,'Moltres','an Icelandic Volcano','volcano','fire',480],[245,'Suicune','Iguazu Falls','falls2','jade',430],
+ [244,'Entei','Uluru','uluru','sand',410],[243,'Raikou','the Grand Canyon','canyon','dusk',390],[382,'Kyogre','the Mariana Trench','deep','night',370],[383,'Groudon','the Sahara','dunes','sand',350],
+ [251,'Celebi','the Amazon','jungle','jade',340],[385,'Jirachi','the Atacama Desert','stars','night',330],[380,'Latias','Cappadocia','balloons','dawn',300],[381,'Latios','Zhangjiajie','pillars','jade',290],
+ [377,'Regirock','Stonehenge','stonehenge','dusk',270],[378,'Regice','the Matterhorn','matterhorn','ice',260],[379,'Registeel','the Great Pyramid','pyramid','sand',250],[359,'Absol','Petra','petra','sand',230],
+ [350,'Milotic','Bora Bora','lagoon','sea',220],[148,'Dragonair','Halong Bay','karst','sea',210],[136,'Flareon','Kilauea','volcano','fire',200],[134,'Vaporeon','the Dead Sea','dunes','sea',180],
+ [135,'Jolteon','Yellowstone','geyser','dusk',170],[196,'Espeon','Machu Picchu','machu','dawn',160],[197,'Umbreon','Easter Island','moai','night',150],[470,'Leafeon','Cherry Blossom Season','blossoms','rose',130],
+ [471,'Glaceon','Lake Baikal','baikal','ice',120],[700,'Sylveon','Angkor Wat','angkor','rose',110],[248,'Tyranitar',"the Giant's Causeway",'causeway','dusk',100],[373,'Salamence','Kilimanjaro','kili','dawn',90],
+ [445,'Garchomp','Patagonia','torres','dusk',80],[448,'Lucario','Meteora','meteora','dawn',70],[468,'Togekiss','the Dolomites','dolomites','day',60],[658,'Greninja','the Bamboo Forest','bamboo','jade',45]];
+const WCARDS=[];
+WT_DATA.forEach(([dex,mon,city,country,motif,pal,v],i)=>WCARDS.push({id:'wt-'+dex,name:`${mon} in ${city}`,wt:1,wtI:i,dex,mon,place:city,country,motif,pal,img:FAVART(dex),value:Math.round(v*1e6),raw:Math.round(v*1e6/2.5),est:false,setId:'world',setName:'World Tour',num:`${i+1}/${WT_DATA.length}`,rarity:'World Tour',slab:true,grade:10}));
+WD_DATA.forEach(([dex,mon,place,motif,pal,v],i)=>WCARDS.push({id:'wd-'+dex,name:`${mon} at ${place}`,wd:1,wtI:i,dex,mon,place,country:'Wonder',motif,pal,img:FAVART(dex),value:Math.round(v*1e6),raw:Math.round(v*1e6/2.5),est:false,setId:'world',setName:'Wonders',num:`${i+1}/${WD_DATA.length}`,rarity:'Wonder',slab:true,grade:10}));
+const worldSlabs=()=>cached('worldslabs',()=>WCARDS.map(c=>({...c})));
+function poolFor(t){return t.pool==='world'?worldSlabs():t.pool==='mega'?whalePoolM():whalePool()}
+const wtHeld=()=>{const s=new Set();for(const c of game.owned)if(c.wt)s.add(c.id);return s.size};
+const wdHeld=()=>{const s=new Set();for(const c of game.owned)if(c.wd)s.add(c.id);return s.size};
+const wtHas=id=>game.owned.some(c=>c.id===id);
+function wtFace(c){const P=WT_PAL[c.pal]||WT_PAL.dusk,[a,b,k]=P,sc=(WSCENE[c.motif]||WSCENE.mount)();
+ const stars=(c.pal==='night'||c.pal==='neon'||c.pal==='aurora'||c.pal==='dusk')?Array.from({length:22},(_,i)=>`<circle class="w" cx="${(i*47+c.dex*13)%98+1}" cy="${(i*29+c.dex*7)%46+14}" r="${.35+((i+c.dex)%3)*.28}" opacity="${.35+((i+c.dex)%4)*.15}"/>`).join(''):'';
+ const sunx=18+(c.dex*17)%64,svg=`<svg class="sc" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stars}<circle cx="${sunx}" cy="34" r="17" fill="${k}" opacity=".12"/><circle cx="${sunx}" cy="34" r="12" fill="${k}" opacity=".22"/><circle cx="${sunx}" cy="34" r="8" fill="${k}" opacity=".9"/><g transform="translate(0 40) scale(1)">${sc}</g><path d="M0 120 Q28 112 52 118 T100 114 V140 H0Z" fill="#000" opacity=".5"/></svg>`;
+ const isW=!!c.wd,tag=isW?'WONDER':'WORLD TOUR',no=String(c.wtI+1).padStart(2,'0');
+ return `<div class="wtf${isW?' wd':''}" style="--a:${a};--b:${b};--c:${k}">${svg}<div class="wtf-top"><span>${tag}</span><b>No.${no}</b></div><div class="wtf-art"><img src="${esc(FAVART(c.dex))}" alt="${esc(c.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.opacity=.2"></div><div class="wtf-stamp">${esc(String(c.place).replace(/^the /i,'').toUpperCase().slice(0,18))}</div><div class="wtf-name">${esc(c.name)}<small><span>${esc(c.country)}</span><span>${moneyS(c.value)}</span></small></div><i class="wtf-holo"></i></div>`}
+
+/* ---------- Titan and Eternal ---------- */
+TIERS.push({id:'titan',name:'Titan Pack',tag:'TITAN',price:100000000,color:'#ffb347',kind:'whale',n:2,black:.25,lvl:70,pool:'world',ret:.96,step:5e6,pmin:40e6,tint:'hue-rotate(15deg) saturate(2.4) brightness(1.15)',stamp:'TITAN',bands:[[8e6,16e6,62],[16e6,32e6,27],[32e6,64e6,9],[64e6,1e9,2]],blurb:'2 slabs · World Tour and Wonders cards',desc:'Two slabs from the World Tour and the Wonders of the World, worth $8 million to $880 million each, with a shot at Black Label. Kyle would like it noted that Meowth is not a tourist, he lives in the tower.'});
+TIERS.push({id:'eternal',name:'Eternal Pack',tag:'ETERNAL',price:500000000,color:'#7ef0ff',kind:'whale',n:1,black:1,solo:true,lvl:90,pool:'world',ret:.96,step:25e6,pmin:150e6,tint:'hue-rotate(165deg) saturate(1.9) brightness(1.3)',stamp:'ETERNAL',bands:[[30e6,80e6,66],[80e6,200e6,22],[200e6,400e6,9],[400e6,1e9,3]],blurb:'1 slab · always Black Label',desc:'One draw from the Wonders of the World, and it always comes back Black Label. Nothing has been this expensive before. Doug asked if it comes with a boat. It does not.'});
+WT.add('titan');WT.add('eternal');
+TICKET_SHOP.push([150000,'titan','Titan Pack'],[700000,'eternal','Eternal Pack']);
+UNLOCKS[70]='Titan Pack';UNLOCKS[90]='Eternal Pack';UNLOCKS[100]='Triple digits';UNLOCKS[150]='Max level';
+
+/* ---------- World Passport: milestones and album ---------- */
+const WT_MILES=[[8,{titan:1,tickets:50}],[16,{titan:2,tickets:100}],[24,{titan:3,eternal:1,tickets:200}],[36,{eternal:2,titan:2,tickets:400}],[48,{eternal:5,cash:250e6,tickets:1500}]];
+const WD_MILES=[[6,{titan:2,tickets:100}],[12,{titan:3,eternal:1,tickets:200}],[18,{eternal:2,tickets:300}],[27,{eternal:3,titan:3,tickets:600}],[36,{eternal:8,cash:1e9,tickets:3000}]];
+const WT_GRAND={eternal:10,cash:2e9,tickets:5000};
+function wtMilestones(){if(!game||!game.owned)return;const C=game.wtClaims||(game.wtClaims={}),a=wtHeld(),b=wdHeld();
+ for(const[kind,M,n,top]of[['wt',WT_MILES,a,WT_DATA.length],['wd',WD_MILES,b,WD_DATA.length]])for(const[m,r]of M){const k=kind+m;if(n>=m&&!C[k]){C[k]=Date.now();grant(r);const fin=m===top;note({icon:kind==='wt'?'🛂':'🌋',fx:fin?5:3,title:fin?(kind==='wt'?'EVERY CITY ON THE TOUR':'EVERY WONDER OF THE WORLD'):`${m} ${kind==='wt'?'World Tour cards':'Wonders'}`,html:`${fin?'All of them. Kyle needs a minute. ':'The passport is filling up. '}<b style="color:var(--gold)">${rewardText(r)}</b><br><small>Free packs wait in your Shop.</small>`,buttons:[{label:'Nice',primary:true}]})}}
+ if(!C.grand&&a>=WT_DATA.length&&b>=WD_DATA.length){C.grand=Date.now();grant(WT_GRAND);note({icon:'🌍',fx:5,title:'THE GRAND TOUR',html:`Every city. Every wonder. Doug has stopped answering his phone out of respect. <b style="color:var(--gold)">${rewardText(WT_GRAND)}</b><br><small>Free packs wait in your Shop.</small>`,buttons:[{label:'Wow',primary:true}]})}}
+var ppTab='wt';
+async function passportModal(){for(;;){const wt=ppTab==='wt',list=WCARDS.filter(c=>wt?c.wt:c.wd),held=wt?wtHeld():wdHeld(),M=wt?WT_MILES:WD_MILES,next=M.find(([m])=>held<m);
+ const grid=list.map(c=>`<div class="${wtHas(c.id)?'':'off'}">${wtFace(c)}<small>${esc(c.name)}<br>${moneyS(c.value)}</small></div>`).join('');
+ const v=await modal({icon:'🛂',title:'World Passport',html:`<div class="gtabs"><button data-m-value="tab:wt" class="${wt?'on':''}">World Tour ${wtHeld()}/${WT_DATA.length}</button><button data-m-value="tab:wd" class="${wt?'':'on'}">Wonders ${wdHeld()}/${WD_DATA.length}</button></div><p style="font-size:13px">${wt?'A Pokémon in every great city.':'A Pokémon at every wonder of the world.'} They come out of <b>Titan</b> and <b>Eternal</b> packs. Hold them to fill your passport. Sell the doubles. ${next?`Next payout at ${next[0]}: <b style="color:var(--gold)">${rewardText(next[1])}</b>.`:'<b style="color:var(--green)">Complete.</b>'} Both complete pays <b style="color:var(--gold)">${rewardText(WT_GRAND)}</b>.</p><p class="muted" style="font-size:12px">${held} / ${list.length} held. Sold cards stop counting, but payouts you already got stay yours.</p><div class="goalscroll"><div class="pp-grid">${grid}</div></div>`,buttons:[{label:'Close',primary:true}]});
+ if(!v||v==='true')return;const[k,id]=String(v).split(/:(.*)/s);if(k==='tab'){ppTab=id;continue}return}}
+
+/* ---------- Souvenir Trunks: a sealed collectible with a rotating shelf ---------- */
+const TRUNKS=[['carryon',"Doug's Carry-On (Do Not Open)",80e6],['lost',"Johnny's Lost Luggage",90e6],['weekender','The Paris Weekender',100e6],['tokyo','Tokyo Express Case',110e6],['sleeper','The Overnight Sleeper Trunk',120e6],['backpack',"Zack's Backpacking Trunk",135e6],['gate','Gate 14 Trunk',150e6],['layover',"Linda's Layover Trunk",165e6],['redeye','The Red-Eye Trunk',180e6],['customs','Customs Hold Trunk',200e6],['duty','Duty Free Trunk',220e6],['souvenir','The Souvenir Stand Trunk',240e6],['postcard',"Emily's Postcard Archive",260e6],['stamp',"The Collector's Stamp Trunk",280e6],['cruise','Doug Cruise Line Trunk',300e6],['firstclass','First Class Trunk',325e6],['orient','Orient Express Trunk',350e6],['safari','Safari Supply Trunk',375e6],['alpine','Alpine Chalet Trunk',400e6],['monsoon','Monsoon Season Trunk',430e6],['silk','Silk Road Trunk',460e6],['trans','Trans-Siberian Trunk',490e6],['polar','Polar Expedition Trunk',520e6],['jet','Private Jet Trunk',550e6],['yacht',"Kyle's Yacht Trunk (Borrowed)",600e6],['embassy','Embassy Diplomatic Trunk',650e6],['swiss','Swiss Vault Trunk',700e6],['moon','Moon Landing Trunk',750e6],['atlas',"Atlas's Globe Trunk",800e6],['grand','The Grand Tour Trunk',850e6],['round','Around the World Trunk',900e6],['everything',"Doug's Everything Trunk (Final)",1000e6],['wonder','The Wonder Seekers Trunk',1100e6],['seven','The Seven Wonders Trunk',1200e6],['golden','The Golden Passport Trunk',1350e6],['last','The Last Trunk',1500e6]];
+const trunkList=()=>game.trunks||(game.trunks=[]);
+const trunkHas=id=>trunkList().some(t=>t.id===id);
+const trunkById=id=>TRUNKS.find(t=>t[0]===id);
+const TRUNK_MILES=[[5,{titan:1,tickets:50}],[10,{titan:2,tickets:100}],[15,{titan:3,tickets:150}],[20,{titan:3,eternal:1,tickets:250}],[25,{titan:3,eternal:1,tickets:350}],[30,{eternal:2,titan:3,tickets:500}],[TRUNKS.length,{eternal:3,cash:300e6,tickets:1500}]];
+function trunkMilestones(){if(!game)return;game.trunkClaims=game.trunkClaims||{};const C=game.trunkClaims,n=trunkList().length;
+ for(const[m,r]of TRUNK_MILES){const k='n'+m;if(n>=m&&!C[k]){C[k]=Date.now();grant(r);const top=m===TRUNKS.length;note({icon:'🧳',fx:top?5:m>=20?4:3,title:top?'EVERY TRUNK. ALL OF THEM.':`${m} Souvenir Trunks`,html:`${top?'The whole luggage carousel, sealed. Doug has no more bags to lose. ':'Doug carries the first one for you. '}<b style="color:var(--gold)">${rewardText(r)}</b><br><small>Free packs wait in your Shop.</small>`,buttons:[{label:'Nice',primary:true}]})}}}
+function trunkShelf(per=etbPeriod()){per+=(game.trunkShift||0)*5;const n=TRUNKS.length,pc=Math.ceil(n/3),cyc=Math.floor(per/pc),k=per%pc,idx=TRUNKS.map((_,i)=>i).sort((a,b)=>hashStr('tr'+cyc+':'+a)-hashStr('tr'+cyc+':'+b)),a=idx.slice(k*3,k*3+3);for(let j=0;a.length<3&&j<idx.length;j++)if(!a.includes(idx[j]))a.push(idx[j]);return a.map(i=>TRUNKS[i])}
+function trunkImg(t){const i=Math.max(0,TRUNKS.findIndex(x=>x[0]===t[0])),h=(i*47)%360;return `<div class="trk"><svg viewBox="0 0 90 72" aria-hidden="true"><rect x="7" y="18" width="76" height="48" rx="9" fill="hsl(${h} 55% 38%)" stroke="hsl(${h} 60% 20%)" stroke-width="3"/><path d="M32 18 v-7 a5 5 0 0 1 5 -5 h16 a5 5 0 0 1 5 5 v7" fill="none" stroke="hsl(${h} 40% 18%)" stroke-width="4" stroke-linecap="round"/><rect x="7" y="38" width="76" height="6" fill="hsl(${h} 70% 62%)" opacity=".8"/><rect x="38" y="34" width="14" height="14" rx="3" fill="#ffd34d" stroke="#8a6a10" stroke-width="2"/><circle cx="22" cy="28" r="6" fill="hsl(${(h+120)%360} 80% 60%)"/><rect x="60" y="48" width="14" height="10" rx="2" fill="hsl(${(h+200)%360} 80% 65%)" transform="rotate(-8 67 53)"/><path d="M16 66 v4 M74 66 v4" stroke="#222" stroke-width="4" stroke-linecap="round"/></svg></div>`}
+function trunkBundle(P){const roll=Math.random(),mul=roll<.06?3:roll<.30?.4:.606;let T=P*mul;const out={};
+ for(const id of['eternal','titan','void','kraken','cthulhu','leviathan','megawhale','whale']){const t=tierById(id);if(!t||!t.price)continue;const n=Math.floor(T/t.price);if(n>0){out[id]=n;T-=n*t.price}}
+ if(T>=1000)out.cash=Math.round(T/1000)*1000;if(!Object.keys(out).length)out.cash=Math.round(P*mul/1000)*1000;return out}
+async function trunkBuy(id){const t=trunkById(id);if(!t)return;if(trunkHas(id)){toast('You already hold that one.',2500);return}if(game.cash+1e-9<t[2]){toast(`You need ${money(t[2])} for that.`);return}
+ const ok=await modal({icon:'🧳',title:`Buy the ${esc(t[1])}?`,html:`<div style="width:50%;margin:0 auto">${trunkImg(t)}</div><p>${money(t[2])}. Hold it sealed and it counts toward your trunk rewards. Doug keeps a 10% handling fee.</p><p class="muted" style="font-size:12px">Cracking one open gets you packs worth about 70% of the price on average. Once in a while a lot more. The trunk is gone after that.</p>`,buttons:[{label:'Cancel',value:false},{label:'Buy it',primary:true,value:true}]});if(!ok)return;
+ if(trunkHas(id)||game.cash+1e-9<t[2])return;spend(t[2]);game.taxPaid=r2((game.taxPaid||0)+t[2]*.1);trunkList().push({id,price:t[2],at:Date.now()});trunkMilestones();save();render();FX.burst(90,['#ffd34d','#fff'])}
+async function trunkOpen(id){const t=trunkById(id),h=trunkList().find(x=>x.id===id);if(!t||!h)return;
+ const ok=await modal({icon:'🧳',title:`Crack open the ${esc(t[1])}?`,html:`<p>You get a bundle of packs worth about 70% of what you paid, with a small chance of a lot more. <b>The trunk is gone and stops counting toward your trunk rewards.</b></p>`,buttons:[{label:'Keep it sealed',value:false},{label:'Crack it open',primary:true,value:true}]});if(!ok||!trunkList().includes(h))return;
+ const b=trunkBundle(h.price);game.trunks=trunkList().filter(x=>x!==h);grant(b);game.trunkOpened=(game.trunkOpened||0)+1;save();render();FX.burst(120,['#ffd34d','#fff']);
+ await modal({icon:'📦',title:'Packs!',html:`<p style="font-size:15px"><b style="color:var(--gold)">${rewardText(b)}</b></p><p class="muted" style="font-size:12px">Free packs wait in your Shop.</p>`,buttons:[{label:'Nice',primary:true}]})}
+async function trunkModal(){for(;;){const held=trunkList(),next=TRUNK_MILES.find(([m])=>held.length<m),sh=trunkShelf();
+ const shelf=sh.map(t=>`<div class="etbs"><div style="width:96px;flex:none">${trunkImg(t)}</div><div><b>${esc(t[1])}</b><small>${money(t[2])}</small>${trunkHas(t[0])?'<small style="color:var(--green)">✅ You hold this one</small>':`<button class="smallbtn" data-m-value="buy:${t[0]}" style="margin-top:6px;color:var(--gold)">${game.cash+1e-9>=t[2]?'Buy it':'Need '+moneyS(t[2]-game.cash)+' more'}</button>`}</div></div>`).join('');
+ const mine=held.length?held.map(h=>{const t=trunkById(h.id);return t?`<div class="etbs"><div style="width:72px;flex:none">${trunkImg(t)}</div><div><b>${esc(t[1])}</b><small>${money(t[2])}</small><button class="smallbtn" data-m-value="open:${t[0]}" style="margin-top:6px">Crack it open</button></div></div>`:''}).join(''):'<p class="muted" style="font-size:12px">Nothing yet.</p>';
+ const grid=TRUNKS.map(t=>`<div class="etbc${trunkHas(t[0])?'':' off'}">${trunkImg(t)}<b>${esc(t[1].replace(/^(The|Doug's|Johnny's|Zack's|Linda's|Emily's|Kyle's|Atlas's) /,''))}</b><small>${moneyS(t[2])}</small></div>`).join('');
+ const v=await modal({icon:'🧳',title:'Souvenir Trunks',html:`<p style="font-size:13px">Sealed luggage from the end of the tour. Three trunks are on the shelf at a time and it changes every ${ETB_HOURS} hours, so you have to catch each one. <b>Hold them sealed to collect.</b> ${next?`Next payout at ${next[0]} trunks: <b style="color:var(--gold)">${rewardText(next[1])}</b>. `:''}Payouts at 5, 10, 15, 20, 25, 30 and all ${TRUNKS.length}. Or crack one open for packs.</p><p class="muted" style="font-size:12px">${held.length} / ${TRUNKS.length} held · shelf changes ${etbNext().toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'})}</p><div class="section-head" style="margin:8px 0 2px"><h2>On the shelf now</h2></div>${shelf}${rerollBtn('trunk')}<div class="section-head" style="margin:8px 0 2px"><h2>Your trunks</h2></div>${mine}<div class="section-head" style="margin:8px 0 2px"><h2>Collection</h2></div><div class="goalscroll"><div class="etbg">${grid}</div></div>`,buttons:[{label:'Close',primary:true}]});
+ if(!v||v==='true')return;const[k,id]=String(v).split(/:(.*)/s);if(k==='reroll')rerollShelf('trunk');else if(k==='buy')await trunkBuy(id);else if(k==='open')await trunkOpen(id);else return}}
+Object.assign(ACTIONS,{'goal-passport':()=>passportModal(),'goal-trunk':()=>trunkModal()});
+
+/* ---------- trophies for the new stage ---------- */
+TROPHIES2.push(
+ {id:'t2-lv100',icon:'💯',name:'Triple Digits',desc:'Reach level 100.',test:g=>g.level>=100,reward:{eternal:1,tickets:500}},
+ {id:'t2-lv125',icon:'🛰️',name:'Orbit',desc:'Reach level 125.',test:g=>g.level>=125,reward:{eternal:2,tickets:1000}},
+ {id:'t2-lv150',icon:'🌍',name:'Doug Hands You The Keys',desc:'Reach level 150. Doug says the keys are to a boat. It is not your boat.',test:g=>g.level>=150,reward:{eternal:4,tickets:2500}},
+ {id:'t2-wt-all',icon:'🛂',name:'Around The World',desc:`Hold all ${WT_DATA.length} World Tour cards.`,test:g=>(g.owned||[]).filter(c=>c.wt).reduce((s,c)=>s.add(c.id),new Set()).size>=WT_DATA.length,reward:{tickets:1000}},
+ {id:'t2-wd-all',icon:'🌋',name:'Wonder Hoarder',desc:`Hold all ${WD_DATA.length} Wonders cards.`,test:g=>(g.owned||[]).filter(c=>c.wd).reduce((s,c)=>s.add(c.id),new Set()).size>=WD_DATA.length,reward:{tickets:1500}},
+ {id:'t2-trunk-10',icon:'🧳',name:'Baggage Claim',desc:'Hold 10 Souvenir Trunks, sealed.',test:g=>(g.trunks||[]).length>=10,reward:{titan:1}},
+ {id:'t2-trunk-all',icon:'🛄',name:'The Whole Carousel',desc:`Hold all ${TRUNKS.length} Souvenir Trunks at once, sealed.`,test:g=>(g.trunks||[]).length>=TRUNKS.length,reward:{eternal:3,tickets:2000}});
+
+TROPHIES2.push({id:'t2-lost3',icon:'🌍',name:'Frequent Flyer',desc:'Finish The Lost Decks, Part 3: The World Tour.',test:g=>!!(g.camp&&g.camp.lost&&g.camp.lost.p3&&g.camp.lost.p3.done&&g.camp.lost.p3.done.length>=8),reward:{titan:1,tickets:300}});
+/* ---------- one-time announcement ---------- */
+var lateBusy=false,s2Busy=false;
+const lateReady=()=>{if(lateBusy||s2Busy||!game||!window.__booted)return false;if(Cloud.s&&!(Cloud.ready&&Cloud.pulled&&game.owner===Cloud.user))return false;game.audits=game.audits||{};if(document.getElementById('saw')||sawBusy||rip||spinning||cpFixBusy||document.querySelector('#modal:not([hidden])'))return false;return true};
+async function runSeason2(){try{if(!lateReady()||game.audits['season2-1223']||game.seasonSeen!=='ash26')return;
+ s2Busy=true;game.audits['season2-1223']=Date.now();save();try{Cloud.push()}catch(e){}
+ await modal({icon:'✈️',title:'Season Two: Doug Air, Now Boarding',html:`<div class="auditpics"><img src="anim/doug.png" alt="" onerror="this.remove()"></div><p>Ash went home. Doug did not. Doug found a travel agency, a loan, and one very old plane with a single working wing.</p><ul style="text-align:left;font-size:13px;line-height:1.5;padding-left:18px"><li>🗼 <b>World Tour.</b> ${WT_DATA.length} Pokémon in ${WT_DATA.length} great cities. Meowth is in Paris. He says it is for work. There is a tower.</li><li>🏔️ <b>Wonders of the World.</b> ${WD_DATA.length} Pokémon at ${WD_DATA.length} natural and ancient wonders. They look expensive because they are.</li><li>🛂 <b>World Passport.</b> Find it under Collect. Doug stamps it personally and charges for the stamp.</li><li>🌍 <b>The Lost Decks, Part 3.</b> Finish Part 2 and Doug Air takes you around the world. The luggage is lost. So is the pilot. Everything is fine.</li></ul><p class="muted" style="font-size:12.5px">The cards live in packs most of you have not unlocked yet. Keep ripping. Doug will wait. He is, legally, on a layover.</p>`,buttons:[{label:'Fasten seatbelts',primary:true}]});
+ s2Busy=false}catch(e){s2Busy=false;console.warn('season2',e)}}
+async function runLate(){try{if(!lateReady()||game.audits['late-1223']||(game.level||1)<40||!game.audits['season2-1223'])return;
+ lateBusy=true;game.audits['late-1223']=Date.now();save();try{Cloud.push()}catch(e){}
+ await modal({icon:'💰',title:'The Endgame Got Rich',html:`<p>You all got big. Kyle noticed. The old endgame is now the middle game, and Doug filed the paperwork before you finished reading this.</p><ul style="text-align:left;font-size:13px;line-height:1.5;padding-left:18px"><li>⭐ <b>Levels go to 150.</b> Rewards the whole way up, and level 150 pays out like a small country.</li><li>🏛️ <b>Titan Pack</b> at level 70 and <b>Eternal Pack</b> at level 90. Past the Void. Cards worth $8M to $880M. Yes, really.</li><li>🧳 <b>Souvenir Trunks</b> at level 60. Sealed luggage, $80M to $1.5B, on a shelf that rotates every few hours. Hold them for payouts or crack them open and hope.</li><li>🎟️ <b>Ticket Shop</b> has Titans and Eternals now. Your tickets finally have somewhere to be spent.</li></ul><p class="muted" style="font-size:12.5px">Johnny asked how much a Titan costs. Emily asked for the odds. Zack asked if there is a quiz. Go be degenerates, internationally.</p>`,buttons:[{label:'Pack my bags',primary:true}]});
+ lateBusy=false}catch(e){lateBusy=false;console.warn('late',e)}}
+setTimeout(runSeason2,14000);setInterval(runSeason2,19000);
+setTimeout(runLate,23000);setInterval(runLate,25000);
 
 /* ---------- boot ---------- */
 (()=>{try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&(k.startsWith('pokerip-v3-set-')||k==='pokerip-save'||k==='pokerip-set-cache-v2'||k==='pokerip-set-list-v1'))localStorage.removeItem(k)}}catch(e){}})();
