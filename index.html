@@ -1120,8 +1120,8 @@ const TROPHIES=[
 ];
 // XP = dollars spent. XP_AT[level] = XP needed.
 const XP_AT=[0,0,50,150,400,800,1500,2500,4000,6500,10000,15000,22000,32000,45000,65000,90000,120000,160000,210000,275000];
-// Levels 86 to 150 grow 6.5% a step. Levels 21 to 65: each step costs 15% more than the last (19% more after 30, 12% more after 50), so the top gets brutal.
-(()=>{let step=65000,x=XP_AT[20];for(let l=21;l<=150;l++){step*=l<=30?1.15:l<=50?1.19:l<=85?1.12:1.065;x+=step;XP_AT.push(x<1e6?Math.round(x/5000)*5000:x<5e6?Math.round(x/25000)*25000:Math.round(x/100000)*100000)}})();
+// Levels 86 to 150 grow 6.5% a step, 151 to 250 grow 3%. Levels 21 to 65: each step costs 15% more than the last (19% more after 30, 12% more after 50), so the top gets brutal.
+(()=>{let step=65000,x=XP_AT[20];for(let l=21;l<=250;l++){step*=l<=30?1.15:l<=50?1.19:l<=85?1.12:l<=150?1.065:1.03;x+=step;XP_AT.push(x<1e6?Math.round(x/5000)*5000:x<5e6?Math.round(x/25000)*25000:Math.round(x/100000)*100000)}})();
 const MAX_LVL=XP_AT.length-1;
 const LVL_REWARDS={2:{booster:2},3:{slab:1},4:{hit:2,mystery:1},5:{vintage:3},6:{chase:2},7:{first:1},8:{god:1},9:{grail:2},10:{first:2,god:1},11:{slab:2},12:{god:1},13:{first:2},14:{vintage:10},15:{god:2},16:{first:3},17:{god:2},18:{first:4},19:{god:3},20:{god:5,first:5}};
 Object.assign(LVL_REWARDS,{21:{whale:1},22:{whale:1,god:1},23:{whale:2},24:{asc:1},25:{megawhale:1,god:2},26:{whale:2,tickets:5},27:{megawhale:1},28:{megawhale:1,asc:1},29:{whale:3},30:{leviathan:1,myth:1},
@@ -1129,9 +1129,9 @@ Object.assign(LVL_REWARDS,{21:{whale:1},22:{whale:1,god:1},23:{whale:2},24:{asc:
  41:{leviathan:1},42:{asc:3,megawhale:1},43:{leviathan:1,megawhale:2},44:{myth:3},45:{cthulhu:1,asc:5},46:{leviathan:2},47:{myth:4},48:{leviathan:2,megawhale:3},49:{leviathan:2,asc:5},50:{cthulhu:2,myth:5,tickets:25}});
 Object.assign(LVL_REWARDS,{51:{leviathan:2,megawhale:2},52:{asc:5,myth:2},53:{leviathan:2,myth:2},54:{megawhale:4,asc:3},55:{cthulhu:1,leviathan:2,tickets:10},56:{myth:4},57:{leviathan:3},58:{asc:6,megawhale:4},59:{leviathan:3,myth:3},60:{cthulhu:2,myth:5,tickets:25},61:{leviathan:3},62:{asc:6,myth:4},63:{leviathan:3,megawhale:5},64:{myth:6,asc:6},65:{cthulhu:3,myth:8,tickets:50}});
 Object.assign(LVL_REWARDS,{66:{cthulhu:2},67:{cthulhu:2,myth:3},68:{cthulhu:2,tickets:100},69:{cthulhu:3},70:{kraken:1,tickets:100},71:{cthulhu:3,myth:10},72:{cthulhu:4},73:{cthulhu:4,myth:8},74:{kraken:1},75:{void:1,tickets:150},76:{cthulhu:6},77:{kraken:1,myth:10},78:{cthulhu:8},79:{kraken:1,cthulhu:3},80:{void:1,cthulhu:3,tickets:200},81:{kraken:2},82:{void:1,cthulhu:6},83:{kraken:2,cthulhu:3},84:{void:2},85:{void:2,kraken:1,tickets:500}});
-(()=>{const NOM=[['eternal',5e8,6],['titan',1e8,10],['void',2.5e7,12],['kraken',8e6,12]],BONUS={100:{eternal:1,tickets:1500},125:{eternal:3,tickets:4000},150:{eternal:6,titan:6,tickets:10000,cash:1e9}};
+(()=>{const NOM=[['eternal',5e8,6],['titan',1e8,10],['void',2.5e7,12],['kraken',8e6,12]],NOM2=[['sovereign',13e9,12],['platinum',2e9,12],['eternal',5e8,12],['titan',1e8,12]],BONUS={100:{eternal:1,tickets:1500},125:{eternal:3,tickets:4000},150:{eternal:6,titan:6,tickets:10000,cash:1e9},175:{platinum:3,sovereign:1,tickets:20000,cash:20e9},200:{sovereign:5,platinum:4,tickets:40000,cash:60e9},225:{sovereign:8,platinum:5,tickets:60000,cash:200e9},250:{sovereign:15,platinum:10,tickets:150000,cash:750e9}};
  for(let l=86;l<=MAX_LVL;l++){let b=(XP_AT[l]-XP_AT[l-1])*.12*(l%10===0?1.5:1);const r={};
-  for(const[k,p,cap]of NOM){const n=Math.min(cap,Math.floor(b/p));if(n>0){r[k]=n;b-=n*p}}
+  for(const[k,p,cap]of(l>150?NOM2:NOM)){const n=Math.min(cap,Math.floor(b/p));if(n>0){r[k]=n;b-=n*p}}
   if(l%5===0)r.tickets=(l-80)*10;
   if(!Object.keys(r).length)r.kraken=1;
   for(const[k,n]of Object.entries(BONUS[l]||{}))r[k]=(r[k]||0)+n;
@@ -1149,7 +1149,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const r2=n=>Math.round((Number(n)||0)*100)/100;
 const sum=a=>a.reduce((t,v)=>t+(Number(v)||0),0);
-const money=n=>{n=r2(n);return(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
+const money=n=>{n=r2(n);if(Math.abs(n)>=1e12)return(n<0?'-$':'$')+(Math.abs(n)/1e12).toFixed(3).replace(/\.?0+$/,'')+'T';const big=Math.abs(n)>=1e6,d=big?0:2;return(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
 const moneyS=n=>money(n).replace(/\.00$/,'');
 const signed=n=>(r2(n)>0?'+':'')+money(n);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1725,12 +1725,12 @@ function normalize(d){if(d.xp==null)d.xp=r2((d.spent||0)+(d.grabSpent||0));if(d.
  if(!d.best){let b=null;for(const c of[...d.owned,...d.history.flatMap(h=>h.cards)])if(!b||c.value>b.value)b=c;d.best=b?{value:b.value,name:fullName(b)}:{value:0,name:''}}
  return d}
 function load(){const d=LS.get(SAVE_KEY);if(d&&(d.v===3||d.v===4)&&typeof d.cash==='number')return normalize(d);return fresh()}
-function save(){if(window.__booted){for(const f of[wtMilestones,trunkMilestones,mgMilestones,favMilestones,cstatsUpdate,prestigeScan,eeveeBadgeCheck,eeveeDoneCheck,weekTick,artistCheck,champCheck,fileCheck,genCheck,bvRefresh])try{f()}catch(e){console.warn(e)}}levelCheck();milestoneCheck();trophy2Check();game.showcase=vaultCards().sort((a,b)=>b.value-a.value).map(c=>({name:c.name,value:c.value,img:c.img,grade:c.grade,first:!!c.first,setName:c.setName,slab:!!c.slab}));game.history.length=Math.min(game.history.length,150);game.savedAt=Date.now();
+function save(){if(window.__booted){for(const f of[wtMilestones,trunkMilestones,playMilestones,mgMilestones,favMilestones,cstatsUpdate,prestigeScan,eeveeBadgeCheck,eeveeDoneCheck,weekTick,artistCheck,champCheck,fileCheck,genCheck,bvRefresh])try{f()}catch(e){console.warn(e)}}levelCheck();milestoneCheck();trophy2Check();game.showcase=vaultCards().sort((a,b)=>b.value-a.value).map(c=>({name:c.name,value:c.value,img:c.img,grade:c.grade,first:!!c.first,setName:c.setName,slab:!!c.slab}));game.history.length=Math.min(game.history.length,150);game.savedAt=Date.now();
  if(!LS.set(SAVE_KEY,game)){game.history.length=Math.min(game.history.length,40);pruneSetCache();LS.set(SAVE_KEY,game)}Cloud.queue();render()}
 const boxDef=id=>SEALED.find(b=>b.id===id);
 const boxValue=b=>{const d=boxDef(b.box);if(!d)return 0;const days=(Date.now()-b.at)/864e5;return r2(Math.min(b.cost*BOX_CAP,b.cost*Math.pow(1+d.rate,days)))};
 const vaultMax=()=>game.vaultMax||VAULT_MAX;
-const networthOf=d=>(d.cash||0)+sum((d.owned||[]).map(c=>c.value))+sum((d.sealed||[]).map(boxValue))+(d.borrowed&&d.borrowed.card?d.borrowed.card.value:0)+sum((d.pawn||[]).map(p=>p.card.value-p.owed))+(d.lost&&d.lost.card?d.lost.card.value:0)+sum((d.etb||[]).map(e=>e.price||0));
+const networthOf=d=>(d.cash||0)+sum((d.owned||[]).map(c=>c.value))+sum((d.sealed||[]).map(boxValue))+(d.borrowed&&d.borrowed.card?d.borrowed.card.value:0)+sum((d.pawn||[]).map(p=>p.card.value-p.owed))+(d.lost&&d.lost.card?d.lost.card.value:0)+sum((d.etb||[]).map(e=>e.price||0))+(d.empire?empVal(d.empire):0);
 const collectionValue=()=>sum(game.owned.map(c=>c.value));
 const sellableValue=()=>sum(game.owned.filter(c=>!c.vault).map(c=>c.value));
 const vaultCards=()=>game.owned.filter(c=>c.vault);
@@ -2089,10 +2089,10 @@ function tuneWhale(t,gp){const w0=(t.bands0||(t.bands0=t.bands.map(b=>b.slice())
 function safeCard(c){if(!c)return false;if(c.vault)return true;const bs=(typeof game!=='undefined'&&game.binders)||[];for(const b of bs)if(b.uids&&b.uids.includes(c.uid))return true;const gb=(typeof game!=='undefined'&&game.genB);if(gb)for(const k in gb){const sl=gb[k];for(const d in sl)if(sl[d]===c.uid)return true}return false}
 
 /* ---------- image helpers ---------- */
-function imgTag(c,hi=false,eager=false){if(c&&(c.wt||c.wd))return wtFace(c);if(c&&c.fav)return favFace(c);if(c&&c.mg)return mgFace(c);const lo=c.img||'';return `<img src="${esc(hi?large(lo):lo)}" data-lo="${esc(lo)}" alt="${esc(c.name)}" ${eager?'':'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" draggable="false" onerror="imgFail(this)">`}
+function imgTag(c,hi=false,eager=false){if(c&&(c.wt||c.wd||c.cl))return wtFace(c);if(c&&c.fav)return favFace(c);if(c&&c.mg)return mgFace(c);const lo=c.img||'';return `<img src="${esc(hi?large(lo):lo)}" data-lo="${esc(lo)}" alt="${esc(c.name)}" ${eager?'':'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" draggable="false" onerror="imgFail(this)">`}
 window.imgFail=function(img){const lo=img.dataset.lo;if(lo&&img.getAttribute('src')!==lo){img.src=lo;return}const d=document.createElement('div');d.className='img-missing';d.innerHTML=`<div>${esc(img.alt||'Pokémon card')}<span>ARTWORK UNAVAILABLE</span></div>`;img.replaceWith(d)};
 const certNo=c=>{let h=7;for(const ch of String(c.uid||c.id||c.name))h=(h*31+ch.charCodeAt(0))>>>0;return String(10000000+h%89999999)};
-const slabHTML=(c,hi)=>`<div class="slab g${c.grade}${c.black?' bl':''}"><div class="slab-label"><span>${c.leader?'GYM LEADER EDITION':c.wt?'WORLD TOUR':c.wd?'WONDERS OF THE WORLD':c.mg?'MASTER GRAIL':c.fav?esc(c.favLabel||'COLLECTOR'):'POKÉ RIP GRADED'}</span><b>${c.grade}</b><small>${esc(c.name)}${c.first?' · 1st Ed':''}</small><em>${gradeName(c)} · #${certNo(c)}</em></div><div class="slab-win">${imgTag(c,hi,true)}</div><div class="slab-foot"><i></i><span>AUTHENTIC · ${esc((c.setName||'').toUpperCase())}</span></div></div>`;
+const slabHTML=(c,hi)=>`<div class="slab g${c.grade}${c.black?' bl':''}"><div class="slab-label"><span>${c.leader?'GYM LEADER EDITION':c.wt?'WORLD TOUR':c.wd?'WONDERS OF THE WORLD':c.cl?c.clTag:c.mg?'MASTER GRAIL':c.fav?esc(c.favLabel||'COLLECTOR'):'POKÉ RIP GRADED'}</span><b>${c.grade}</b><small>${esc(c.name)}${c.first?' · 1st Ed':''}</small><em>${gradeName(c)} · #${certNo(c)}</em></div><div class="slab-win">${imgTag(c,hi,true)}</div><div class="slab-foot"><i></i><span>AUTHENTIC · ${esc((c.setName||'').toUpperCase())}</span></div></div>`;
 const CARD_BACK='single.webp';
 const BACK=`<div class="cardback img"><img src="${CARD_BACK}" alt="" draggable="false" onerror="this.remove()"></div>`;
 (()=>{const i=new Image();i.src=CARD_BACK})();
@@ -2101,14 +2101,14 @@ const metaLine=c=>[c.setName,c.num?'#'+c.num:'',c.first?'1st Edition':'',c.slab?
 const fullName=c=>`${c.first?'1st Edition ':''}${c.name}${c.slab?` (Graded ${c.grade})`:''}`;
 
 /* ---------- views ---------- */
-const VIEWS=['shop','binder','collect','grab','stats','history'];
+const VIEWS=['shop','binder','collect','grab','stats','history','play'];
 let binderPage=0,vaultPage=0,currentView='shop',collectSet=null,setFilter='all',setCache=[],binderFilter='all',binderCache=[],statsBest=[],ripQty=[1,5,10,15].includes(LS.get('pokerip-qty',1))?LS.get('pokerip-qty',1):1,grabMode='std';
 function route(){const[a,b]=location.hash.slice(1).split('/');let v=a;if(v==='collection')v='binder';if(v==='dashboard')v='stats';currentView=VIEWS.includes(v)?v:'shop';
  const ns=v==='collect'&&b?decodeURIComponent(b):null;if(ns!==collectSet)setFilter='all';collectSet=ns;if(collectSet)ensureGroup(collectSet);
  $$('.view').forEach(s=>s.hidden=s.id!=='v-'+currentView);const tab=currentView==='history'?'stats':currentView;$$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===tab));render()}
 function go(v){if(location.hash!=='#'+v)location.hash=v;else route();window.scrollTo(0,0)}
 const statHTML=items=>items.map(([l,v,h])=>`<div class="stat"><label>${l}</label><b>${v}</b>${h!=null?`<span class="hint">${h}</span>`:''}</div>`).join('');
-function render(){if(!game)return;calibrate();renderHeader();({shop:renderShop,binder:renderBinder,collect:renderCollect,grab:renderGrab,stats:renderStats,history:renderHistory})[currentView]()}
+function render(){if(!game)return;calibrate();renderHeader();({shop:renderShop,binder:renderBinder,collect:renderCollect,grab:renderGrab,stats:renderStats,history:renderHistory,play:renderPlay})[currentView]();playTabSync()}
 function renderHeader(){$('#cashTop').textContent=money(game.cash);$('#tixTop').textContent=game.tickets;const b=$('#tixBadge'),dot=(spinReady()?1:0)+game.tickets;b.hidden=!dot;b.textContent=spinReady()&&!game.tickets?'!':game.tickets;
  const a=$('#acctBtn');a.hidden=!Cloud.on;$('#soundBtn').hidden=Cloud.on;$('#soundBtn').textContent=Sound.on?'🔊':'🔇';if(Cloud.on){a.textContent=Cloud.s?Cloud.name.slice(0,1).toUpperCase():'💾 Save';a.classList.toggle('nudge',!Cloud.s);a.style.color=Cloud.s?(Cloud.err?'var(--red)':'var(--green)'):''}
  const l=game.level,cur=xpNeed(l),nx=xpNeed(l+1);$('#lvl').textContent=`LV ${l}${game.prestige?' · ⭐'+game.prestige:''}`;
@@ -4852,9 +4852,9 @@ const fxLoad=()=>{try{return JSON.parse(localStorage.getItem(FX_KEY))||{caught:{
 const fxSave=l=>{try{localStorage.setItem(FX_KEY,JSON.stringify(l))}catch(e){}};
 let FSH=null;
 function fxPeriod(c){if(c.period!=='auto')return c.period;const h=new Date().getHours();return h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night'}
-function fxPick(c,rod,power){const p=fxPeriod(c);if(c.force!=='auto'){const f=FX_FISH.find(x=>x.id===c.force);if(f)return f}
- let tot=0;const ws=FX_FISH.map(f=>{let w=f.w*(f.per[p]??1);if(f.w<10)w*=c.rare*(0.7+rod.luck*.3)*(0.8+power*.4);tot+=w;return w});
- let r=Math.random()*tot;for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return FX_FISH[i]}return FX_FISH[0]}
+function fxPick(c,rod,power,L){L=L||FX_FISH;const p=fxPeriod(c);if(c.force!=='auto'){const f=L.find(x=>x.id===c.force);if(f)return f}
+ let tot=0;const ws=L.map(f=>{let w=f.w*((f.per||{})[p]??1);if(f.w<10)w*=c.rare*(0.7+rod.luck*.3)*(0.8+power*.4);tot+=w;return w});
+ let r=Math.random()*tot;for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return L[i]}return L[0]}
 const fxSnd={ctx:null,on:LS.get('pokerip-fish-snd',true)!==false,amb:null,
  init(){if(!this.ctx){try{this.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume()},
  tone(f,d,type='square',v=.05,to=null,at=0){if(!this.on||!this.ctx)return;const c=this.ctx,t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)},
@@ -4905,16 +4905,16 @@ const fxCss=`.fx{position:fixed;left:0;right:0;top:0;bottom:0;z-index:25;backgro
 .fx-log div{background:#0b1220;border-radius:8px;padding:4px;font-size:10px}
 .fx-log img{height:34px;max-width:100%}`;
 function miniIntro(wrap,o){const d=document.createElement('div');d.className='fx-card';if(o.tips){d.classList.add('sti');d.innerHTML=`<div class="sti-c"><div class="sti-ic">${o.icon||'🎣'}</div><h3>${o.title}</h3><div class="sti-goal">${o.goal}</div><div class="sti-tips">${o.tips.map(x=>`<div><i>${x[0]}</i><span>${x[1]}</span></div>`).join('')}</div><button data-a="again" class="sti-go">GO</button></div>`;wrap.appendChild(d);return d}d.innerHTML=`<div><h3>${o.icon||'🎣'} ${o.title}</h3><p class="why">${o.why}</p><p style="color:#ffd24a;margin:6px 0"><b>Goal:</b> ${o.goal}</p><b>How to play</b><ul>${o.how.map(x=>`<li>${x}</li>`).join('')}</ul><button data-a="again" style="padding:9px 18px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer;font-size:15px">${o.btn||'Got it'}</button></div>`;wrap.appendChild(d);return d}
-async function fishOpen(opts){const ST=!!(opts&&opts.story);
- if(!isOwner()&&!ST){toast('Fishing test is owner only.');return}
- if(FSH)return;const imgs=await fxImages();if(!imgs.scene)return;
+async function fishOpen(opts){const ST=!!(opts&&opts.story),GR=(opts&&opts.ground)||null,FL=GR?GR.fish:FX_FISH;
+ if(!isOwner()&&!ST&&!GR){toast('Fishing test is owner only.');return}
+ if(FSH)return;const imgs=await fxImages();if(GR&&GR.assets)await GR.assets(imgs);if(!imgs.scene)return;
  if(!document.getElementById('fxcss')){const s=document.createElement('style');s.id='fxcss';s.textContent=fxCss;document.head.appendChild(s)}
  const root=document.createElement('div');root.className='fx';root.innerHTML=`<div class="fx-wrap"><canvas></canvas><div class="fx-hud"><button data-a="close">✕ Leave</button><div class="r"><button data-a="snd"></button><button data-a="menu">☰</button></div></div><div class="fx-hint"></div><div class="fx-toll"></div><button class="fx-reel" data-a="reel"></button></div>`;{const hb=document.querySelector('header.top'),tb=document.querySelector('nav.tabs');root.style.top=(hb?Math.round(hb.getBoundingClientRect().bottom):0)+'px';root.style.bottom=(tb?Math.max(0,Math.round(innerHeight-tb.getBoundingClientRect().top)):0)+'px'}document.body.appendChild(root);
  const cv=root.querySelector('canvas'),g=cv.getContext('2d');
  const hint=root.querySelector('.fx-hint'),tollEl=root.querySelector('.fx-toll'),reelEl=root.querySelector('.fx-reel'),wrap=root.querySelector('.fx-wrap');let menu=null,dpr=1,cw=800,ch=450,CAM={sc:1,ox:0,oy:0},COL={x:0,y:0,w:38,h:300},PRG={x:0,y:0,w:14,h:300};
  const wc=document.createElement('canvas');wc.width=240;wc.height=220;const wcx=wc.getContext('2d');const wmask=document.createElement('canvas');wmask.width=240;wmask.height=220;{const m=wmask.getContext('2d'),gr=m.createRadialGradient(120,110,20,120,110,125);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.7,'rgba(0,0,0,.8)');gr.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=gr;m.fillRect(0,0,240,220)}
- const sil={};FX_FISH.forEach(f=>{if(imgs['fish_'+f.id])sil[f.id]=fxSil(imgs['fish_'+f.id])});
- const cfg={...FX_DEF};
+ const sil={};FL.forEach(f=>{if(imgs['fish_'+f.id])sil[f.id]=fxSil(imgs['fish_'+f.id])});
+ const cfg={...FX_DEF,...(GR?GR.cfg:{})};
  const log=fxLoad();let rodI=0,panel=null;
  const S={bend:0,bendT:0,inb:true,toll:0,tollRare:false,st:'idle',t:0,power:0,charging:false,pdir:1,bob:{x:400,y:300,tx:400,ty:300,fx:0,fy:0},bT:0,biteAt:0,fish:null,shadow:null,hookT:0,hold:false,
   f:{pos:.5,tgt:.5,tm:0},y:0,v:0,prog:0,perfect:true,chest:null,chestProg:0,gotChest:false,res:null,anim:0,tickT:0,msg:''};
@@ -4927,18 +4927,18 @@ async function fishOpen(opts){const ST=!!(opts&&opts.story);
  function drawRod(){const b=rodBox();if(!b.r)return;const bd=bendAmt(),im=b.r,N=Math.ceil(im.height/4);for(let i=0;i<N;i++){const sy=i*4,t=1-sy/im.height,w2=t*t,dx=bd*b.w*.07*w2*1.15,dy=bd*b.h*.07*w2*1.15;g.drawImage(im,0,sy,im.width,5,b.x+dx,b.y+sy/im.height*b.h+dy,b.w,b.h*5/im.height)}}
  function fit(){dpr=Math.min(2,window.devicePixelRatio||1);cw=wrap.clientWidth||800;ch=wrap.clientHeight||450;cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);g.imageSmoothingEnabled=true;{const SW=imgs.scene.width,SH=imgs.scene.height,sc=Math.max(cw/SW,ch/SH);CAM={sc,ox:(cw-SW*sc)/2,oy:(ch-SH*sc)*.5}}const bh=Math.min(ch-120,380);COL={x:cw-124,y:Math.round((ch-bh)/2)+8,w:38,h:bh};PRG={x:cw-70,y:COL.y,w:14,h:bh}}
  fit();window.addEventListener('resize',fit);
- function setBar(){root.querySelector('[data-a=snd]').textContent=fxSnd.on?'🔊':'🔇';if(menu){menu.innerHTML=`<button class="x" data-a="menux">✕</button>`+FX_RODS.map((r,i)=>`<button data-a="rod" data-i="${i}" class="${i===rodI?'on':''}">${r.name}</button>`).join('')+`<button data-a="log">📖 Log ${Object.keys(log.caught).length}/8</button><button data-a="help">❓ How to play</button>`}}
+ function setBar(){root.querySelector('[data-a=snd]').textContent=fxSnd.on?'🔊':'🔇';if(menu){menu.innerHTML=`<button class="x" data-a="menux">✕</button>`+FX_RODS.map((r,i)=>`<button data-a="rod" data-i="${i}" class="${i===rodI?'on':''}">${r.name}</button>`).join('')+`<button data-a="log">📖 Log ${FL.filter(f=>log.caught[f.id]).length}/${FL.length}</button><button data-a="help">❓ How to play</button>`}}
  function toggleMenu(){if(menu){menu.remove();menu=null;return}menu=document.createElement('div');menu.className='fx-menu';wrap.appendChild(menu);setBar()}
  const INTRO={icon:'🎣',title:'The Low Bridge toll',goal:'Land 3 fish for the keeper. At least one must be Uncommon or better.',why:'The old bridge keeper at Low Bridge only lowers the plank for travelers who bring him a fresh catch, and tonight the tide is out. The only way across is to fish from his pier until he is satisfied. Word is a Riverwyrm once swallowed a lost slab whole.',how:['Hold to charge your cast, release to throw. More power throws farther.','When the bobber dips and you see the !, tap right away to hook it.','Hold (mouse, Space or touch) to raise the green bar, let go to drop it. Keep it on the fish. The side meter fills while you are on it and drains when you are off.','Slab shards sometimes drift through the bar. Keep the green on them too.']};
- if(ST)Object.assign(INTRO,{title:'The Long Bridge toll',goal:'Land 3 fish. One must be Uncommon or better.',tips:[['👆','Hold to charge, release to cast'],['❗','Tap fast when the bobber dips'],['🎚️','Hold to lift the bar. Keep it on the fish']]});
+ if(GR)Object.assign(INTRO,GR.intro);if(ST)Object.assign(INTRO,{title:'The Long Bridge toll',goal:'Land 3 fish. One must be Uncommon or better.',tips:[['👆','Hold to charge, release to cast'],['❗','Tap fast when the bobber dips'],['🎚️','Hold to lift the bar. Keep it on the fish']]});
  setBar();
  const say=m=>{S.msg=m;hint.textContent=m};
  function reset(){S.st='idle';S.fish=null;S.shadow=null;S.charging=false;S.hold=false;say(isOwner()?'Hold to charge your cast, release to throw.':'')}
  reset();S.card=miniIntro(wrap,INTRO);
- function cast(){fxSnd.init();const rod=FX_RODS[rodI];S.fish=fxPick(cfg,rod,S.power);log.casts++;fxSave(log);
+ function cast(){fxSnd.init();if(GR){const m=GR.onCast();if(m!==true){say(m);return}}const rod=FX_RODS[rodI];S.fish=fxPick(cfg,rod,S.power,FL);log.casts++;fxSave(log);
   const p=S.power,ty=SHt()*(.595-.17*p),vw=Math.min(imgs.scene.width,cw/CAM.sc),v0=Math.max(0,-CAM.ox/CAM.sc),tx=v0+vw*(.25+Math.random()*.5),T=tipPt();S.bob={x:T.x,y:T.y,tx,ty,fx:T.x,fy:T.y};S.st='fly';S.t=0;fxSnd.cast();say('')}
  function land(){S.st='wait';S.bT=0;S.biteAt=(cfg.biteMin+Math.random()*(cfg.biteMax-cfg.biteMin))*(0.75+S.power*.5);fxSnd.splash();
-  const side=Math.random()<.5?-1:1,off=Math.min(imgs.scene.width*.34,cw/CAM.sc*.5);S.shadow={x:S.bob.x+side*off,y:S.bob.y+(Math.random()*20-10),sx:S.bob.x+side*off,nib:0};S.shadow.dir=side<0?-1:1;const ids=FX_FISH.map(f=>f.id).filter(i=>sil[i]);S.decoys=[];for(let q=0;q<3;q++){const dd=Math.random()<.5?-1:1,id=ids[Math.floor(Math.random()*ids.length)];S.decoys.push({id,x:S.bob.x+(Math.random()*2-1)*off*1.3,y:S.bob.y+30+Math.random()*60-20,v:(14+Math.random()*16)*dd,sc:.35+Math.random()*.25})}say('Waiting for a bite...')}
+  const side=Math.random()<.5?-1:1,off=Math.min(imgs.scene.width*.34,cw/CAM.sc*.5);S.shadow={x:S.bob.x+side*off,y:S.bob.y+(Math.random()*20-10),sx:S.bob.x+side*off,nib:0};S.shadow.dir=side<0?-1:1;const ids=FL.map(f=>f.id).filter(i=>sil[i]);S.decoys=[];for(let q=0;q<3;q++){const dd=Math.random()<.5?-1:1,id=ids[Math.floor(Math.random()*ids.length)];S.decoys.push({id,x:S.bob.x+(Math.random()*2-1)*off*1.3,y:S.bob.y+30+Math.random()*60-20,v:(14+Math.random()*16)*dd,sc:.35+Math.random()*.25})}say('Waiting for a bite...')}
  function bite(){S.st='bite';S.hookT=cfg.hookWindow;fxSnd.bite();say('Bite! Tap now!')}
  function hook(){fxSnd.hook();S.st='fight';const d=S.fish.d;S.y=1-barH()-.02;S.v=0;S.prog=cfg.startProg;S.perfect=true;S.f={pos:.55,tgt:.4,tm:0};S.gotChest=false;S.chestProg=0;
   S.chest=Math.random()<cfg.chest?{pos:.15+Math.random()*.7,at:2+Math.random()*2}:null;say('Keep the bar on the fish!')}
@@ -4958,12 +4958,12 @@ async function fishOpen(opts){const ST=!!(opts&&opts.story);
   if(S.chest){S.chest.at-=dt;if(S.chest.at<=0&&!S.gotChest){const cin=S.chest.pos>=S.y&&S.chest.pos<=S.y+bh;S.chestProg+=cin?dt*.45:-dt*.25;S.chestProg=Math.max(0,Math.min(1,S.chestProg));if(S.chestProg>=1){S.gotChest=true;fxSnd.tone(1200,.1,'triangle',.07)}}}
   S.prog=Math.min(1,S.prog);if(S.prog>=1)catchIt();else if(S.prog<=0){fleed('It got away. Reel steadier next time.')}}
  function catchIt(){const f=S.fish,k=Math.random(),sz=Math.round(f.len[0]+(f.len[1]-f.len[0])*(S.perfect?.55+k*.45:k*.85));
-  const rec=log.caught[f.id]||{n:0,best:0,perfect:0};const isNew=rec.n===0,isBest=sz>rec.best;rec.n++;rec.best=Math.max(rec.best,sz);if(S.perfect)rec.perfect++;log.caught[f.id]=rec;if(S.gotChest)log.shards++;S.toll++;if(f.rar!=='Common')S.tollRare=true;S.tollPaid=S.toll>=3&&S.tollRare;if(S.tollPaid){log.tolls=(log.tolls||0)+1;S.toll=0;S.tollRare=false}fxSave(log);
-  S.st='result';S.res={f,sz,isNew,isBest,perfect:S.perfect,shard:S.gotChest,paid:S.tollPaid};fxSnd.win(f.w<10);setBar();showCard()}
- function showCard(){const r=S.res,d=document.createElement('div'),RC={Common:'#9aa4b2',Uncommon:'#5fd16a',Rare:'#4aa8ff',Epic:'#b36bff',Legendary:'#ffc933'}[r.f.rar]||'#ffd24a';d.className='fx-card';d.innerHTML=`<div class="fx-fc" style="border-color:${RC};box-shadow:0 0 28px ${RC}66;background:linear-gradient(160deg,#16213a,#0c1322 60%,${RC}22)"><img src="${FISH_ASSETS['fish_'+r.f.id]}" alt="" style="height:96px"><h3>${r.f.name}</h3><div style="color:${RC};font-weight:700;letter-spacing:.6px">${r.f.rar.toUpperCase()}${r.isNew?' · NEW IN YOUR LOG':''}</div><div>${r.sz} in${r.isBest&&!r.isNew?' · new personal best':''}${r.perfect?' · Perfect catch':''}</div><p style="opacity:.8">${r.f.blurb}</p>${r.shard?'<p style="color:#c8a0ff">You also pulled up a slab shard.</p>':''}${r.paid?'<p style="color:#ffd24a;font-weight:700">Toll paid. The keeper nods and lowers the plank.</p>':''}<button data-a="again" style="padding:8px 16px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer">${r.paid?'Keep fishing':'Cast again'}</button></div>`;wrap.appendChild(d);S.card=d}
+  const rec=log.caught[f.id]||{n:0,best:0,perfect:0};const isNew=rec.n===0,isBest=sz>rec.best;rec.n++;rec.best=Math.max(rec.best,sz);if(S.perfect)rec.perfect++;log.caught[f.id]=rec;if(S.gotChest)log.shards++;S.toll++;if(f.rar!=='Common')S.tollRare=true;S.tollPaid=!GR&&S.toll>=3&&S.tollRare;if(S.tollPaid){log.tolls=(log.tolls||0)+1;S.toll=0;S.tollRare=false}fxSave(log);
+  S.st='result';S.res={f,sz,isNew,isBest,perfect:S.perfect,shard:S.gotChest,paid:S.tollPaid};if(GR){try{S.res.gr=GR.onCatch(f,sz,S.perfect)}catch(e){console.warn('ground',e)}}fxSnd.win(f.rar!=='Common'&&f.rar!=='Uncommon');setBar();showCard()}
+ function showCard(){const r=S.res,d=document.createElement('div'),RC={Common:'#9aa4b2',Uncommon:'#5fd16a',Rare:'#4aa8ff',Epic:'#b36bff',Legendary:'#ffc933'}[r.f.rar]||'#ffd24a';d.className='fx-card';d.innerHTML=`<div class="fx-fc" style="border-color:${RC};box-shadow:0 0 28px ${RC}66;background:linear-gradient(160deg,#16213a,#0c1322 60%,${RC}22)"><img src="${FISH_ASSETS['fish_'+r.f.id]}" alt="" style="height:96px"><h3>${r.f.name}</h3><div style="color:${RC};font-weight:700;letter-spacing:.6px">${r.f.rar.toUpperCase()}${r.isNew?' · NEW IN YOUR LOG':''}</div><div>${r.sz} in${r.isBest&&!r.isNew?' · new personal best':''}${r.perfect?' · Perfect catch':''}</div><p style="opacity:.8">${r.f.blurb}</p>${r.shard?'<p style="color:#c8a0ff">You also pulled up a slab shard.</p>':''}${r.gr||''}${r.paid?'<p style="color:#ffd24a;font-weight:700">Toll paid. The keeper nods and lowers the plank.</p>':''}<button data-a="again" style="padding:8px 16px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer">${r.paid?'Keep fishing':'Cast again'}</button></div>`;wrap.appendChild(d);S.card=d}
  function closeCard(){if(S.card){S.card.remove();S.card=null}if(ST&&S.tollPaid&&opts.done&&!S.fin){S.fin=1;const d=opts.done;close();d({win:true});return}reset()}
- function showLog(){const d=document.createElement('div');d.className='fx-card';d.innerHTML=`<div><h3>Fishing log</h3><div>${Object.keys(log.caught).length} of 8 · ${log.casts} casts · ${log.escapes} got away · ${log.shards} slab shards · ${log.tolls||0} tolls paid</div><div class="fx-log">${FX_FISH.map(f=>{const r=log.caught[f.id];return `<div>${r?`<img src="${FISH_ASSETS['fish_'+f.id]}" alt="">`:`<div style="height:34px;font-size:22px">?</div>`}<br>${r?f.name:'???'}<br>${r?`x${r.n} · best ${r.best} in${r.perfect?' · '+r.perfect+' perfect':''}`:''}</div>`}).join('')}</div><button data-a="logx" style="margin-top:12px;padding:8px 16px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer">Close</button></div>`;wrap.appendChild(d);S.logCard=d}
- function close(){if(ST&&opts.done&&!S.fin){S.fin=1;const d=opts.done;setTimeout(()=>d({abort:true}),0)}cancelAnimationFrame(S.raf);fxSnd.ambOff();window.removeEventListener('resize',fit);document.removeEventListener('click',S.navClose,true);document.removeEventListener('keydown',kd,true);document.removeEventListener('keyup',ku,true);root.remove();FSH=null}
+ function showLog(){const d=document.createElement('div');d.className='fx-card';d.innerHTML=`<div><h3>Fishing log</h3><div>${FL.filter(f=>log.caught[f.id]).length} of ${FL.length} · ${log.casts} casts · ${log.escapes} got away · ${log.shards} slab shards · ${log.tolls||0} tolls paid</div><div class="fx-log">${FL.map(f=>{const r=log.caught[f.id];return `<div>${r?`<img src="${FISH_ASSETS['fish_'+f.id]}" alt="">`:`<div style="height:34px;font-size:22px">?</div>`}<br>${r?f.name:'???'}<br>${r?`x${r.n} · best ${r.best} in${r.perfect?' · '+r.perfect+' perfect':''}`:''}</div>`}).join('')}</div><button data-a="logx" style="margin-top:12px;padding:8px 16px;border-radius:10px;border:0;background:#ffd24a;font-weight:700;cursor:pointer">Close</button></div>`;wrap.appendChild(d);S.logCard=d}
+ function close(){if(GR&&GR.onClose)try{GR.onClose()}catch(e){}if(ST&&opts.done&&!S.fin){S.fin=1;const d=opts.done;setTimeout(()=>d({abort:true}),0)}cancelAnimationFrame(S.raf);fxSnd.ambOff();window.removeEventListener('resize',fit);document.removeEventListener('click',S.navClose,true);document.removeEventListener('keydown',kd,true);document.removeEventListener('keyup',ku,true);root.remove();FSH=null}
  function down(){fxSnd.init();fxSnd.ambOn();if(S.card||S.logCard)return;
   if(S.st==='idle'){S.charging=true;S.power=0;S.pdir=1}else if(S.st==='bite'){hook()}else if(S.st==='fight'){S.hold=true}else if(S.st==='wait'){fleed('You reeled in too early.');}}
  function up(){if(S.st==='fight')S.hold=false;if(S.charging){S.charging=false;if(S.st==='idle')cast()}}
@@ -4984,7 +4984,7 @@ async function fishOpen(opts){const ST=!!(opts&&opts.story);
   if(S.nibT>0)S.nibT-=dt;
   if(S.st==='bite'){S.hookT-=dt;if(S.hookT<=0)fleed('It spat the hook. Be quicker.')}
   if(S.st==='fight')fightStep(dt);
-  {const tgt=S.st==='fight'?(S.inb?.5:1):S.st==='bite'?.8:0;S.bendT=tgt;S.bend+=(S.bendT-S.bend)*Math.min(1,dt*8);const lab={idle:'CAST',fly:'...',wait:'WAIT',bite:'HOOK!',fight:'REEL',result:'...'}[S.st]||'CAST';if(reelEl.textContent!==lab)reelEl.textContent=lab;const tt='Toll: '+S.toll+'/3'+(S.toll>=3?'':(S.tollRare?' · rare ✓':' · need an Uncommon+'));if(tollEl.dataset.t!==tt){tollEl.dataset.t=tt;tollEl.innerHTML='<span>'+tt+'</span>'}}
+  {const tgt=S.st==='fight'?(S.inb?.5:1):S.st==='bite'?.8:0;S.bendT=tgt;S.bend+=(S.bendT-S.bend)*Math.min(1,dt*8);const lab={idle:'CAST',fly:'...',wait:'WAIT',bite:'HOOK!',fight:'REEL',result:'...'}[S.st]||'CAST';if(reelEl.textContent!==lab)reelEl.textContent=lab;const tt=GR?GR.hud():'Toll: '+S.toll+'/3'+(S.toll>=3?'':(S.tollRare?' · rare ✓':' · need an Uncommon+'));if(tollEl.dataset.t!==tt){tollEl.dataset.t=tt;tollEl.innerHTML='<span>'+tt+'</span>'}}
   draw();S.raf=requestAnimationFrame(frame)}
  function draw(){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#05080d';g.fillRect(0,0,cw,ch);
   const sc=CAM.sc,ox=CAM.ox,oy=CAM.oy;
@@ -6105,22 +6105,23 @@ const WCARDS=[];
 WT_DATA.forEach(([dex,mon,city,country,motif,pal,v],i)=>WCARDS.push({id:'wt-'+dex,name:`${mon} in ${city}`,wt:1,wtI:i,dex,mon,place:city,country,motif,pal,img:FAVART(dex),value:Math.round(v*1e6),raw:Math.round(v*1e6/2.5),est:false,setId:'world',setName:'World Tour',num:`${i+1}/${WT_DATA.length}`,rarity:'World Tour',slab:true,grade:10}));
 WD_DATA.forEach(([dex,mon,place,motif,pal,v],i)=>WCARDS.push({id:'wd-'+dex,name:`${mon} at ${place}`,wd:1,wtI:i,dex,mon,place,country:'Wonder',motif,pal,img:FAVART(dex),value:Math.round(v*1e6),raw:Math.round(v*1e6/2.5),est:false,setId:'world',setName:'Wonders',num:`${i+1}/${WD_DATA.length}`,rarity:'Wonder',slab:true,grade:10}));
 const worldSlabs=()=>cached('worldslabs',()=>WCARDS.map(c=>({...c})));
-function poolFor(t){return t.pool==='world'?worldSlabs():t.pool==='mega'?whalePoolM():whalePool()}
+function poolFor(t){return t.pool==='club1'?clubSlabs(1):t.pool==='club2'?clubSlabs(2):t.pool==='world'?worldSlabs():t.pool==='mega'?whalePoolM():whalePool()}
 const wtHeld=()=>{const s=new Set();for(const c of game.owned)if(c.wt)s.add(c.id);return s.size};
 const wdHeld=()=>{const s=new Set();for(const c of game.owned)if(c.wd)s.add(c.id);return s.size};
 const wtHas=id=>game.owned.some(c=>c.id===id);
 function wtFace(c){const P=WT_PAL[c.pal]||WT_PAL.dusk,[a,b,k]=P,sc=(WSCENE[c.motif]||WSCENE.mount)();
  const stars=(c.pal==='night'||c.pal==='neon'||c.pal==='aurora'||c.pal==='dusk')?Array.from({length:22},(_,i)=>`<circle class="w" cx="${(i*47+c.dex*13)%98+1}" cy="${(i*29+c.dex*7)%46+14}" r="${.35+((i+c.dex)%3)*.28}" opacity="${.35+((i+c.dex)%4)*.15}"/>`).join(''):'';
- const sunx=18+(c.dex*17)%64,svg=`<svg class="sc" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stars}<circle cx="${sunx}" cy="34" r="17" fill="${k}" opacity=".12"/><circle cx="${sunx}" cy="34" r="12" fill="${k}" opacity=".22"/><circle cx="${sunx}" cy="34" r="8" fill="${k}" opacity=".9"/><g transform="translate(0 40) scale(1)">${sc}</g><path d="M0 120 Q28 112 52 118 T100 114 V140 H0Z" fill="#000" opacity=".5"/></svg>`;
- const isW=!!c.wd,tag=isW?'WONDER':'WORLD TOUR',no=String(c.wtI+1).padStart(2,'0');
- return `<div class="wtf${isW?' wd':''}" style="--a:${a};--b:${b};--c:${k}">${svg}<div class="wtf-top"><span>${tag}</span><b>No.${no}</b></div><div class="wtf-art"><img src="${esc(FAVART(c.dex))}" alt="${esc(c.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.opacity=.2"></div><div class="wtf-stamp">${esc(String(c.place).replace(/^the /i,'').toUpperCase().slice(0,18))}</div><div class="wtf-name">${esc(c.name)}<small><span>${esc(c.country)}</span><span>${moneyS(c.value)}</span></small></div><i class="wtf-holo"></i></div>`}
+ const sunx=18+(c.dex*17)%64,svg=`<svg class="sc" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stars}<circle cx="${sunx}" cy="34" r="17" fill="${k}" opacity=".12"/><circle cx="${sunx}" cy="34" r="12" fill="${k}" opacity=".22"/><circle cx="${sunx}" cy="34" r="8" fill="${k}" opacity=".9"/><g transform="translate(0 ${c.cv?27:40}) scale(1)">${sc}</g><path d="M0 120 Q28 112 52 118 T100 114 V140 H0Z" fill="#000" opacity=".5"/></svg>`;
+ const isW=!!c.wd,tag=c.cl?c.clTag:isW?'WONDER':'WORLD TOUR',no=String(c.wtI+1).padStart(2,'0');
+ return `<div class="wtf${isW?' wd':''}${c.cl?' cl':''}${c.cv?' cv':''}${c.cd?' cd':''}" style="--a:${a};--b:${b};--c:${k}">${svg}<div class="wtf-top"><span>${tag}</span><b>No.${no}</b></div><div class="wtf-art"><img src="${esc(c.art||FAVART(c.dex))}" alt="${esc(c.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.opacity=.2"></div><div class="wtf-stamp">${esc(String(c.place).replace(/^the /i,'').toUpperCase().slice(0,18))}</div><div class="wtf-name">${esc(c.name)}<small><span>${esc(c.country)}</span><span>${moneyS(c.value)}</span></small></div><i class="wtf-holo"></i></div>`}
+
 
 /* ---------- Titan and Eternal ---------- */
 TIERS.push({id:'titan',name:'Titan Pack',tag:'TITAN',price:100000000,color:'#ffb347',kind:'whale',n:2,black:.25,lvl:70,pool:'world',ret:.96,step:5e6,pmin:40e6,tint:'hue-rotate(15deg) saturate(2.4) brightness(1.15)',stamp:'TITAN',bands:[[8e6,16e6,62],[16e6,32e6,27],[32e6,64e6,9],[64e6,1e9,2]],blurb:'2 slabs · World Tour and Wonders cards',desc:'Two slabs from the World Tour and the Wonders of the World, worth $8 million to $880 million each, with a shot at Black Label. Kyle would like it noted that Meowth is not a tourist, he lives in the tower.'});
 TIERS.push({id:'eternal',name:'Eternal Pack',tag:'ETERNAL',price:500000000,color:'#7ef0ff',kind:'whale',n:1,black:1,solo:true,lvl:90,pool:'world',ret:.96,step:25e6,pmin:150e6,tint:'hue-rotate(165deg) saturate(1.9) brightness(1.3)',stamp:'ETERNAL',bands:[[30e6,80e6,66],[80e6,200e6,22],[200e6,400e6,9],[400e6,1e9,3]],blurb:'1 slab · always Black Label',desc:'One draw from the Wonders of the World, and it always comes back Black Label. Nothing has been this expensive before. Doug asked if it comes with a boat. It does not.'});
 WT.add('titan');WT.add('eternal');
 TICKET_SHOP.push([150000,'titan','Titan Pack'],[700000,'eternal','Eternal Pack']);
-UNLOCKS[70]='Titan Pack';UNLOCKS[90]='Eternal Pack';UNLOCKS[100]='Triple digits';UNLOCKS[150]='Max level';
+UNLOCKS[70]='Titan Pack';UNLOCKS[90]='Eternal Pack';UNLOCKS[100]='Triple digits';UNLOCKS[150]='Halfway up the pier';UNLOCKS[200]='Double century';UNLOCKS[250]='Max level';
 
 /* ---------- World Passport: milestones and album ---------- */
 const WT_MILES=[[8,{titan:1,tickets:50}],[16,{titan:2,tickets:100}],[24,{titan:3,eternal:1,tickets:200}],[36,{eternal:2,titan:2,tickets:400}],[48,{eternal:5,cash:250e6,tickets:1500}]];
@@ -6168,6 +6169,10 @@ TROPHIES2.push(
  {id:'t2-lv100',icon:'💯',name:'Triple Digits',desc:'Reach level 100.',test:g=>g.level>=100,reward:{eternal:1,tickets:500}},
  {id:'t2-lv125',icon:'🛰️',name:'Orbit',desc:'Reach level 125.',test:g=>g.level>=125,reward:{eternal:2,tickets:1000}},
  {id:'t2-lv150',icon:'🌍',name:'Doug Hands You The Keys',desc:'Reach level 150. Doug says the keys are to a boat. It is not your boat.',test:g=>g.level>=150,reward:{eternal:4,tickets:2500}},
+ {id:'t2-lv175',icon:'🚀',name:'Doug Lost Count',desc:'Reach level 175.',test:g=>g.level>=175,reward:{platinum:1,tickets:4000}},
+ {id:'t2-lv200',icon:'🏔️',name:'Double Century',desc:'Reach level 200. Doug sent a fruit basket. The fruit is a Rolex.',test:g=>g.level>=200,reward:{sovereign:1,platinum:2,tickets:8000}},
+ {id:'t2-lv225',icon:'🛸',name:'Past The Rich List',desc:'Reach level 225.',test:g=>g.level>=225,reward:{sovereign:2,platinum:3,tickets:12000}},
+ {id:'t2-lv250',icon:'👑',name:'Doug Retires. You Do Not.',desc:'Reach level 250. The top. Doug is already making the next floor.',test:g=>g.level>=250,reward:{sovereign:4,platinum:4,tickets:25000,cash:100e9}},
  {id:'t2-wt-all',icon:'🛂',name:'Around The World',desc:`Hold all ${WT_DATA.length} World Tour cards.`,test:g=>(g.owned||[]).filter(c=>c.wt).reduce((s,c)=>s.add(c.id),new Set()).size>=WT_DATA.length,reward:{tickets:1000}},
  {id:'t2-wd-all',icon:'🌋',name:'Wonder Hoarder',desc:`Hold all ${WD_DATA.length} Wonders cards.`,test:g=>(g.owned||[]).filter(c=>c.wd).reduce((s,c)=>s.add(c.id),new Set()).size>=WD_DATA.length,reward:{tickets:1500}},
  {id:'t2-trunk-10',icon:'🧳',name:'Baggage Claim',desc:'Hold 10 Souvenir Trunks, sealed.',test:g=>(g.trunks||[]).length>=10,reward:{titan:1}},
@@ -6183,10 +6188,475 @@ async function runSeason2(){try{if(!lateReady()||game.audits['season2-1223']||ga
  s2Busy=false}catch(e){s2Busy=false;console.warn('season2',e)}}
 async function runLate(){try{if(!lateReady()||game.audits['late-1223']||(game.level||1)<40||!game.audits['season2-1223'])return;
  lateBusy=true;game.audits['late-1223']=Date.now();save();try{Cloud.push()}catch(e){}
- await modal({icon:'💰',title:'The Endgame Got Rich',html:`<p>You all got big. Kyle noticed. The old endgame is now the middle game, and Doug filed the paperwork before you finished reading this.</p><ul style="text-align:left;font-size:13px;line-height:1.5;padding-left:18px"><li>⭐ <b>Levels go to 150.</b> Rewards the whole way up, and level 150 pays out like a small country.</li><li>🏛️ <b>Titan Pack</b> at level 70 and <b>Eternal Pack</b> at level 90. Past the Void. Cards worth $8M to $880M. Yes, really.</li><li>🧳 <b>Souvenir Trunks</b> at level 60. Sealed luggage, $80M to $1.5B, on a shelf that rotates every few hours. Hold them for payouts or crack them open and hope.</li><li>🎟️ <b>Ticket Shop</b> has Titans and Eternals now. Your tickets finally have somewhere to be spent.</li></ul><p class="muted" style="font-size:12.5px">Johnny asked how much a Titan costs. Emily asked for the odds. Zack asked if there is a quiz. Go be degenerates, internationally.</p>`,buttons:[{label:'Pack my bags',primary:true}]});
+ await modal({icon:'💰',title:'The Endgame Got Rich',html:`<p>You all got big. Kyle noticed. The old endgame is now the middle game, and Doug filed the paperwork before you finished reading this.</p><ul style="text-align:left;font-size:13px;line-height:1.5;padding-left:18px"><li>⭐ <b>Levels go to 250.</b> Rewards the whole way up, and the top pays out like a small country.</li><li>🏛️ <b>Titan Pack</b> at level 70 and <b>Eternal Pack</b> at level 90. Past the Void. Cards worth $8M to $880M. Yes, really.</li><li>🧳 <b>Souvenir Trunks</b> at level 60. Sealed luggage, $80M to $1.5B, on a shelf that rotates every few hours. Hold them for payouts or crack them open and hope.</li><li>🎟️ <b>Ticket Shop</b> has Titans and Eternals now. Your tickets finally have somewhere to be spent.</li></ul><p class="muted" style="font-size:12.5px">Johnny asked how much a Titan costs. Emily asked for the odds. Zack asked if there is a quiz. Go be degenerates, internationally.</p>`,buttons:[{label:'Pack my bags',primary:true}]});
  lateBusy=false}catch(e){lateBusy=false;console.warn('late',e)}}
 setTimeout(runSeason2,14000);setInterval(runSeason2,19000);
 setTimeout(runLate,23000);setInterval(runLate,25000);
+
+/* ========== THE BILLIONAIRES' PLAYGROUND: club card series, Platinum and Sovereign packs ========== */
+(()=>{const s=document.createElement('style');s.textContent=`
+.wtf.cv .wtf-art{bottom:47%;height:33%;left:28%;right:0}
+.wtf.cd:not(.cv) .wtf-art{bottom:15%;height:50%}
+.slab-win .wtf{display:block;height:100%;width:auto;margin:0 auto;border-radius:4% / 2.9%}
+.pp-grid .wtf.cl .wtf-name{display:none}
+.wtf.cl .wtf-top span{font-size:4.2cqw}
+`;document.head.appendChild(s)})();
+const WH=x=>WC(x,74,7,'m')+WC(x,74,3,'w');
+Object.assign(WSCENE,{
+ coupe:()=>WP('M5 72 V66 Q7 61 20 60 L33 51 Q37 49 46 49 H62 Q70 49 76 57 L90 60 Q96 62 96 68 V72Z','l')+WP('M36 52 L46 51 V59 H29Z M50 51 H61 L70 59 H50Z')+WH(25)+WH(76),
+ suv:()=>WP('M5 72 V58 Q5 54 12 53 L24 52 L29 44 H70 L77 52 L90 54 Q96 56 96 62 V72Z','l')+WP('M31 46 H47 V52 H27Z M51 46 H69 L74 52 H51Z')+WH(24)+WH(78),
+ truck:()=>WP('M5 72 V56 Q5 53 10 52 L18 51 L24 43 H44 L50 52 H52 V72Z','l')+WR(54,56,42,16,'l')+WR(54,54,42,3)+WP('M26 45 H42 L46 51 H22Z')+WH(22)+WH(80),
+ retro:()=>WP('M4 72 V64 Q6 61 22 61 L38 49 H60 L68 59 H90 Q96 61 96 67 V72Z','l')+WP('M40 51 H58 L64 59 H34Z')+WH(24)+WH(78),
+ hyper:()=>WP('M4 72 V67 L30 58 L56 49 Q70 47 82 55 L96 63 V72Z','l')+WP('M40 56 L56 50 Q64 49 70 54 L48 58Z')+WH(22)+WH(78),
+ limo:()=>WP('M3 72 V60 Q3 56 8 55 L40 54 L48 46 H72 L80 54 H92 Q97 56 97 62 V72Z','l')+WR(12,57,10,6)+WR(26,57,10,6)+WP('M50 48 H70 L76 54 H46Z')+WH(18)+WH(48)+WH(80),
+ jet:()=>WP('M6 62 L2 44 L14 44 L24 58Z','l')+WP('M3 63 Q10 53 40 52 L82 52 Q98 54 98 60 Q98 66 80 67 L12 67 Q5 67 3 63Z','l')+WP('M44 62 L68 79 L54 79 L32 63Z')+wLoop(6,i=>WR(38+i*7,56,4,3))+WP('M84 54 L94 57 L86 59Z'),
+ airliner:()=>WP('M4 58 L0 36 L16 36 L28 55Z','l')+WP('M2 60 Q8 46 40 45 H84 Q99 47 99 58 Q99 67 82 68 H10 Q4 68 2 60Z','l')+WP('M40 62 L70 80 L50 80 L26 62Z')+wLoop(11,i=>WR(18+i*6,52,3.4,3))+WP('M88 49 L96 53 L90 56Z'),
+ prop:()=>WP('M12 62 L8 48 L18 50 L26 60Z','l')+WP('M12 64 Q16 55 40 55 L74 57 Q82 60 74 66 L20 68Z','l')+WR(34,66,36,3)+WR(40,66,2,9)+WR(62,66,2,9)+WC(80,62,4)+WL('M84 48 L84 74','sw',2)+WC(41,76,3.4)+WC(63,76,3.4),
+ heli:()=>WE(46,64,22,10,'l')+WP('M66 62 L96 58 L96 62 L68 68Z','l')+WR(12,46,68,1.6)+WR(45,47,3,8)+WR(26,76,38,1.6)+WE(36,62,8,6)+WC(96,60,4,'a'),
+ speed:()=>WP('M6 70 L18 62 H78 L96 54 L88 72 Q50 78 6 70Z','l')+WP('M32 62 L40 50 H60 L66 62Z')+WL('M4 78 Q30 74 60 78 T98 76','sw'),
+ yacht:()=>WP('M3 66 H97 Q92 76 80 77 H14 Q6 74 3 66Z','l')+WR(14,58,66,8,'a')+WR(24,50,44,8,'l')+WR(34,43,24,7,'a')+WR(46,34,1.4,9)+wLoop(8,i=>WR(18+i*7.6,60,4,3.4))+wLoop(5,i=>WR(28+i*8,52,4,3.4))+WL('M2 79 Q30 75 60 79 T98 77','sw'),
+ sail:()=>WP('M10 68 H84 Q78 76 66 77 H22 Q14 75 10 68Z','l')+WR(46,14,1.6,54)+WP('M48 16 L48 64 L82 64Z','w')+WP('M44 28 L44 64 L18 64Z','a')+WL('M2 79 Q30 75 60 79 T98 77','sw'),
+ sub:()=>WE(50,64,44,11,'l')+WP('M42 53 H58 L56 46 H44Z','l')+WR(52,38,1.6,9)+WR(52,38,7,1.6)+wLoop(5,i=>WC(26+i*12,64,2.6))+WP('M92 64 L98 58 V70Z')+WL('M2 78 Q30 74 60 78 T98 76','sw'),
+ mansion:()=>WR(8,58,84,22)+WP('M4 58 L50 34 L96 58Z')+wLoop(7,i=>WR(16+i*11,60,3,20,'l'))+WR(44,48,12,10,'l')+WP('M46 80 V68 Q50 63 54 68 V80Z','a'),
+ tower:()=>WR(34,8,32,72)+WR(40,0,20,10)+wLoop(8,i=>WR(38,14+i*8,24,1.4,'l'))+WR(49,-7,2,8)+WR(22,50,12,30)+WR(66,44,12,36),
+ castle:()=>WR(20,40,60,40)+WR(8,26,18,54)+WR(74,26,18,54)+WR(40,18,20,62)+wLoop(4,i=>WR(8+i*5,22,3,5))+wLoop(4,i=>WR(74+i*5,22,3,5))+wLoop(4,i=>WR(40+i*5.5,14,3.4,5))+WP('M44 80 V64 Q50 56 56 64 V80Z','l')+WL('M50 14 V4 M50 4 L60 7 L50 10','sl'),
+ casino:()=>WR(10,40,80,40)+WR(18,24,64,14,'l')+wLoop(13,i=>WC(20+i*5,31,1.4,'w'))+wLoop(10,i=>WC(16+i*7.6,44,1.5,'w'))+WR(40,54,20,26,'a')+WL('M30 8 L34 20 M70 8 L66 20','sl'),
+ island:()=>WP('M0 74 Q50 68 100 74 V80 H0Z')+WP('M16 74 Q50 54 84 74Z','l')+WL('M50 64 Q47 50 52 38','s',2.2)+WL('M52 38 Q62 34 70 43 M52 38 Q42 32 34 41 M52 38 Q56 28 66 29 M52 38 Q46 28 38 28','s',2.2)+WR(62,65,10,8)+WP('M60 65 L67 60 L74 65Z','l'),
+ stadium:()=>WP('M4 78 Q8 54 50 52 Q92 54 96 78Z')+WE(50,55,38,5,'l')+WR(10,30,2,34)+WR(88,30,2,34)+WR(5,26,12,5,'w')+WR(83,26,12,5,'w')+wLoop(8,i=>WR(18+i*8,62,4,2,'a')),
+ base:()=>WP('M0 74 Q50 68 100 74 V80 H0Z')+WP('M24 74 Q24 46 50 46 Q76 46 76 74Z','a')+WL('M24 74 Q24 46 50 46 Q76 46 76 74','sw')+WR(60,66,24,8,'l')+WR(12,68,14,6,'l')+WR(40,32,1.5,14)+WC(40,31,3,'l'),
+ throne:()=>WR(30,30,40,50)+WR(24,56,52,6,'l')+WP('M30 30 L38 18 L46 30 L50 14 L54 30 L62 18 L70 30Z','l')+WR(36,64,28,16,'a'),
+ vault:()=>WR(14,24,72,56)+WC(50,52,18,'l')+WC(50,52,12)+WL('M50 40 V64 M38 52 H62','sw',2)+WR(20,76,60,4,'l'),
+ stage:()=>WR(6,64,88,16)+WR(20,20,60,4,'l')+WR(20,20,3,44)+WR(77,20,3,44)+wLoop(7,i=>WC(26+i*8,28,2.4,'w'))+WP('M30 64 L50 40 L70 64Z','a'),
+ statue:()=>WR(32,66,36,14)+WR(38,56,24,10,'l')+WP('M44 56 L44 36 Q50 26 56 36 L56 56Z')+WC(50,26,6)+WL('M56 40 L68 30','s',3)+WC(70,28,3,'l')
+});
+/* club series: [dex, full name, motif, palette, value in $M] */
+const CL_DEFS=[
+ {k:'gar',tag:'THE GARAGE',name:'Garage',perk:.0025,cv:1,rows:[
+  [25,'Pikachu Thunderbolt Roadster','coupe','day',120],[133,'Eevee Minivan of Many Forms','suv','sand',135],[52,'Meowth Gold-Plated Taxi','coupe','sand',150],[143,'Snorlax Monster Truck','truck','jade',170],[6,'Charizard Hellfire Hypercar','hyper','fire',200],[150,'Mewtwo Psychic Prototype','hyper','neon',230],[94,'Gengar Haunted Hearse','limo','night',255],[9,'Blastoise Amphibious Truck','truck','sea',280],[149,'Dragonite Delivery Van','suv','dusk',310],[131,'Lapras Surf Wagon','suv','ice',340],[39,"Jigglypuff Divorce Convertible",'coupe','rose',370],[54,'Psyduck Rental With No Insurance','coupe','day',400],[68,'Machamp Four-Arm Drive','retro','fire',440],[130,'Gyarados Lowrider Leviathan','retro','sea',480],[65,'Alakazam Self-Driving Spoon','hyper','dusk',520],[59,'Arcanine Pursuit Interceptor','coupe','fire',570],[3,'Venusaur Overgrown Wagon','suv','jade',620],[34,'Nidoking Armored Limo','limo','night',680],[148,'Dragonair Silk Road Roadster','retro','aurora',740],[142,'Aerodactyl Prehistoric Hot Rod','retro','sand',800],[151,'Mew One-of-One Concept','hyper','neon',860],[137,'Porygon Glitch GT','hyper','neon',920],[18,'Pidgeot Wind Tunnel Special','hyper','day',960],[107,'Hitmonchan Boxing Day Bruiser','truck','day',1000]]},
+ {k:'han',tag:'THE HANGAR',name:'Hangar',perk:.0035,cv:1,rows:[
+  [16,'Pidgey Starter Cessna','prop','day',400],[18,'Pidgeot Executive Jet','jet','day',450],[41,'Zubat Red-Eye Special','jet','night',500],[142,'Aerodactyl Pterodactyl Prop','prop','sand',560],[6,'Charizard Air One','jet','fire',640],[149,'Dragonite Cargo Express','airliner','dusk',720],[12,'Butterfree Seaplane','prop','rose',800],[129,'Magikarp Splashdown Seaplane','prop','sea',860],[146,'Moltres Afterburner Jet','jet','fire',950],[144,'Articuno Frostbite Falcon','jet','ice',1050],[145,'Zapdos Storm Chaser','jet','neon',1150],[92,'Gastly Phantom Freighter','airliner','night',1250],[93,'Haunter Ghost Flight 13','airliner','night',1350],[63,'Abra Teleport-Free Helicopter','heli','dawn',1450],[64,'Kadabra Mind Over Matter Heli','heli','dusk',1550],[122,'Mr. Mime Invisible Jet','jet','day',1700],[81,'Magnemite Magnet Drone','heli','aurora',1850],[100,'Voltorb Surprise Cargo Plane','airliner','fire',2000],[15,'Beedrill Stinger Gunship','heli','sand',2150],[96,'Drowzee Sleeper Cabin Jet','airliner','jade',2300],[97,'Hypno First Class Hypno Air','airliner','dusk',2450],[106,'Hitmonlee Kick Start Prop','prop','day',2600],[132,'Ditto Doug Air Flight 1','airliner','day',2800],[48,'Venonat Bug-Eyed Biplane','prop','jade',3000]]},
+ {k:'mar',tag:'THE MARINA',name:'Marina',perk:.005,cv:1,rows:[
+  [7,'Squirtle Squad Speedboat','speed','sea',800],[118,'Goldeen Goldfish Bowl Cruiser','speed','sand',950],[60,'Poliwag Whirlpool Dinghy','sail','day',1100],[72,'Tentacool Jellyfish Jetski','speed','neon',1300],[79,'Slowpoke Very Slow Yacht','yacht','sand',1500],[86,'Seel Ice Breaker','yacht','ice',1750],[90,'Shellder Pearl Harbor Pearl','yacht','rose',2000],[116,'Horsea Seahorse Sloop','sail','sea',2300],[120,'Staryu Star Fleet Yacht','yacht','night',2600],[121,'Starmie Gem Cruiser','yacht','neon',3000],[98,'Krabby Crab Shack Barge','speed','fire',3400],[99,'Kingler Claw Machine Cruiser','yacht','fire',3800],[119,'Seaking Kings Cruiser','yacht','day',4200],[117,'Seadra Whirlpool Mega Sail','sail','aurora',4600],[91,'Cloyster Armored Pearl Sub','sub','ice',5000],[73,'Tentacruel Kraken Class Sub','sub','night',5400],[131,'Lapras Luxury Ferry','yacht','sea',5800],[134,'Vaporeon Regatta Racer','sail','sea',6200],[9,'Blastoise Battleship','yacht','dusk',6600],[130,'Gyarados Leviathan Superyacht','yacht','night',7000],[55,'Golduck Duck Boat Deluxe','speed','day',7400],[8,'Wartortle Warship','sub','jade',7700],[80,'Slowbro Pirate Galleon','sail','sand',7900],[61,'Poliwhirl Pontoon Palace','speed','sea',8000]]},
+ {k:'est',tag:'THE ESTATES',name:'Estates',perk:.0075,cv:0,rows:[
+  [52,'Meowth Penthouse','tower','sand',3000],[39,'Jigglypuff Alimony Estate','mansion','rose',3500],[143,'Snorlax Sleep Resort','mansion','jade',4000],[37,'Vulpix Vineyard','mansion','dusk',4600],[58,'Growlithe Ranch','mansion','sand',5200],[133,'Eevee Eco Lodge','mansion','jade',5800],[25,'Pikachu Power Plant Villa','tower','neon',6500],[127,'Pinsir Panic Room Tower','tower','night',7300],[113,'Chansey Chateau','castle','rose',8200],[31,'Nidoqueen Castle','castle','dusk',9200],[45,'Vileplume Gardens','castle','jade',10500],[149,'Dragonite Palace','castle','aurora',12000],[26,'Raichu Royale Casino','casino','neon',13500],[101,'Electrode Slots Palace','casino','fire',15000],[82,'Magneton Poker Tower','casino','neon',17000],[89,'Muk Back Alley Casino','casino','night',19000],[110,'Weezing Smoke Lounge','casino','dusk',21000],[147,'Dratini Private Island','island','sea',23500],[138,'Omanyte Reef Island','island','sea',26000],[140,'Kabuto Fortress Island','island','jade',29000],[112,'Rhydon Stadium','stadium','sand',32500],[76,'Golem Arena','stadium','day',36000],[150,'Mewtwo Moon Base','base','night',40500],[151,'Mew Orbital Estate','base','aurora',45000]]},
+ {k:'dug',tag:'THE DOUG LINE',name:'Doug Line',perk:.01,cv:0,doug:1,rows:[
+  [1,'Doug Buys His First Yacht','yacht','dawn',2000],[2,'Doug Parks The Ferrari','coupe','fire',2400],[3,'Doug Gets A Tan','island','sand',2900],[4,'Doug Fires His Accountant','vault','night',3400],[5,'Doug Signs Something He Did Not Read','stage','dusk',4000],[6,'Doug Meets The Mayor','mansion','day',4700],[7,'Doug Goes On A Podcast','stage','neon',5500],[8,'Doug Opens A Casino Floor','casino','neon',6400],[9,'Doug Hires A Butler Named Doug','mansion','rose',7400],[10,'Doug Drops His Phone Off The Yacht','yacht','sea',8600],[11,'Doug Names A Building After Himself','tower','jade',10000],[12,'Linda Sues Doug Again','throne','rose',11700],[13,'Doug Wins The Statue Lawsuit','statue','sand',13600],[14,'Doug Buys A Senator','castle','dusk',15800],[15,'Doug Goes To Space Briefly','base','night',18300],[16,'Doug Opens His Own Bank','vault','jade',21000],[17,'Doug Gives A TED Talk','stage','day',24000],[18,'Doug Is Banned From Four Countries','jet','fire',27500],[19,'Doug Buys A Different Paris','tower','dusk',31500],[20,"Doug Buys Back Johnny's Kyle Card",'vault','neon',36000],[21,'Doug Declares Independence','island','jade',41000],[22,'Doug Is On A Coin','throne','sand',46500],[23,'Doug Meets His Maker It Is Kyle','stage','aurora',52500],[24,'Doug Finally Happy','island','dawn',60000]]}
+];
+const CCARDS=[];
+CL_DEFS.forEach(d=>d.rows.forEach(([dex,nm,motif,pal,v],i)=>{const linda=d.doug&&dex===12;CCARDS.push({id:`cl-${d.k}-${i+1}`,name:nm,cl:d.k,clTag:d.tag,wtI:i,dex:d.doug?i+1:dex,mon:nm,place:d.name.toUpperCase(),country:d.name,motif,pal,cv:(d.cv||(d.doug&&['yacht','coupe','jet'].includes(motif)))?1:0,cd:d.doug?1:0,art:d.doug?(linda?FAVART(39):'anim/doug.png'):'',img:d.doug?'anim/doug.png':FAVART(dex),value:Math.round(v*1e6),raw:Math.round(v*1e6/2.5),est:false,setId:'club',setName:d.name,num:`${i+1}/${d.rows.length}`,rarity:d.name,slab:true,grade:10})}));
+const clubSlabs=n=>cached('clubslabs'+n,()=>CCARDS.filter(c=>n===1?(c.cl==='gar'||c.cl==='han'):(c.cl==='mar'||c.cl==='est'||c.cl==='dug')).map(c=>({...c})));
+const clHeld=k=>{const s=new Set();for(const c of game.owned)if(c.cl===k)s.add(c.id);return s.size};
+const clBoost=()=>{let b=0;for(const d of CL_DEFS)b+=clHeld(d.k)*d.perk;return b};
+
+/* ---------- Platinum and Sovereign packs ---------- */
+WT.add('platinum');WT.add('sovereign');
+TIERS.push({id:'platinum',name:'Platinum Club Pack',tag:'PLATINUM',price:2e9,color:'#e8edf5',kind:'whale',n:1,black:.3,solo:true,lvl:95,pool:'club1',ret:.96,step:50e6,pmin:500e6,tint:'grayscale(.55) brightness(1.55) contrast(1.05)',stamp:'PLATINUM',bands:[[1e8,4e8,40],[4e8,1e9,34],[1e9,2e9,18],[2e9,1e12,8]],blurb:'1 slab · Garage and Hangar cards',desc:'One slab from the Garage or the Hangar. Cars and planes owned by Pokémon who have no license. Sometimes comes back Black Label. Doug asks that you do not park near his.'});
+TIERS.push({id:'sovereign',name:'Sovereign Club Pack',tag:'SOVEREIGN',price:13e9,color:'#ffd24a',kind:'whale',n:1,black:.35,solo:true,lvl:115,pool:'club2',ret:.96,step:250e6,pmin:4e9,tint:'hue-rotate(-12deg) saturate(2.6) brightness(1.25)',stamp:'SOVEREIGN',bands:[[8e8,2.5e9,62],[2.5e9,7e9,26],[7e9,18e9,9],[18e9,1e12,3]],blurb:'1 slab · Marina, Estates and the Doug Line',desc:'One slab from the Marina, the Estates or the Doug Line. Yachts, casinos, islands and Doug. It does not get more expensive than this. Doug says that every time and then it does.'});
+UNLOCKS[95]='Platinum Club Pack';UNLOCKS[115]='Sovereign Club Pack';
+
+/* ---------- Club Album: five series, milestones, and a rent boost for every card held ---------- */
+const CL_MILES={
+ gar:[[6,{platinum:1}],[12,{platinum:2,tickets:200}],[18,{platinum:3,tickets:500}],[24,{platinum:3,sovereign:1,tickets:1500}]],
+ han:[[6,{platinum:1}],[12,{platinum:2}],[18,{platinum:3,sovereign:1}],[24,{sovereign:2,cash:3e9,tickets:3000}]],
+ mar:[[6,{platinum:2}],[12,{sovereign:1}],[18,{sovereign:2}],[24,{sovereign:3,cash:8e9,tickets:5000}]],
+ est:[[6,{sovereign:1}],[12,{sovereign:2}],[18,{sovereign:3}],[24,{sovereign:5,cash:20e9,tickets:10000}]],
+ dug:[[6,{sovereign:1}],[12,{sovereign:2}],[18,{sovereign:3}],[24,{sovereign:6,cash:25e9,tickets:12000}]]};
+const CL_GRAND={sovereign:10,cash:75e9,tickets:50000};
+function clubMilestones(){if(!game||!game.owned)return;const C=game.clClaims||(game.clClaims={});let all=true;
+ for(const d of CL_DEFS){const n=clHeld(d.k);if(n<d.rows.length)all=false;for(const[m,r]of CL_MILES[d.k]){const k=d.k+m;if(n>=m&&!C[k]){C[k]=Date.now();grant(r);const fin=m===d.rows.length;note({icon:fin?'👑':'💎',fx:fin?5:3,title:fin?`${d.name.toUpperCase()} COMPLETE`:`${m} ${d.name} cards`,html:`${fin?'Every single one. ':'The collection grows. '}<b style="color:var(--gold)">${rewardText(r)}</b><br><small>Free packs wait in your Shop.</small>`,buttons:[{label:'Obscene',primary:true}]})}}}
+ if(all&&!C.grand){C.grand=Date.now();grant(CL_GRAND);note({icon:'👑',fx:5,title:'THE BILLIONAIRES\' CLUB',html:`Five complete collections. Doug is bowing. <b style="color:var(--gold)">${rewardText(CL_GRAND)}</b><br><small>Free packs wait in your Shop.</small>`,buttons:[{label:'Wow',primary:true}]})}}
+var clTab='gar';
+async function clubModal(){for(;;){const d=CL_DEFS.find(x=>x.k===clTab)||CL_DEFS[0],list=CCARDS.filter(c=>c.cl===d.k),held=clHeld(d.k),M=CL_MILES[d.k],next=M.find(([m])=>held<m);
+ const grid=list.map(c=>`<div class="${wtHas(c.id)?'':'off'}">${wtFace(c)}<small>${esc(c.name)}<br>${moneyS(c.value)}</small></div>`).join('');
+ const tabs=CL_DEFS.map(x=>`<button data-m-value="tab:${x.k}" class="${x.k===d.k?'on':''}">${x.name} ${clHeld(x.k)}/${x.rows.length}</button>`).join('');
+ const v=await modal({icon:'👑',title:'The Billionaires\' Club',html:`<div class="gtabs" style="flex-wrap:wrap">${tabs}</div><p style="font-size:13px">${d.k==='gar'||d.k==='han'?'They come out of <b>Platinum</b> packs.':'They come out of <b>Sovereign</b> packs.'} Every card you hold adds <b>+${(d.perk*100).toFixed(2).replace(/\.?0+$/,'')}%</b> to all your city rent. ${next?`Next payout at ${next[0]}: <b style="color:var(--gold)">${rewardText(next[1])}</b>.`:'<b style="color:var(--green)">Complete.</b>'} All five complete pays <b style="color:var(--gold)">${rewardText(CL_GRAND)}</b>.</p><p class="muted" style="font-size:12px">${held} / ${list.length} held. Your rent boost from the whole Club is <b>+${(clBoost()*100).toFixed(1)}%</b>. Sold cards stop counting, but payouts you already got stay yours.</p><div class="goalscroll"><div class="pp-grid">${grid}</div></div>`,buttons:[{label:'Close',primary:true}]});
+ if(!v||v==='true')return;const[k,id]=String(v).split(/:(.*)/s);if(k==='tab'){clTab=id;continue}return}}
+
+/* ---------- Empire: own the cities ---------- */
+(()=>{const s=document.createElement('style');s.textContent=`
+.pg-hero{display:flex;gap:12px;align-items:center;margin:6px 0 10px}.pg-hero .dougimg{border-radius:50%;flex:none}
+.pg-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.pg-stat{background:var(--panel,#121a29);border:1px solid var(--line,#26324a);border-radius:12px;padding:10px 12px}.pg-stat small{display:block;color:var(--muted,#8fa0ba);font-size:11px;letter-spacing:.06em;text-transform:uppercase}.pg-stat b{font-size:17px}
+.pg-news{margin:8px 0;padding:9px 12px;border-radius:12px;background:#0f1726;border:1px dashed #33425f;font-size:12.5px;line-height:1.45}
+.pg-news div.up{color:#7ef0a8}.pg-news div.dn{color:#ff8f8f}
+.pg-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0 14px}
+.pg-tiles button{padding:12px 6px;border-radius:12px;background:#151f33;border:1px solid #2b3a58;color:var(--text,#fff);font-weight:700;font-size:12.5px;line-height:1.25}.pg-tiles small{display:block;color:var(--muted,#8fa0ba);font-weight:500;font-size:11px;margin-top:3px}
+.pg-reg{margin:12px 0;border-radius:14px;border:1px solid #2b3a58;overflow:hidden;background:#0f1726}
+.pg-reg>header{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-weight:800;background:linear-gradient(90deg,var(--rc),#0000 140%);color:#fff;text-shadow:0 1px 3px #000a}.pg-reg>header small{font-weight:600;opacity:.9}
+.pg-city{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid #1d2840}.pg-city b{font-size:14px}.pg-city small{display:block;color:#8fa0ba;font-size:11.5px;line-height:1.3}
+.pg-city .btns{display:flex;gap:6px;flex:none}.pg-city button{padding:7px 10px;border-radius:9px;font-weight:800;font-size:12px;background:#22314f;color:#fff;border:1px solid #3a4c70}.pg-city button.go{background:var(--gold,#f5c452);color:#1a1200;border-color:#0000}.pg-city button[disabled]{opacity:.4}.pg-city.own{background:#112038}
+`;document.head.appendChild(s)})();
+const EMP_REG=[
+ ['Pacific Coast','#2a8ad8','Tech money is flowing down the West Coast.','Wildfire season and a very long traffic jam.'],
+ ['Mountain West','#3aa17a','Ski season came early and everyone is rich.','A hailstorm hit the whole region. Doug blamed Kyle.'],
+ ['Lone Star','#d8742a','Oil is up. Everyone in Texas is insufferable.','The grid went out again. Doug sold generators.'],
+ ['Heartland','#c9a227','Record harvest. The middle of America is smug.','Polar vortex. Nobody can find their cars.'],
+ ['Dixie','#b04a7a','A music festival took over every hotel.','Humidity is up. Rent is down. Everyone is sticky.'],
+ ['Sunshine Strip','#e0407a','Spring break came back for a second round.','A hurricane named after Linda passed through.'],
+ ['Mid-Atlantic','#7a62d8','Congress passed something. The lobbyists are thrilled.','Government shutdown. Rent checks are in the mail.'],
+ ['Northeast','#2aa8b8','Leaf season and everyone is paying for parking.','Nor\'easter. Doug is stuck on a train.']];
+const EMP_CITIES=[];
+[['pac',[['Portland',3],['Seattle',7],['San Diego',8],['San Francisco',20],['Los Angeles',26]]],['mtn',[['Golden',1.5,"Kyle checked. It is the cheapest. He has feelings about the creek."],['Boise',2],['Salt Lake City',4],['Denver',8],['Phoenix',10]]],['tex',[['El Paso',2.5],['San Antonio',5],['Austin',10],['Houston',14],['Dallas',16]]],['mid',[['St. Louis',3.5],['Kansas City',4],['Detroit',5],['Minneapolis',7],['Chicago',24]]],['dix',[['Memphis',3],['New Orleans',6],['Charlotte',7],['Nashville',8],['Atlanta',14]]],['sun',[['Tampa',7],['Honolulu',9],['Orlando',11],['Las Vegas',18,'The House always wins, and the House is Doug. Rent swings wildly day to day.'],['Miami',20]]],['mat',[['Pittsburgh',4],['Baltimore',6],['Philadelphia',12],['Washington DC',30,'Doug owns the capital. The Senate has questions.'],['New York City',70,'The big one. Doug has already named a bagel after himself.']]],['nee',[['Buffalo',2.5],['Hartford',3],['Cleveland',4],['Providence',5],['Boston',19]]]].forEach(([k,L],ri)=>L.forEach(([n,p,tip])=>EMP_CITIES.push({id:k+'-'+n.toLowerCase().replace(/[^a-z]+/g,''),name:n,r:ri,price:p*1e9,tip:tip||'',vegas:n==='Las Vegas'})));
+const EMP_YIELD=.010,EMP_UPM=.45,EMP_UPC=[.35,.7,1.1,1.6],EMP_SELL=.55,EMP_SELLU=.35,EMP_CAP=2,EMP_FEE=.04,EMP_LV=['Empty lots','Houses','Hotels','Skyline','Stadium'];
+const emp=()=>game.empire||(game.empire={c:{},bank:0,t:Date.now(),tmax:Date.now()});
+const empOwns=id=>!!emp().c[id];
+const empDay=t=>Math.floor((t-7*3600e3)/864e5);
+const empEvt=(ri,day)=>{const r=mulberry(day*977+ri*131+7)();return r<.12?1.6:r<.24?.5:1};
+const empLuck=day=>{const r=mulberry(day*313+99)();return r<.2?.2:r<.5?.9:r<.9?1.3:2};
+const empRegionDone=ri=>EMP_CITIES.filter(c=>c.r===ri).every(c=>empOwns(c.id));
+function empRate(c,day,boost){const o=emp().c[c.id];if(!o)return 0;let v=c.price*EMP_YIELD*(1+EMP_UPM*o.l)*(empRegionDone(c.r)?1.5:1)*(1+boost);if(day!=null){v*=empEvt(c.r,day);if(c.vegas)v*=empLuck(day)}return v}
+function empDaily(day){const b=clBoost();let t=0;for(const c of EMP_CITIES)t+=empRate(c,day,b);return t}
+function empNow(){const e=emp(),n=Math.max(Date.now(),e.tmax||0);e.tmax=n;return n}
+function empSettle(){const e=emp(),now=empNow();if(!Object.keys(e.c).length){e.t=now;return}let t=Math.max(Math.min(e.t||now,now),now-EMP_CAP*864e5),gain=0;const b=clBoost();
+ while(t<now){const d=empDay(t),end=Math.min(now,(d+1)*864e5+7*3600e3);let rate=0;for(const c of EMP_CITIES)rate+=empRate(c,d,b);gain+=rate*(end-t)/864e5;t=end}
+ e.bank=r2(Math.min((e.bank||0)+gain,empDaily(null)*EMP_CAP));e.t=now}
+const empVal=e=>{let v=(e&&e.bank)||0;if(e&&e.c)for(const id in e.c){const c=EMP_CITIES.find(x=>x.id===id);if(c)v+=c.price*EMP_SELL+(e.c[id].u||0)*EMP_SELLU}return v};
+const empCities=()=>Object.keys(emp().c).length,empRegions=()=>EMP_REG.filter((_,i)=>empRegionDone(i)).length,clTotal=()=>CL_DEFS.reduce((a,d)=>a+clHeld(d.k),0);
+function empBuy(id){const c=EMP_CITIES.find(x=>x.id===id);if(!c||empOwns(id))return;if(game.cash+1e-9<c.price){toast(`You need ${money(c.price)} for ${c.name}.`);return}
+ empSettle();game.cash=r2(game.cash-c.price);emp().c[id]={l:0,u:0};save();try{Cloud.push()}catch(e){}render();toast(`🏙️ You own ${c.name}. The mayor says hi.`)}
+function empUp(id){const c=EMP_CITIES.find(x=>x.id===id),o=emp().c[id];if(!c||!o||o.l>=4)return;const cost=c.price*EMP_UPC[o.l];if(game.cash+1e-9<cost){toast(`You need ${money(cost)}.`);return}
+ empSettle();game.cash=r2(game.cash-cost);o.u=r2((o.u||0)+cost);o.l++;save();try{Cloud.push()}catch(e){}render();toast(`🏗️ ${c.name}: ${EMP_LV[o.l]}`)}
+async function empSell(id){const c=EMP_CITIES.find(x=>x.id===id),o=emp().c[id];if(!c||!o)return;const back=c.price*EMP_SELL+(o.u||0)*EMP_SELLU;
+ const v=await modal({icon:'🏷️',title:`Sell ${esc(c.name)}?`,html:`<p>Doug's brokers pay <b style="color:var(--gold)">${money(back)}</b>. That is 55% of the price and 35% of what you built. Rent already earned stays yours.</p>`,buttons:[{label:'Keep it',primary:true},{label:'Sell',value:'sell'}]});
+ if(v!=='sell'||!emp().c[id])return;empSettle();delete emp().c[id];game.cash=r2(game.cash+back);save();try{Cloud.push()}catch(e){}render();toast(`Sold ${c.name}.`)}
+function empCollect(){empSettle();const e=emp();if((e.bank||0)<1){toast('No rent waiting yet.');return}const fee=r2(e.bank*EMP_FEE),pay=r2(e.bank-fee);game.cash=r2(game.cash+pay);game.taxPaid=r2((game.taxPaid||0)+fee);e.bank=0;save();try{Cloud.push()}catch(x){}render();toast(`💰 Collected ${money(pay)}. Doug kept ${money(fee)}.`)}
+async function empBuyAsk(id){const c=EMP_CITIES.find(x=>x.id===id);if(!c||empOwns(id))return;const day=empDay(Date.now()),one=c.price*EMP_YIELD*(1+clBoost());
+ const v=await modal({icon:'🏙️',title:`Buy ${esc(c.name)}?`,html:`<p><b style="color:var(--gold)">${money(c.price)}</b>. Pays about <b>${money(one)}</b> a day before upgrades and bonuses.${c.tip?`</p><p class="muted" style="font-size:12.5px">${esc(c.tip)}`:''}</p>`,buttons:[{label:'Not today',primary:true},{label:'Buy it',value:'buy'}]});if(v==='buy')empBuy(id)}
+const playOpen=()=>!!game&&(game.playUnlocked||(game.level||1)>=90||networth()>=1e9);
+function playTabSync(){const nav=document.querySelector('nav.tabs');if(!nav)return;let b=nav.querySelector('.tab[data-view=play]');if(!b){b=document.createElement('button');b.className='tab';b.dataset.action='nav';b.dataset.view='play';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l2-10 5 5 2-8 2 8 5-5 2 10z"/><path d="M3 21h18"/></svg>Empire';nav.appendChild(b)}
+ if(!document.getElementById('v-play')){const sec=document.createElement('section');sec.className='view';sec.id='v-play';sec.hidden=true;const ref=document.getElementById('v-stats');ref?ref.after(sec):document.querySelector('main').appendChild(sec)}
+ const open=playOpen();b.style.display=open?'':'none';if(open&&!game.playUnlocked){game.playUnlocked=true;save()}
+ if(!open&&currentView==='play')go('shop')}
+function renderPlay(){const el=document.getElementById('v-play');if(!el)return;
+ if(!playOpen()){el.innerHTML=`<div class="eyebrow">Locked</div><h1 class="title">The Billionaires' Playground</h1><p class="sub">Reach level 90 or a $1,000,000,000 net worth. Doug is watching your balance.</p>`;return}
+ empSettle();const e=emp(),day=empDay(Date.now()),b=clBoost(),owned=empCities(),bank=e.bank||0,cap=empDaily(null)*EMP_CAP;
+ const news=EMP_REG.map((r,i)=>{const m=empEvt(i,day);return m>1?`<div class="up">▲ ${esc(r[0])}: ${esc(r[2])} Rent +60% today.</div>`:m<1?`<div class="dn">▼ ${esc(r[0])}: ${esc(r[3])} Rent -50% today.</div>`:''}).join('')+(empLuck(day)!==1&&EMP_CITIES.find(c=>c.vegas&&empOwns(c.id))?`<div class="${empLuck(day)>1?'up':'dn'}">${empLuck(day)>1?'▲':'▼'} Las Vegas: the house ${empLuck(day)>1?'lost big':'won big'} today. Rent x${empLuck(day)}.</div>`:'');
+ const regs=EMP_REG.map((r,ri)=>{const L=EMP_CITIES.filter(c=>c.r===ri),have=L.filter(c=>empOwns(c.id)).length,done=have===L.length;
+  return `<div class="pg-reg" style="--rc:${r[1]}"><header><span>${esc(r[0])}</span><small>${have}/${L.length}${done?' · SET BONUS x1.5 rent':''}</small></header>`+L.map(c=>{const o=e.c[c.id],base=c.price*EMP_YIELD*(1+b);
+   if(!o)return `<div class="pg-city"><div><b>${esc(c.name)}</b><small>${moneyS(c.price)} · about ${moneyS(base)}/day</small></div><div class="btns"><button class="go" data-action="pl-buy" data-id="${c.id}">Buy</button></div></div>`;
+   const up=o.l<4?c.price*EMP_UPC[o.l]:0;
+   return `<div class="pg-city own"><div><b>${esc(c.name)}</b><small>${EMP_LV[o.l]} · ${moneyS(empRate(c,null,b))}/day</small></div><div class="btns">${o.l<4?`<button class="go" data-action="pl-up" data-id="${c.id}">⬆ ${moneyS(up)}</button>`:'<button disabled>MAX</button>'}<button data-action="pl-sell" data-id="${c.id}">Sell</button></div></div>`}).join('')+`</div>`}).join('');
+ el.innerHTML=`<div class="eyebrow">Doug's world</div><div class="pg-hero">${dougImg(64)}<div><h1 class="title" style="margin:0">The Billionaires' Playground</h1><p class="sub" style="margin:2px 0 0">Doug is a billionaire now. He would like some company, and some rent.</p></div></div>
+ <div class="pg-stats"><div class="pg-stat"><small>Rent per day</small><b>${moneyS(empDaily(null))}</b></div><div class="pg-stat"><small>Waiting (max ${moneyS(cap)})</small><b>${moneyS(bank)}</b></div><div class="pg-stat"><small>Cities</small><b>${owned} / ${EMP_CITIES.length} · ${empRegions()} / 8 regions</b></div><div class="pg-stat"><small>Club rent boost</small><b>+${(b*100).toFixed(1)}%</b></div></div>
+ <button class="btn primary" style="width:100%;margin-bottom:6px" data-action="pl-collect" ${bank<1?'disabled':''}>Collect rent${bank>=1?' · '+moneyS(bank):''}</button><p class="muted" style="font-size:11.5px;margin:0 0 6px">Rent stops piling up after 2 days, so check in. Doug takes a 4% management fee and puts it in his retirement fund.</p>
+ ${news?`<div class="pg-news"><b>Doug's Daily News</b>${news}</div>`:'<div class="pg-news"><b>Doug\'s Daily News</b><div class="muted">A quiet day. Doug is suspicious.</div></div>'}
+ <div class="pg-tiles"><button data-action="pl-club">👑 Club<small>${clTotal()}/${CL_DEFS.length*24} cards</small></button><button data-action="pl-harbor">⚓ Harbor<small>${hasBoat()?hbCleared()+'/10 grounds cleared':'Get a boat'}</small></button><button data-action="pl-diary">📖 Diary<small>${diaryCount()}/${DIARY.length} entries</small></button><button data-action="pl-rich">🏆 Rich List<small>Net worth board</small></button></div>
+ ${regs}<p class="muted" style="font-size:12px;margin-top:14px">Sell any city for 55% of its price. Upgrades return 35%. Cities count toward your net worth at their sell value.</p>`}
+/* ---------- Doug's Diary: the story continues ---------- */
+const DIARY=[
+ ['d1','Day One of Being a Landlord','I bought a city. It came with a mayor. I did not ask for the mayor.',"Own 1 city",()=>empCities()>=1],
+ ['d2','Tenants','Three cities now. The tenants keep emailing about "heat". I told them to wear a trench coat. It works for me.',"Own 3 cities",()=>empCities()>=3],
+ ['d3','Linda Texted','Linda says my yacht is "a boat". It has a bar. A boat does not have a bar. I have a bar.',"Hold 3 Club cards",()=>clTotal()>=3],
+ ['d4','Balcony Speech','I owned a whole region. I gave a speech from a balcony. Nobody came. The balcony was small.',"Own every city in one region",()=>empRegions()>=1],
+ ['d5','Kyle Called','Kyle says the Luxury Tax is "a fee, not a theft". He said it with a straight face. I have the recording.',"Own 6 cities",()=>empCities()>=6],
+ ['d6','Doug Air','I now own a plane with two wings. The first one only had one, and we told no one.',"Hold 6 Club cards",()=>clTotal()>=6],
+ ['d7','Vegas','I bought Las Vegas. The sign is mine. The sand is mine. The sand did not agree to this.',"Own Las Vegas",()=>empOwns('sun-lasvegas')],
+ ['d8','Johnny Asked For A Loan','Johnny asked for a loan to buy a Titan Pack. I said I would think about it. I thought about it for four seconds.',"Own 12 cities",()=>empCities()>=12],
+ ['d9','Emily Did The Math','Emily showed me a spreadsheet. It says I am "overleveraged and emotionally unavailable". It is a very good spreadsheet.',"Own 2 full regions",()=>empRegions()>=2],
+ ['d10','New York','I own New York. I have named a bagel after myself. It is the same as the other bagel but it costs forty dollars.',"Own New York City",()=>empOwns('mat-newyorkcity')],
+ ['d11','Zack Has Thoughts','Zack said something about "asset allocation" and "diversified portfolios". He drives a Tesla. I stopped listening.',"Hold 24 Club cards",()=>clTotal()>=24],
+ ['d12','The Whole Map','I own most of America. The eagle has stopped returning my calls. Linda wants half. She can have the half with Cleveland in it.',"Own 4 full regions",()=>empRegions()>=4],
+ ['d13','The Meeting','I finally met my maker. It was Kyle. He was holding a laptop and a Monster Energy. He said "nice yacht". I said "thank you". We both left changed.',"Hold 60 Club cards",()=>clTotal()>=60],
+ ['d14','Doug, Billionaire','I have everything. A plane, a city, a yacht with a bar. I still check the fund every morning to make sure Kyle did not take any of it back.',"Own all 40 cities",()=>empCities()>=EMP_CITIES.length]];
+const diaryCount=()=>DIARY.filter(d=>(game.diary||{})[d[0]]).length;
+function diaryCheck(){if(!game||!game.owned)return;const D=game.diary||(game.diary={});for(const d of DIARY){if(D[d[0]])continue;let ok=false;try{ok=d[4]()}catch(e){}if(ok){D[d[0]]=Date.now();toast(`📖 New Doug Diary entry: ${d[1]}`,4000)}}}
+async function diaryModal(){diaryCheck();const D=game.diary||{};const rows=DIARY.map(d=>D[d[0]]?`<div style="margin:0 0 12px"><b style="color:var(--gold)">${esc(d[1])}</b><p style="font-size:13px;line-height:1.5;margin:3px 0 0">${esc(d[2])}</p></div>`:`<div style="margin:0 0 12px;opacity:.45"><b>???</b><p style="font-size:12px;margin:3px 0 0">${esc(d[3])}</p></div>`).join('');
+ await modal({icon:'📖',title:"Doug's Diary",html:`<div class="goalscroll" style="text-align:left">${rows}</div>`,buttons:[{label:'Close',primary:true}]})}
+/* ---------- more Doug fund goals: he keeps going ---------- */
+FUND.push([4e9,'jet',"Doug's Private Jet","Doug Air finally owns a plane with two working wings. Everyone gets a Platinum Club Pack, once.",'doug_jet','✈️'],[8e9,'moon',"Doug's Moon Lot","Doug bought land on the Moon. Nobody asked how. Everyone gets 2 Platinum Club Packs and 1,000 tickets, once.",'doug_moon','🌙'],[15e9,'bank',"Doug's Bank","Doug opened a bank. The first rule is that you cannot take money out. Everyone gets a Sovereign Club Pack, once.",'doug_bank','🏦'],[30e9,'country',"Doug's Own Country","Doug declared independence from the rest of the game. The flag is a Jigglypuff. Everyone gets 2 Sovereign Club Packs and 2,500 tickets, once.",'doug_country','🚩']);
+const FUND_EXT={jet:{platinum:1},moon:{platinum:2,tickets:1000},bank:{sovereign:1},country:{sovereign:2,tickets:2500}};
+var fxBusy=false;
+async function runFundExt(){try{if(!lateReady()||fxBusy)return;for(const k in FUND_EXT){if(game.audits['fund-'+k]||!fundHas(k))continue;fxBusy=true;game.audits['fund-'+k]=Date.now();const f=FUND.find(x=>x[1]===k);grant(FUND_EXT[k]);save();try{Cloud.push()}catch(e){}
+  await modal({icon:f[5],title:esc(f[2]),html:`<div class="dougpic">${dougImg(130)}</div><p>${esc(f[3])}</p><p><b style="color:var(--gold)">${rewardText(FUND_EXT[k])}</b></p>`,buttons:[{label:'Thanks, Doug',primary:true}]});fxBusy=false;return}}catch(e){fxBusy=false;console.warn('fundext',e)}}
+setTimeout(runFundExt,19000);setInterval(runFundExt,23000);
+/* ---------- intro popup for the Playground ---------- */
+var pgBusy=false;
+async function runPlayIntro(){try{if(!lateReady()||pgBusy||game.audits['play-1224']||!playOpen()||!game.audits['season2-1223'])return;pgBusy=true;game.audits['play-1224']=Date.now();save();try{Cloud.push()}catch(e){}
+ await modal({icon:'👑',title:"The Billionaires' Playground",html:`<div class="auditpics">${dougImg(110)}</div><p>Doug is a billionaire now. You paid for that, in tax. He would like to thank you with a new tab.</p><ul style="text-align:left;font-size:13px;line-height:1.5;padding-left:18px"><li>🏙️ <b>Own America.</b> 40 cities, 8 regions, rent that piles up while you are away. Finish a region for a x1.5 bonus. Upgrade from empty lots to a stadium.</li><li>👑 <b>The Club.</b> Five new card series: Garage, Hangar, Marina, Estates and the <b>Doug Line</b>, Doug's life as a billionaire. They come out of <b>Platinum</b> and <b>Sovereign</b> packs, and every card you hold boosts your rent.</li><li>📖 <b>Doug's Diary.</b> It unlocks as you build. It is a lot.</li></ul><p class="muted" style="font-size:12.5px">Tough on purpose. Doug takes 4%, rent stops at 2 days, and selling a city costs you 45%. Everything big costs more than Eternal did. Look under Empire.</p>`,buttons:[{label:'Show me the money',primary:true}]});pgBusy=false}catch(e){pgBusy=false;console.warn('playintro',e)}}
+setTimeout(runPlayIntro,26000);setInterval(runPlayIntro,29000);
+function playMilestones(){clubMilestones();diaryCheck()}
+Object.assign(ACTIONS,{'pl-buy':el=>empBuyAsk(el.dataset.id),'pl-up':el=>empUp(el.dataset.id),'pl-sell':el=>empSell(el.dataset.id),'pl-collect':()=>empCollect(),'pl-club':()=>clubModal(),'pl-diary':()=>diaryModal(),'pl-rich':()=>go('stats')});
+
+/* ========== THE HARBOR: boats, 10 offshore fishing grounds, and the Deep End campaign ========== */
+(()=>{const s=document.createElement('style');s.textContent=`
+.pg-tiles{grid-template-columns:1fr 1fr!important}
+.hb-intro{font-size:13px;line-height:1.5}
+.hb-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#9fb0c9;margin:0 0 8px}
+.hb-row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px;margin:0 0 8px;border-radius:12px;background:#121b2d;border:1px solid #2b3a58;color:#fff}
+.hb-row[disabled]{opacity:.45}
+.hb-row .ic{font-size:26px;flex:none;width:34px;text-align:center}
+.hb-row b{display:block;font-size:14px}.hb-row small{display:block;color:#8fa0ba;font-size:11.5px;line-height:1.35}
+.hb-row .go{margin-left:auto;flex:none;padding:7px 12px;border-radius:9px;background:var(--gold,#f5c452);color:#1a1200;font-weight:800;font-size:12px}
+.hb-row.done .go{background:#22314f;color:#fff}
+.hb-bar{height:5px;border-radius:3px;background:#1d2840;margin-top:5px;overflow:hidden}.hb-bar i{display:block;height:100%;background:#4aa8ff}
+`;document.head.appendChild(s)})();
+
+/* ---------- tiny pixel-art toolkit: everything is drawn small, then scaled up with no smoothing ---------- */
+const OFC=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const OFHEX=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const OFLERP=(a,b,t)=>{const A=OFHEX(a),B=OFHEX(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
+
+/* ---------- fish sprites (80x50, facing left, outlined, scaled x3) ---------- */
+const OFF_SP={
+ bonito:{a:'tuna',x0:12,x1:60,yc:26,hh:8,top:'#2f5cab',belly:'#d6deee',bars:1,barCol:'#17306c',fin:'#264f98',finlet:'#f3d03a',dh:6,th:9},
+ snapper:{a:'deep',x0:12,x1:58,yc:26,hh:12,top:'#d9453b',belly:'#f6c0ae',fin:'#bd332c',dh:6,th:7},
+ mahi:{a:'mahi',x0:12,x1:60,yc:27,hh:9,top:'#2fc07a',belly:'#f4e6a0',stripe:'#f2c230',fin:'#2c8fe0',dh:5,th:9},
+ yellowfin:{a:'tuna',x0:12,x1:60,yc:26,hh:9,top:'#183c92',belly:'#e8edf6',stripe:'#ffd22a',fin:'#ffd22a',finlet:'#ffd22a',dh:10,th:10,long:1},
+ bluefin:{a:'tuna',x0:10,x1:60,yc:26,hh:13,top:'#0f2a52',belly:'#b3bed4',fin:'#1b3b6e',finlet:'#f3d03a',dh:8,th:11},
+ wahoo:{a:'tuna',x0:5,x1:62,yc:26,hh:6,top:'#2d78c0',belly:'#d9e6f2',bars:1,barCol:'#9ad4ff',barGap:4,fin:'#2b66a8',finlet:'#9ad4ff',dh:5,th:8,snout:1},
+ sailfish:{a:'bill',x0:25,x1:62,yc:30,hh:7,top:'#2348a8',belly:'#d6e0f2',bars:1,barCol:'#4a78d8',barGap:5,sailCol:'#2f6fe0',sail:[[.1,.7,0],[.14,1,17],[.86,1,13],[.94,.05,0]],spots:1,th:10,bill:3},
+ marlin:{a:'bill',x0:26,x1:64,yc:30,hh:8.5,top:'#16337f',belly:'#c9d6ee',bars:1,barCol:'#4f86e8',barGap:5,sailCol:'#1b3f9a',sail:[[.1,.8,0],[.16,1,9],[.5,1,6],[.9,.1,0]],th:11,bill:3},
+ bmarlin:{a:'bill',x0:26,x1:64,yc:30,hh:9,top:'#2a2f3b',belly:'#b9c0cc',bars:0,sailCol:'#3a4152',sail:[[.1,.8,0],[.16,1,8],[.5,1,5],[.9,.1,0]],th:11,bill:3,stripe:'#6c7690'},
+ swordfish:{a:'bill',x0:30,x1:64,yc:30,hh:9.5,top:'#3b4a6b',belly:'#a6b1c6',sailCol:'#2a3550',sail:[[.35,.9,0],[.46,1,14],[.6,.9,0]],th:11,bill:1,wide:1},
+ mako:{a:'shark',x0:12,x1:60,yc:26,hh:9,top:'#3f84dc',belly:'#f3f7ff',dh:10,th:9,fin:'#2c68b8'},
+ hammerhead:{a:'shark',x0:16,x1:60,yc:26,hh:8.5,top:'#7f8da0',belly:'#e9eef3',dh:11,th:9,fin:'#5f6e82',hammer:1},
+ greatwhite:{a:'shark',x0:10,x1:60,yc:26,hh:12,top:'#6b7b90',belly:'#f6f8fa',dh:13,th:10,fin:'#566478',teeth:1},
+ sunfish:{a:'sunfish'},
+ squid:{a:'squid'}
+};
+function offSprite(id){
+ const sp=OFF_SP[id],c=OFC(80,50),x=c.getContext('2d');
+ const poly=(pts,col)=>{x.fillStyle=col;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill()};
+ const bodyP=(x0,x1,yc,hh)=>{const w=x1-x0,p=new Path2D();p.moveTo(x0,yc);p.bezierCurveTo(x0+w*.25,yc-hh*1.05,x0+w*.62,yc-hh,x1,yc-hh*.14);p.lineTo(x1,yc+hh*.14);p.bezierCurveTo(x0+w*.62,yc+hh*.95,x0+w*.25,yc+hh,x0,yc);p.closePath();return p};
+ const body=o=>{const P=bodyP(o.x0,o.x1,o.yc,o.hh);x.fillStyle=o.top;x.fill(P);x.save();x.clip(P);x.fillStyle=o.belly;x.fillRect(0,o.yc+o.hh*.18,80,30);
+  if(o.stripe){x.fillStyle=o.stripe;x.fillRect(0,Math.round(o.yc+o.hh*.08),80,2)}
+  if(o.bars){x.fillStyle=o.barCol;const w=o.x1-o.x0;for(let bx=o.x0+w*.3;bx<o.x1-4;bx+=(o.barGap||5))x.fillRect(Math.round(bx),Math.round(o.yc-o.hh),1,Math.round(o.hh*1.25))}x.restore()};
+ const eye=(ex,ey,r)=>{x.fillStyle='#fff';x.fillRect(Math.round(ex),Math.round(ey),r||3,r||3);x.fillStyle='#0b1226';x.fillRect(Math.round(ex),Math.round(ey)+1,2,2)};
+ const gill=(o)=>{x.fillStyle='rgba(0,0,0,.35)';x.fillRect(Math.round(o.x0+(o.x1-o.x0)*.25),Math.round(o.yc-o.hh*.6),1,Math.round(o.hh*1.1))};
+ const lunate=(x1,yc,th,col)=>poly([[x1-2,yc],[x1+10,yc-th],[x1+5,yc],[x1+10,yc+th]],col);
+ const A={
+  tuna(o){const w=o.x1-o.x0,yc=o.yc,hh=o.hh;
+   poly([[o.x0+w*.38,yc-hh*.85],[o.x0+w*.46,yc-hh-o.dh],[o.x0+w*.6,yc-hh*.9]],o.fin);
+   poly([[o.x0+w*.68,yc-hh*.7],[o.x0+w*.73,yc-hh-o.dh*.55],[o.x0+w*.82,yc-hh*.45]],o.fin);
+   poly([[o.x0+w*.62,yc+hh*.6],[o.x0+w*.7,yc+hh+o.dh*.5+(o.long?3:0)],[o.x0+w*.82,yc+hh*.4]],o.fin);
+   lunate(o.x1,yc,o.th,o.fin);body(o);
+   x.fillStyle=o.finlet;for(let k=0;k<4;k++){x.fillRect(Math.round(o.x0+w*(.86+k*.035)),Math.round(yc-hh*.2-k*.2),2,2);x.fillRect(Math.round(o.x0+w*(.86+k*.035)),Math.round(yc+hh*.1+k*.2),2,2)}
+   poly([[o.x0+w*.27,yc+hh*.3],[o.x0+w*.36,yc+hh*.95],[o.x0+w*.4,yc+hh*.3]],o.fin);
+   if(o.snout){x.fillStyle=o.top;x.fillRect(o.x0-4,yc-1,6,3)}
+   gill(o);eye(o.x0+w*.12,yc-hh*.3)},
+  deep(o){const w=o.x1-o.x0,yc=o.yc,hh=o.hh;
+   poly([[o.x0+w*.3,yc-hh*.9],[o.x0+w*.34,yc-hh-o.dh],[o.x0+w*.42,yc-hh-o.dh+2],[o.x0+w*.5,yc-hh-o.dh+1],[o.x0+w*.62,yc-hh-1],[o.x0+w*.72,yc-hh*.6]],o.fin);
+   poly([[o.x0+w*.6,yc+hh*.7],[o.x0+w*.68,yc+hh+5],[o.x0+w*.8,yc+hh*.5]],o.fin);
+   poly([[o.x1-2,yc],[o.x1+7,yc-o.th],[o.x1+5,yc],[o.x1+7,yc+o.th]],o.fin);body(o);
+   poly([[o.x0+w*.27,yc+hh*.3],[o.x0+w*.36,yc+hh*.95],[o.x0+w*.4,yc+hh*.3]],o.fin);
+   x.fillStyle='rgba(255,255,255,.22)';for(let k=0;k<5;k++)x.fillRect(Math.round(o.x0+w*(.3+k*.1)),Math.round(yc-hh*.5),2,1);
+   gill(o);eye(o.x0+w*.12,yc-hh*.3,4)},
+  mahi(o){const w=o.x1-o.x0,yc=o.yc,hh=o.hh;
+   poly([[o.x0+w*.08,yc-hh*.95],[o.x0+w*.14,yc-hh-4],[o.x0+w*.5,yc-hh-5],[o.x0+w*.88,yc-hh*.4],[o.x0+w*.9,yc-hh*.2]],o.fin);
+   poly([[o.x0+w*.5,yc+hh*.7],[o.x0+w*.58,yc+hh+3],[o.x0+w*.85,yc+hh*.3]],o.fin);
+   lunate(o.x1,yc,o.th,o.fin);body(o);
+   x.fillStyle=o.top;x.beginPath();x.ellipse(o.x0+5,yc-hh*.55,6,hh*.65,0,0,6.3);x.fill();
+   x.fillStyle='#f2c230';for(let k=0;k<6;k++)x.fillRect(Math.round(o.x0+w*(.3+k*.1)),Math.round(yc-hh*.4+(k%2)*3),1,1);
+   gill(o);eye(o.x0+w*.1,yc-hh*.35)},
+  bill(o){const w=o.x1-o.x0,yc=o.yc,hh=o.hh;
+   poly([[o.x0+3,yc-1],[o.bill,yc+hh*.1],[o.x0+3,yc+1.5]],'#2a3550');
+   const pts=o.sail.map(([t,k,up])=>[o.x0+w*t,yc-hh*k-up]);poly(pts,o.sailCol);
+   if(o.spots){x.fillStyle='#10256a';for(let k=0;k<7;k++)x.fillRect(Math.round(o.x0+w*(.2+k*.09)),Math.round(yc-hh-10+(k%3)*3),1,1)}
+   poly([[o.x1-2,yc],[o.x1+11,yc-o.th-2],[o.x1+5,yc],[o.x1+11,yc+o.th+2]],o.sailCol);
+   poly([[o.x0+w*.62,yc+hh*.6],[o.x0+w*.7,yc+hh+4],[o.x0+w*.8,yc+hh*.4]],o.sailCol);
+   body(o);
+   poly([[o.x0+w*.25,yc+hh*.4],[o.x0+w*.3,yc+hh+7],[o.x0+w*.36,yc+hh*.4]],o.sailCol);
+   gill(o);eye(o.x0+w*.1,yc-hh*.3)},
+  shark(o){const w=o.x1-o.x0,yc=o.yc,hh=o.hh;
+   poly([[o.x0+w*.34,yc-hh*.9],[o.x0+w*.46,yc-hh-o.dh],[o.x0+w*.58,yc-hh*.85]],o.fin);
+   poly([[o.x0+w*.72,yc-hh*.5],[o.x0+w*.76,yc-hh-3],[o.x0+w*.82,yc-hh*.3]],o.fin);
+   poly([[o.x1-3,yc],[o.x1+9,yc-o.th*1.5],[o.x1+4,yc-1],[o.x1+7,yc+o.th*.7],[o.x1-3,yc+1]],o.fin);
+   body(o);
+   poly([[o.x0+w*.3,yc+hh*.4],[o.x0+w*.28,yc+hh+8],[o.x0+w*.5,yc+hh*.5]],o.fin);
+   x.fillStyle='#10131c';x.fillRect(o.x0+2,Math.round(yc+hh*.38),Math.round(w*.2),1);
+   if(o.teeth){x.fillStyle='#fff';for(let k=0;k<5;k++)x.fillRect(o.x0+3+k*2,Math.round(yc+hh*.38)+1,1,1)}
+   x.fillStyle='rgba(0,0,0,.3)';for(let k=0;k<3;k++)x.fillRect(Math.round(o.x0+w*.22),Math.round(yc-hh*.4+k*3),1,2);
+   if(o.hammer){x.fillStyle=o.top;x.fillRect(o.x0-8,Math.round(yc-hh*.95),9,Math.round(hh*1.7));x.fillStyle='#fff';x.fillRect(o.x0-8,Math.round(yc-hh*.95),2,2);x.fillRect(o.x0-8,Math.round(yc+hh*.6),2,2);x.fillStyle='#0b1226';x.fillRect(o.x0-8,Math.round(yc-hh*.95)+1,1,1);x.fillRect(o.x0-8,Math.round(yc+hh*.6)+1,1,1)}
+   else eye(o.x0+w*.1,yc-hh*.35,2)},
+  sunfish(){x.fillStyle='#8b99a8';poly([[34,6],[40,0],[46,6]],'#7d8b9a');poly([[34,44],[40,50],[46,44]],'#7d8b9a');
+   x.fillStyle='#aab7c4';x.beginPath();x.ellipse(40,25,21,19,0,0,6.3);x.fill();x.save();x.clip();x.fillStyle='#e6ecf1';x.fillRect(0,33,80,20);x.restore();
+   x.fillStyle='#8b99a8';x.fillRect(60,16,6,18);x.fillStyle='rgba(255,255,255,.25)';for(let k=0;k<6;k++)x.fillRect(26+k*5,14+(k%2)*5,2,1);
+   eye(26,19,4);x.fillStyle='#10131c';x.fillRect(19,28,4,1)},
+  squid(){x.fillStyle='#d65a78';x.beginPath();x.ellipse(57,25,19,9,0,0,6.3);x.fill();poly([[68,18],[80,25],[68,32]],'#b73d5a');
+   x.fillStyle='#e98aa0';x.beginPath();x.ellipse(37,25,8,8,0,0,6.3);x.fill();x.fillStyle='#f4b2c0';x.fillRect(42,24,24,2);
+   x.strokeStyle='#e0708a';x.lineWidth=2;for(let k=0;k<7;k++){x.beginPath();x.moveTo(33,19+k*1.6);x.quadraticCurveTo(20,8+k*5,3+k*1.5,5+k*6.5);x.stroke()}
+   x.strokeStyle='#f4b2c0';x.lineWidth=1.5;x.beginPath();x.moveTo(33,25);x.quadraticCurveTo(14,24,2,24);x.stroke();
+   x.fillStyle='#fff';x.fillRect(33,20,6,6);x.fillStyle='#0b1226';x.fillRect(34,21,4,4);x.fillStyle='#ffd24a';x.fillRect(35,22,2,2)}
+ };
+ A[sp.a](sp);
+ const im=x.getImageData(0,0,80,50),d=im.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>110?255:0;
+ const out=new Uint8ClampedArray(d);for(let yy=0;yy<50;yy++)for(let xx=0;xx<80;xx++){const i=(yy*80+xx)*4;if(d[i+3])continue;const n=(xx>0&&d[i-4+3])||(xx<79&&d[i+4+3])||(yy>0&&d[i-320+3])||(yy<49&&d[i+320+3]);if(n){out[i]=11;out[i+1]=18;out[i+2]=38;out[i+3]=255}}
+ im.data.set(out);x.putImageData(im,0,0);
+ const o=OFC(240,150),ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(c,0,0,240,150);return o}
+const offSpriteURL=id=>offSprite(id).toDataURL('image/png');
+
+/* ---------- offshore scenes, 720x1200 like the pier, drawn at 180x300 ---------- */
+const OFF_FEAT={
+ harbor(x,R,sc,HZ,W){x.fillStyle='#6b7a8c';x.fillRect(0,HZ-2,W,2);x.fillStyle='#55657a';x.fillRect(0,HZ-1,W,1);
+  for(let i=0;i<9;i++){const bx=8+i*19+Math.floor(R()*8),by=HZ-3;x.fillStyle='#f4f1e8';x.fillRect(bx,by-6,1,6);x.fillRect(bx+1,by-5,3,4);x.fillStyle='#3a4a60';x.fillRect(bx-1,by,6,1)}
+  x.fillStyle='#f4f1e8';x.fillRect(150,HZ-20,5,18);x.fillStyle='#cf3b3b';x.fillRect(150,HZ-14,5,3);x.fillRect(150,HZ-8,5,3);x.fillStyle='#ffe27a';x.fillRect(150,HZ-23,5,3);x.fillStyle='#3a4a60';x.fillRect(149,HZ-24,7,1)},
+ stream(x,R,sc,HZ,W){},
+ weed(x,R,sc,HZ,W){},
+ canyon(x,R,sc,HZ,W){x.fillStyle='#2a3a52';x.fillRect(0,HZ-1,W,1)},
+ storm(x,R,sc,HZ,W){for(let i=0;i<9;i++){const cx=R()*W,cy=6+R()*40,w=26+R()*40;x.fillStyle='#232c40';x.fillRect(cx,cy,w,6);x.fillRect(cx+4,cy-3,w-12,3);x.fillStyle='#35415c';x.fillRect(cx,cy+6,w,2)}
+  x.fillStyle='#f4f8ff';[[64,10],[62,18],[66,26],[62,36],[66,44],[63,54],[66,62],[62,70],[65,80],[63,92]].forEach(([a,b],i)=>x.fillRect(a,b,2,9));
+  x.fillStyle='rgba(170,190,220,.5)';for(let i=0;i<110;i++){const rx=Math.floor(R()*W),ry=Math.floor(R()*HZ);x.fillRect(rx,ry,1,3)}},
+ fins(x,R,sc,HZ,W){},
+ glow(x,R,sc,HZ,W){},
+ yacht(x,R,sc,HZ,W){x.fillStyle='#fbfcfe';x.fillRect(96,HZ-5,48,4);x.fillRect(102,HZ-9,34,4);x.fillRect(110,HZ-13,20,4);x.fillStyle='#d4af37';x.fillRect(96,HZ-2,48,1);x.fillStyle='#46a0d8';for(let k=0;k<8;k++)x.fillRect(100+k*5,HZ-4,2,1);x.fillStyle='#8a97a8';x.fillRect(119,HZ-20,1,7);x.fillRect(115,HZ-17,9,1);
+  x.fillStyle='#1f5a3c';x.fillRect(8,HZ-4,34,4);x.fillStyle='#2d7a4e';x.fillRect(12,HZ-6,24,2);[[18,0],[26,2],[32,-1]].forEach(([px,py])=>{x.fillStyle='#4b3a22';x.fillRect(px,HZ-14+py,1,10);x.fillStyle='#2f9a4a';x.fillRect(px-4,HZ-15+py,9,2);x.fillRect(px-3,HZ-17+py,7,2)})},
+ void(x,R,sc,HZ,W){for(let b=0;b<5;b++){x.globalAlpha=.2;x.fillStyle=['#5bffb8','#7a7bff','#d46bff','#4ad8ff','#8cffb0'][b];for(let px=0;px<W;px+=2){const py=18+b*7+Math.round(Math.sin(px*.07+b*1.7)*7+Math.sin(px*.025+b)*5);x.fillRect(px,py,2,16)}}x.globalAlpha=1;
+  x.fillStyle='#b8a6ff';x.beginPath();x.ellipse(44,HZ-18,10,10,0,0,6.3);x.fill();x.fillStyle='#2b1a5a';x.fillRect(30,HZ-19,28,2);x.fillStyle='#6a4fc0';x.fillRect(32,HZ-20,24,1)}
+};
+const OFF_WFEAT={
+ weed(x,R,sc){for(let i=0;i<22;i++){const bx=Math.floor(R()*170),by=108+Math.floor(R()*80),w=4+Math.floor(R()*9);x.fillStyle='#4b6a1c';x.fillRect(bx,by,w,2);x.fillStyle='#7aa332';x.fillRect(bx+1,by-1,w-2,1);x.fillStyle='#a8c94a';if(R()<.5)x.fillRect(bx+2,by-1,1,1)}},
+ stream(x,R,sc){x.globalAlpha=.3;x.fillStyle='#5fe0d0';for(let y=104;y<196;y++){const cx=140-(y-104)*1.0;x.fillRect(Math.round(cx-18-(y-104)*.2),y,Math.round(30+(y-104)*.5),1)}x.globalAlpha=1},
+ canyon(x,R,sc){x.globalAlpha=.38;x.fillStyle='#02143a';x.beginPath();x.moveTo(0,150);x.lineTo(70,126);x.lineTo(180,138);x.lineTo(180,196);x.lineTo(0,196);x.closePath();x.fill();x.globalAlpha=1;
+  x.fillStyle='rgba(255,255,255,.28)';for(let i=0;i<6;i++)x.fillRect(20+i*28,146+(i%2)*10,1,1)},
+ fins(x,R,sc){[[40,128],[112,142],[150,122]].forEach(([fx,fy])=>{x.fillStyle='#39424f';x.fillRect(fx,fy-5,1,5);x.fillRect(fx+1,fy-4,1,4);x.fillRect(fx+2,fy-3,1,3);x.fillRect(fx+3,fy-2,1,2);x.fillRect(fx+4,fy-1,1,1);x.fillStyle='rgba(255,255,255,.5)';x.fillRect(fx-6,fy+1,18,1);x.fillRect(fx-3,fy+2,12,1)})},
+ glow(x,R,sc){for(let i=0;i<90;i++){const gx=Math.floor(R()*178),gy=106+Math.floor(R()*88);x.globalAlpha=.35+R()*.5;x.fillStyle=R()<.5?'#5ff0ff':'#8dffcf';x.fillRect(gx,gy,1+(R()<.25?1:0),1)}x.globalAlpha=1},
+ void(x,R,sc){for(let i=0;i<60;i++){x.globalAlpha=.25+R()*.5;x.fillStyle=['#e8c8ff','#9bf5ff','#ffd0ff'][i%3];x.fillRect(Math.floor(R()*178),106+Math.floor(R()*86),1,1)}x.globalAlpha=1;
+  x.fillStyle='#6b4a22';x.fillRect(118,138,2,16);x.fillStyle='#8a6532';x.fillRect(108,132,24,9);x.fillStyle='#e8d8b0';x.fillRect(111,135,18,1);x.fillRect(111,138,12,1)}
+};
+function offScene(sc){
+ const W=180,H=300,HZ=100,c=OFC(W,H),x=c.getContext('2d'),R=mulberry(sc.seed||1);
+ const rect=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};
+ for(let y=0;y<HZ;y++)rect(OFLERP(sc.sky[0],sc.sky[1],Math.floor(y/HZ*12)/11),0,y,W,1);
+ if(sc.stars)for(let i=0;i<80;i++)rect(R()<.2?'#ffffff':'#bccaff',Math.floor(R()*W),Math.floor(R()*(HZ-6)),1,1);
+ const orb=sc.sun||sc.moon;
+ if(orb){for(let r=orb.r+12;r>orb.r;r-=3){x.globalAlpha=.1;x.fillStyle=orb.col;x.beginPath();x.arc(orb.x,orb.y,r,0,6.3);x.fill()}x.globalAlpha=1;x.fillStyle=orb.col;x.beginPath();x.arc(orb.x,orb.y,orb.r,0,6.3);x.fill();
+  if(sc.moon){x.fillStyle='rgba(120,140,190,.35)';[[-3,-2,2],[2,2,2],[-1,4,1]].forEach(([a,b,r])=>{x.beginPath();x.arc(orb.x+a,orb.y+b,r,0,6.3);x.fill()})}}
+ if(sc.feat!=='storm')for(let i=0;i<(sc.clouds==null?5:sc.clouds);i++){const cx=R()*W,cy=8+R()*(HZ-34),w=14+R()*24;rect(sc.cloud,cx,cy,w,3);rect(sc.cloud,cx+3,cy-2,w-8,2);rect(sc.cloudShade||sc.cloud,cx,cy+3,w,1)}
+ if(OFF_FEAT[sc.feat])OFF_FEAT[sc.feat](x,R,sc,HZ,W);
+ for(let y=HZ;y<200;y++)rect(OFLERP(sc.sea[0],sc.sea[1],Math.floor((y-HZ)/100*14)/13),0,y,W,1);
+ if(orb&&!sc.moonless){for(let y=HZ+1;y<190;y+=2){const w=Math.max(2,Math.round(orb.r*(1+(y-HZ)/34)*(.55+R()*.5)));x.globalAlpha=.45;rect(orb.col,orb.x-w/2,y,w,1)}x.globalAlpha=1}
+ x.globalAlpha=.25;for(let i=0;i<150;i++){const y=HZ+3+Math.floor(R()*93);rect(sc.wave||'#ffffff',Math.floor(R()*W),y,2+Math.floor(R()*5)*(1+(y-HZ)/60),1)}x.globalAlpha=1;
+ if(OFF_WFEAT[sc.feat])OFF_WFEAT[sc.feat](x,R,sc);
+ /* the boat: white rail across the far edge, teak deck, fighting chair, cooler, outrigger poles */
+ x.strokeStyle='rgba(30,40,50,.75)';x.lineWidth=1;[[6,198,40,50],[174,198,140,50]].forEach(([a,b,cx,cy])=>{x.beginPath();x.moveTo(a,b);x.lineTo(cx,cy);x.stroke()});
+ rect('#eef2f6',0,192,W,3);rect('#a9b8c6',0,195,W,2);rect('#566a80',0,197,W,2);
+ for(let px=8;px<W;px+=34){rect('#dfe6ec',px,183,2,12);rect('#9fb0c0',px+1,183,1,12)}rect('#dfe6ec',0,186,W,1);
+ for(let y=199;y<H;y++){rect((Math.floor((y-199)/9))%2?(sc.deck||['#8f5d37','#7d4e2d'])[0]:(sc.deck||['#8f5d37','#7d4e2d'])[1],0,y,W,1)}
+ for(let y=199;y<H;y+=9)rect('rgba(30,15,5,.55)',0,y,W,1);
+ for(let i=-7;i<=7;i++){for(let y=199;y<H;y+=1){const t=(y-199)/101,xx=90+i*(10+t*14);if(((y-199)%9)!==0&&((i*3+y)%2===0))rect('rgba(30,15,5,.35)',xx,y,1,1)}}
+ rect('#121a26',128,214,16,22);rect('#1f2c40',130,216,12,16);rect('#121a26',126,236,20,6);rect('#2a3a52',128,237,16,3);rect('#c9d3de',136,242,4,20);rect('#8a97a8',128,262,20,3);
+ rect('#1f5fa8',10,250,32,22);rect('#e8eef4',8,246,36,5);rect('#0f3f78',10,262,32,2);rect('#e8eef4',22,254,8,3);
+ rect('#c9a24a',54,284,14,6);rect('#a8832f',55,286,12,1);rect('#7a5a1c',58,281,6,3);
+ if(sc.dark){x.fillStyle='rgba(4,8,28,'+sc.dark+')';x.fillRect(0,182,W,H-182)}
+ const o=OFC(720,1200),ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(c,0,0,720,1200);return o}
+
+/* ---------- species ---------- */
+const OFF_FISH={
+ bonito:['Striped Bonito','Common',.9,.2,'smooth',[16,28],'Fast, striped, and offended by your bait.'],
+ snapper:['Red Snapper','Common',.8,.15,'smooth',[18,34],'Red, round, and extremely litigious.'],
+ mahi:['Mahi-Mahi','Uncommon',1.3,.45,'dart',[30,52],'Flashes green and gold. Doug calls it a dolphin and will not be corrected.'],
+ yellowfin:['Yellowfin Tuna','Uncommon',1.15,.35,'smooth',[30,60],'Pound for pound, the angriest thing in the ocean.'],
+ sunfish:['Ocean Sunfish','Rare',.8,.1,'heavy',[50,90],'A swimming head. It has never been in a hurry.'],
+ wahoo:['Wahoo','Rare',1.55,.5,'dart',[40,72],'Named for the noise you make when it takes the line.'],
+ sailfish:['Sailfish','Rare',1.5,.5,'sweep',[60,90],'It jumps just to show off. The sail is for drama.'],
+ mako:['Mako Shark','Epic',1.5,.5,'dart',[70,110],'A torpedo with opinions.'],
+ swordfish:['Swordfish','Epic',1.1,.3,'sinker',[80,130],'Fights like it has a sword. It has a sword.'],
+ hammerhead:['Hammerhead','Epic',1.2,.3,'heavy',[90,140],'Cannot see straight ahead. Goes straight ahead anyway.'],
+ bluefin:['Giant Bluefin','Epic',1.2,.3,'heavy',[100,150],'Sushi restaurants bet on these. They usually lose.'],
+ marlin:['Blue Marlin','Epic',1.5,.55,'sweep',[100,160],'The fish on the wall of every bar. Now it is on yours.'],
+ bmarlin:['Black Marlin','Legendary',1.6,.55,'sweep',[120,190],'It does not jump. It leaves. With your line.'],
+ greatwhite:['Great White','Legendary',1.35,.35,'heavy',[120,200],'Doug says it is "basically a big dog". Doug is not a vet.'],
+ squid:['Colossal Squid','Legendary',1.1,.3,'sinker',[140,220],'Eight arms, two tentacles, zero chill.']
+};
+const OFF_D={Common:1,Uncommon:2,Rare:3,Epic:4,Legendary:5};
+const offFish=(id,w)=>{const f=OFF_FISH[id];return{id,name:f[0],rar:f[1],w,d:OFF_D[f[1]],sp:f[2],ex:f[3],beh:f[4],len:f[5],blurb:f[6]}};
+
+/* ---------- the ten grounds ---------- */
+const HB_GROUNDS=[
+ {id:'hopewell',name:'Hopewell Harbor',icon:'🚤',trophy:'mahi',q:5,fish:[['bonito',34],['snapper',30],['mahi',16],['yellowfin',8],['sunfish',4]],tbl:[['leviathan',55],['titan',45]],rw:{titan:1,tickets:100},
+  story:'Doug named the boat "Seas The Day Off". Linda says that is not a pun, it is a confession. Warm up near the dock.',tro:'Doug wants a "dolphin" for the grill. It is not a dolphin.',
+  scene:{seed:11,sky:['#3a2a6a','#ffb27a'],sea:['#ffa97a','#2b6a9a'],sun:{x:122,y:93,r:7,col:'#fff1b0'},cloud:'#ffd2b0',cloudShade:'#e0a090',feat:'harbor'}},
+ {id:'chum',name:'The Chum Line',icon:'🌊',trophy:'yellowfin',q:6,fish:[['bonito',26],['snapper',12],['mahi',22],['yellowfin',16],['wahoo',6]],tbl:[['leviathan',25],['titan',75]],rw:{titan:2,tickets:150},
+  story:'Five miles out the water turns blue and the birds start judging you. Doug bought a lot of chum. He will not say from whom.',tro:'A Yellowfin. Pound for pound, angrier than Doug on a Monday.',
+  scene:{seed:12,sky:['#4aa3ea','#bfe6ff'],sea:['#7fd0f0','#0f5fa8'],sun:{x:40,y:30,r:8,col:'#fff7c2'},cloud:'#ffffff',cloudShade:'#c8dcf0',feat:'none'}},
+ {id:'stream',name:'Gulf Stream Edge',icon:'🧭',trophy:'wahoo',q:6,fish:[['mahi',20],['yellowfin',22],['wahoo',16],['sailfish',6],['sunfish',6]],tbl:[['titan',70],['eternal',30]],rw:{eternal:1,tickets:200},
+  story:'A river runs through the ocean here. Doug calls it a private road. The fish call it Tuesday.',tro:'The Wahoo is fast, loud, and named after what you will yell.',
+  scene:{seed:13,sky:['#2f8fe0','#a8dcff'],sea:['#1a7fd0','#06306a'],sun:{x:150,y:22,r:7,col:'#fffbe0'},cloud:'#ffffff',cloudShade:'#bcd4ee',feat:'stream'}},
+ {id:'sargasso',name:'Sargasso Mats',icon:'🌿',trophy:'sailfish',q:7,fish:[['mahi',22],['wahoo',14],['sunfish',12],['sailfish',15],['yellowfin',10]],tbl:[['titan',45],['eternal',55]],rw:{eternal:2,tickets:300},
+  story:'Floating weed, hidden fish, and one very confused sea turtle Doug has named Kyle.',tro:'The Sailfish hides under the weed and jumps out for applause.',
+  scene:{seed:14,sky:['#8fbf8a','#f0e6a8'],sea:['#8fd1b0','#1d6a5a'],sun:{x:100,y:88,r:8,col:'#fff2b0'},cloud:'#f4f0c8',cloudShade:'#c9c590',feat:'weed',wave:'#e8ffd0'}},
+ {id:'canyon',name:'Canyon Drop-Off',icon:'🏔️',trophy:'swordfish',q:7,fish:[['yellowfin',20],['bluefin',10],['mako',8],['swordfish',14],['wahoo',10]],tbl:[['eternal',80],['platinum',20]],rw:{eternal:2,platinum:1,tickets:400},
+  story:'The bottom falls away for a mile. Doug\'s sonar says DEEP. Doug asked if it comes in a smaller size.',tro:'The Swordfish. It has a sword. Doug has opinions about the sword.',
+  scene:{seed:15,sky:['#2f5fb0','#ffcf7a'],sea:['#3a8fc0','#08284f'],sun:{x:60,y:82,r:9,col:'#ffe08a'},cloud:'#ffd9a0',cloudShade:'#c98a6a',feat:'canyon'}},
+ {id:'bluewater',name:'Blue Water Banks',icon:'⛈️',trophy:'marlin',q:8,fish:[['sailfish',14],['bluefin',10],['marlin',14],['mahi',12],['wahoo',8]],tbl:[['eternal',55],['platinum',45]],rw:{platinum:2,tickets:600},
+  story:'A storm sits on the horizon like a landlord. Marlin country. Doug is wearing a captain hat he did not earn.',tro:'The Blue Marlin, the fish on the wall of every bar in America.',
+  scene:{seed:16,sky:['#27324a','#7a8aa8'],sea:['#4a6a8a','#0a1830'],cloud:'#46526e',feat:'storm',wave:'#cfe0ff',dark:.1,moonless:1,clouds:0}},
+ {id:'sharkalley',name:'Shark Alley',icon:'🦈',trophy:'hammerhead',q:8,fish:[['mako',14],['hammerhead',14],['bluefin',8],['yellowfin',10],['wahoo',6]],tbl:[['platinum',70],['sovereign',30]],rw:{platinum:2,sovereign:1,tickets:800},
+  story:'Linda\'s lawyers are in the water. So are the sharks. It is hard to tell them apart.',tro:'The Hammerhead cannot see straight ahead and goes straight ahead anyway.',
+  scene:{seed:17,sky:['#2a1a4a','#ff7a5a'],sea:['#c85a6a','#1a1840'],sun:{x:100,y:97,r:9,col:'#ffd28a'},cloud:'#c0607a',cloudShade:'#7a3a60',feat:'fins',dark:.08}},
+ {id:'trench',name:'Midnight Trench',icon:'🌑',trophy:'squid',q:8,fish:[['swordfish',14],['squid',14],['bluefin',10],['mako',8],['sunfish',6]],tbl:[['platinum',55],['sovereign',45]],rw:{sovereign:1,platinum:2,tickets:1200},
+  story:'No moon worth mentioning, one squid worth fearing. Doug brought a flashlight. It is a phone. It is at 4 percent.',tro:'The Colossal Squid. Eight arms, two tentacles, zero chill.',
+  scene:{seed:18,sky:['#02040e','#0d1f4a'],sea:['#1a3a7a','#020510'],moon:{x:140,y:30,r:8,col:'#e8f0ff'},stars:1,cloud:'#1a2a50',feat:'glow',dark:.35,clouds:3}},
+ {id:'reef',name:"Doug's Private Reef",icon:'🏝️',trophy:'bmarlin',q:9,fish:[['marlin',12],['bmarlin',14],['bluefin',10],['sailfish',10],['mahi',10]],tbl:[['platinum',25],['sovereign',75]],rw:{sovereign:2,tickets:1800},
+  story:'Doug put up a sign that says PRIVATE OCEAN. The ocean has not signed anything.',tro:'The Black Marlin does not jump. It leaves. With your line.',
+  scene:{seed:19,sky:['#ffb347','#fff0b0'],sea:['#7fe6d8','#0a6a8a'],sun:{x:92,y:88,r:10,col:'#fff6c8'},cloud:'#ffe2a0',cloudShade:'#e0b070',feat:'yacht',wave:'#ffffff'}},
+ {id:'edge',name:'The Edge Of The Map',icon:'🌌',trophy:'greatwhite',q:10,fish:[['greatwhite',14],['squid',8],['bmarlin',8],['hammerhead',8],['marlin',10],['bluefin',8]],tbl:[['sovereign',100]],rw:{sovereign:4,platinum:2,tickets:5000,cash:5e9},
+  story:'The sea just stops. There is a sign: HERE BE DOUG. Land the Great White and finish the tour.',tro:'The Great White. Doug says it is basically a big dog. Doug is not a vet.',
+  scene:{seed:20,sky:['#0a0220','#6a2a9a'],sea:['#3a2a8a','#06021a'],moon:{x:132,y:34,r:12,col:'#ffd0ff'},stars:1,cloud:'#3a1a6a',feat:'void',dark:.3,clouds:3,wave:'#d0b8ff'}}
+];
+HB_GROUNDS.forEach((g,i)=>{g.n=i+1;g.fishT=offFish(g.trophy,14)});
+
+/* ---------- state ---------- */
+const HB_CASTS=40,HB_PACK=.25,HB_BAIT=.15,HB_BOAT=100e6;
+const hb=()=>game.harbor||(game.harbor={cl:{},pg:{},c:0,d:0,tot:0,pk:{}});
+const hasBoat=()=>!!(game&&(hb().boat||clHeld('mar')>0));
+function hbDay(){const h=hb(),d=empDay(empNow());if(h.d!==d){h.d=d;h.c=0}return h}
+const hbCleared=()=>HB_GROUNDS.filter(g=>hb().cl[g.id]).length;
+const hbOpenG=g=>g.n===1||!!hb().cl[HB_GROUNDS[g.n-2].id];
+function hbNice(n){const v=Math.max(1,n),p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p}
+function hbBait(g){let tw=0,tp=0;for(const[k,w]of g.tbl){tw+=w;tp+=w*tierById(k).price}return hbNice(tp/tw*HB_BAIT)}
+function hbPickPack(g){let tw=0;g.tbl.forEach(t=>tw+=t[1]);let r=Math.random()*tw;for(const[k,w]of g.tbl){r-=w;if(r<=0)return k}return g.tbl[0][0]}
+function hbOddsText(g){let tw=0;g.tbl.forEach(t=>tw+=t[1]);return g.tbl.map(([k,w])=>Math.round(w/tw*100)+'% '+tierById(k).name.replace(' Pack','').replace(' Club','')).join(', ')}
+
+function hbGround(g){
+ const fish=g.fish.map(([id,w])=>offFish(id,id===g.trophy?14:w));
+ const diff=g.n-1;
+ return{name:g.name,fish,
+  cfg:{barSize:.30-.0095*diff,fishSpeed:.85+.055*diff,drainRate:.11+.0055*diff,fillRate:.22-.005*diff,hookWindow:1-.035*diff,rare:1+.12*diff},
+  intro:{icon:g.icon,title:g.name,goal:`Land ${g.q} fish. One must be the ${OFF_FISH[g.trophy][0]}.`,tips:[['📦','A quarter of your catches swallowed a pack'],['🪱','Each cast costs bait. It is gone if the fish escapes'],['🎚️','Hold to lift the bar. Keep it on the fish']]},
+  async assets(imgs){imgs.scene=offScene(g.scene);for(const f of fish){const k='fish_'+f.id;if(!FISH_ASSETS[k])FISH_ASSETS[k]=offSpriteURL(f.id);const im=new Image();await new Promise(r=>{im.onload=r;im.onerror=r;im.src=FISH_ASSETS[k]});imgs[k]=im}},
+  onCast(){const h=hbDay();if(h.c>=HB_CASTS)return 'The tank is dry. Doug refuels at midnight.';const b=hbBait(g);if(game.cash+1e-9<b)return `Bait costs ${moneyS(b)}. You are short.`;game.cash=r2(game.cash-b);h.c++;h.spent=r2((h.spent||0)+b);save();try{renderHeader()}catch(e){}return true},
+  onCatch(f,sz,perfect){const h=hb(),pg=h.pg[g.id]||(h.pg[g.id]={n:0,t:0});h.tot=(h.tot||0)+1;pg.n++;if(f.id===g.trophy)pg.t++;let html='';
+   if(Math.random()<HB_PACK){const k=hbPickPack(g);grant({[k]:1});h.pk[k]=(h.pk[k]||0)+1;html+=`<p style="color:#7ef0ff;font-weight:800">📦 It swallowed a ${esc(tierById(k).name)}!</p>`}
+   if(!h.cl[g.id]){if(pg.n>=g.q&&pg.t>=1){h.cl[g.id]=Date.now();grant(g.rw);const nx=HB_GROUNDS[g.n];html+=`<p style="color:#ffd24a;font-weight:800;margin:8px 0 2px">GROUND CLEARED: ${esc(g.name)}</p><p style="margin:0">${esc(rewardText(g.rw))}${nx?`<br>Next up: ${esc(nx.name)}`:'<br>That is every ground. Doug is crying. Doug says it is the salt.'}</p>`}
+    else html+=`<p style="opacity:.85;margin:6px 0 0">Ground progress: ${Math.min(pg.n,g.q)} of ${g.q} landed${pg.t?', trophy fish landed':', trophy fish still out there'}.</p>`}
+   save();try{Cloud.push()}catch(e){}return html},
+  hud(){const h=hbDay(),pg=h.pg[g.id]||{n:0,t:0};return `${g.icon} ${g.name} · ${HB_CASTS-h.c} casts left · bait ${moneyS(hbBait(g))} · ${h.cl[g.id]?'cleared':Math.min(pg.n,g.q)+'/'+g.q+(pg.t?' · trophy ✓':' · trophy ?')}`},
+  onClose(){try{if(currentView==='play')render()}catch(e){}}}}
+
+/* ---------- Harbor screen ---------- */
+async function harborModal(){
+ for(;;){const h=hbDay();
+  if(!hasBoat()){
+   const v=await modal({icon:'⚓',title:'The Harbor',html:`<div class="hb-intro"><p>Doug has a boat. Doug is not sharing the boat. Doug will, however, sell you a slightly worse boat for a slightly worse price.</p><p>Own a boat and the ocean opens up: <b>10 offshore fishing grounds</b>, a quarter of every catch swallowed a <b>Leviathan-class pack or better</b>, and one very long list of fish that want you gone. Any <b>Marina card</b> counts as a boat too.</p></div>`,buttons:[{label:'Later',primary:true},{label:`Buy a boat · ${moneyS(HB_BOAT)}`,value:'buy'}]});
+   if(v==='buy'){if(game.cash+1e-9<HB_BOAT){toast(`You need ${money(HB_BOAT)} for a boat.`);return}game.cash=r2(game.cash-HB_BOAT);hb().boat=Date.now();save();try{Cloud.push()}catch(e){}render();toast('⚓ You own a boat. Linda calls it a bathtub.');continue}
+   return}
+  if(!h.seen){h.seen=1;save();await modal({icon:'🎣',title:'The Deep End',html:`<div class="hb-intro"><p>Doug has a plan. Doug always has a plan. This one is to catch <b>The Big One</b> so Linda will finally be impressed.</p><ul style="text-align:left;padding-left:18px"><li>10 grounds. Each opens when you clear the one before it.</li><li>Clear a ground by landing its fish quota <b>and</b> its trophy fish.</li><li>Each cast costs bait. Every catch has a <b>25% chance</b> of carrying a pack.</li><li>Harder water, bigger fish, bigger packs. ${HB_CASTS} casts a day.</li></ul></div>`,buttons:[{label:'Cast off',primary:true}]})}
+  const rows=HB_GROUNDS.map(g=>{const open=hbOpenG(g),done=!!h.cl[g.id],pg=h.pg[g.id]||{n:0,t:0},pct=done?100:Math.min(100,Math.round((Math.min(pg.n,g.q)+(pg.t?1:0))/(g.q+1)*100));
+   return `<button class="hb-row${done?' done':''}" ${open?`data-m-value="go:${g.id}"`:'disabled'}><span class="ic">${open?g.icon:'🔒'}</span><span style="flex:1"><b>${g.n}. ${esc(g.name)}</b><small>${open?`${done?'Cleared. ':''}Bait ${moneyS(hbBait(g))} · ${esc(hbOddsText(g))}`:'Clear the ground before it.'}</small>${open&&!done?`<small>${esc(g.story)}</small><div class="hb-bar"><i style="width:${pct}%"></i></div>`:''}</span>${open?`<span class="go">${done?'Fish':'Go'}</span>`:''}</button>`}).join('');
+  const v=await modal({icon:'⚓',title:'The Harbor',html:`<div class="hb-top"><span>${HB_CASTS-h.c} casts left today</span><span>${hbCleared()} / 10 cleared · ${h.tot||0} landed</span></div><div class="goalscroll">${rows}</div>`,buttons:[{label:'Close',primary:true}]});
+  if(!v||v==='true')return;
+  if(String(v).startsWith('go:')){const g=HB_GROUNDS.find(x=>x.id===String(v).slice(3));if(g&&hbOpenG(g)){const G=hbGround(g);const pg=hb().pg[g.id]||{n:0,t:0};G.intro.goal=(hb().cl[g.id]?'Cleared. Fish for packs.':`${g.story} Land ${g.q} fish and the ${OFF_FISH[g.trophy][0]}.`);fishOpen({ground:G})}return}
+  return}}
+
+/* ---------- trophies, diary, announcement, wiring ---------- */
+TROPHIES2.push(
+ {id:'t2-hb-1',icon:'🚤',name:'Seas The Day',desc:'Clear Hopewell Harbor.',test:g=>!!(g.harbor&&g.harbor.cl&&g.harbor.cl.hopewell),reward:{titan:1,tickets:150}},
+ {id:'t2-hb-5',icon:'🏔️',name:'Drop-Off Dropout',desc:'Clear 5 fishing grounds.',test:g=>!!(g.harbor&&g.harbor.cl&&Object.keys(g.harbor.cl).length>=5),reward:{eternal:2,tickets:500}},
+ {id:'t2-hb-10',icon:'🌌',name:'Here Be Doug',desc:'Clear all 10 fishing grounds.',test:g=>!!(g.harbor&&g.harbor.cl&&Object.keys(g.harbor.cl).length>=10),reward:{sovereign:3,tickets:5000}},
+ {id:'t2-hb-100',icon:'🎣',name:'Hundred Landed',desc:'Land 100 offshore fish.',test:g=>!!(g.harbor&&(g.harbor.tot||0)>=100),reward:{platinum:1,tickets:800}},
+ {id:'t2-hb-pk',icon:'📦',name:'Something Fishy',desc:'Pull 10 packs out of fish.',test:g=>!!(g.harbor&&g.harbor.pk&&Object.values(g.harbor.pk).reduce((a,b)=>a+b,0)>=10),reward:{eternal:1,tickets:400}});
+DIARY.push(
+ ['d-hb1','Boat Day','I bought a boat. Linda says it is a very large bathtub. I have a bar in the bathtub. Advantage, me.','Clear Hopewell Harbor',()=>!!hb().cl.hopewell],
+ ['d-hb5','Fish Have Lawyers','A swordfish stabbed my cooler. It is suing, I think. The cooler is a witness. I am not worried.','Clear the Canyon Drop-Off',()=>!!hb().cl.canyon],
+ ['d-hb10','The Big One','I caught it. It was big. Linda did not come. I told the fish about my day. It was a good listener. It is on the wall now.','Clear The Edge Of The Map',()=>!!hb().cl.edge]);
+let dkBusy=false;
+async function runDock(){try{if(!lateReady()||dkBusy||game.audits['dock-1224']||!game.audits['late-1223'])return;dkBusy=true;game.audits['dock-1224']=Date.now();save();try{Cloud.push()}catch(e){}
+ await modal({icon:'⛵',title:'The Pier Got Longer',html:`<div class="dougpic">${dougImg(110)}</div><p>Doug looked at the top of the level list and said it was "not very tall". So he made it taller.</p><ul style="text-align:left;font-size:13px;line-height:1.5;padding-left:18px"><li>⭐ <b>Levels go to 250.</b> Platinum and Sovereign packs along the way, and a very silly pile at the top.</li><li>⚓ <b>The Harbor</b> lives in the Empire tab. Buy a boat (or hold any Marina card) and fish 10 offshore grounds. Marlin. Sharks. A squid with a grudge.</li><li>📦 A quarter of the fish you land swallowed a <b>pack</b>, Leviathan and up.</li></ul><p class="muted" style="font-size:12.5px">Emily asked if the squid is friendly. It is not. Johnny asked if he can keep the marlin. He can.</p>`,buttons:[{label:'Grab the rods',primary:true}]});
+ dkBusy=false}catch(e){dkBusy=false;console.warn('dock',e)}}
+setTimeout(runDock,31000);setInterval(runDock,34000);
+Object.assign(ACTIONS,{'pl-harbor':()=>harborModal()});
+
 
 /* ---------- boot ---------- */
 (()=>{try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&(k.startsWith('pokerip-v3-set-')||k==='pokerip-save'||k==='pokerip-set-cache-v2'||k==='pokerip-set-list-v1'))localStorage.removeItem(k)}}catch(e){}})();
